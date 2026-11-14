@@ -11,9 +11,13 @@
     "start": "node server.ts",
     "lint": "tsc --noEmit",
     "test": "tsx tests/app.test.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "android:sync": "vite build && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
     "@types/pg": "^8.23.1",
     "cors": "^2.8.6",
     "dotenv": "^18.0.9",

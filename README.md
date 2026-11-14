@@ -3,31 +3,33 @@
 
 [![System Status](https://img.shields.io/badge/System-Production%20Hardened-emerald.svg)]()
 [![PWA / WebAPK](https://img.shields.io/badge/PWA-Standalone%20WebAPK%20Ready-success)](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app)
+[![Android App](https://img.shields.io/badge/Android-Capacitor%208%20Native%20Project-3DDC84.svg)](#native-android-app-capacitor--gradle)
 [![Legal Framework](https://img.shields.io/badge/Evidentiary%20Standard-Sec%2063%20BSA%202023-amber.svg)]()
 [![Statutory Rule](https://img.shields.io/badge/Muster%20Roll-BOCW%20%26%20Code%20on%20Wages%202019-blue.svg)]()
 [![Enterprise Console](https://img.shields.io/badge/Enterprise-EPC%20Compliance%20%26%20Skill%20Bench-1b4332.svg)]()
 [![Database](https://img.shields.io/badge/Database-Cloud%20SQL%20PostgreSQL%20%2B%20Atomic%20POSIX-336791.svg)]()
 [![Auth & RBAC](https://img.shields.io/badge/Auth-Firebase%20%2B%20Multi--Role%20RBAC-FFA611.svg)]()
 [![Indic Speech](https://img.shields.io/badge/Indic%20Speech-EN%20%7C%20HI%20%7C%20KN%20%7C%20TE%20%7C%20TA%20%7C%20ML-indigo.svg)]()
-[![Test Suite](https://img.shields.io/badge/Tests-18%2F18%20Integrity%20Audits%20Passing-brightgreen.svg)]()
+[![Test Suite](https://img.shields.io/badge/Tests-19%2F19%20Integrity%20Audits%20Passing-brightgreen.svg)]()
 
 ---
 
-## 📲 Live Application & Progressive Web App (PWA)
+## 📲 Install on Android Phone (1-Click)
 
-| Environment | Access Link | Protocol / Port |
+### 👉 [**INSTALL SHRAMIK SAKSHI ON ANDROID**](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/install)
+
+1. Tap the link above in **Chrome** on your Android phone.
+2. Tap **"📲 INSTALL ON ANDROID"** → **"Install"**.
+3. Done — the **Shramik Sakshi** app icon installs straight onto your phone (Android 7–16, offline-ready).
+
+| Access & Build Links | URL | Notes |
 | :--- | :--- | :--- |
-| **Shared / Production PWA** | [**Open Shramik Sakshi App**](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app) | Cloud Run Container (`PORT=8080`) |
+| **Direct Phone Installer** | [**Open 1-Click Installer**](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/install) | Launches install prompt on mobile Chrome |
+| **Live Web / PWA App** | [**Open Shramik Sakshi**](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app) | Cloud Run Production (`PORT=8080`) |
+| **Standalone Signed `.apk`** | [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) | Auto-built `.apk` artifact on GitHub Actions |
 | **Development Preview** | [**Open Dev Server**](https://ais-dev-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app) | Vite Dev Proxy (`PORT=3000`) |
 | **Web App Manifest** | [`/manifest.webmanifest`](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/manifest.webmanifest) | W3C Validated Standalone PWA |
-| **Health Probe** | [`/healthz`](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/healthz) | Production Liveness Probe |
-| **Readiness Probe** | [`/readyz`](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/readyz) | Storage & Schema Readiness |
-
-### How to Install on Android Phone:
-1. Open the [**Shared / Production App Link**](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app) on any Android mobile browser (Chrome, Brave, Samsung Internet).
-2. Tap **"📲 Download App (ऐप डाउनलोड)"** in the header or mobile install banner, or select **"Install app / Add to Home screen"** from the browser menu (**⋮**).
-3. The **Shramik Sakshi** WebAPK icon installs directly onto the home screen.
-4. **Zero-Connectivity Field Operation**: Precached by Workbox service workers; records punch events offline into local IndexedDB Write-Ahead Logs (WAL) and automatically synchronizes when connectivity returns.
+| **Health / Readiness** | [`/healthz`](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/healthz) · [`/readyz`](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/readyz) | Liveness & storage probes |
 
 ---
 
@@ -288,11 +290,26 @@ npm run dev   # Launches Express + Vite dev server on http://localhost:3000
 - `TWILIO_AUTH_TOKEN`: Optional webhook signature validation key.
 - `FIREBASE_API_KEY`: Optional Firebase client/admin integration configuration.
 
-### Production Build
+### Production Build & Native Android App (Capacitor + Gradle)
 ```bash
 npm run build
 npm start
 ```
+
+#### Native Android App (`in.shramiksakshi.app` — Android 7.0 to Android 16 / API 24–36)
+The repository includes a complete Capacitor 8 native Android Gradle project in `/android`:
+- **Modern Android Compatibility (`API 24–36`)**: Targets Android 16 (`targetSdkVersion = 36`), handles Android 15/16 Edge-to-Edge system bar & camera cutout insets, enables Android 13–16 predictive back navigation (`OnBackPressedCallback`), and disables cleartext HTTP traffic.
+- **OS-Level Mock-GPS & Precise Location Guard (`MainActivity.java`)**: Exposes `window.ShramikNative` (`isMockLocationEnabled()`, `getLocationPermissionLevel()` for Android 12+ Approximate vs Precise location checks, and `getPlatformInfo()`) into Section 63 BSA admissibility checks.
+- **v2 / v3 / v4 APK Signing & Permissions (`AndroidManifest.xml`, `build.gradle`)**: Requests `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, and `ACCESS_NETWORK_STATE`, and configures v2/v3/v4 APK signing for direct sideloading on recent Android phones.
+- **Automatic Backend Routing (`src/utils/apiBase.ts`)**: Routes API calls to `VITE_API_BASE_URL` (defaulting to the Cloud Run production URL) inside the native APK while keeping relative `/api/*` paths in web/PWA mode.
+- **Automated Signed APK CI (`.github/workflows/android-apk.yml`)**: Compiles and uploads signed release and debug APKs on GitHub Actions using Java 21 + Android SDK.
+
+To sync web assets into `/android` and compile the installable APK locally (requires Java 21 + Android SDK):
+```bash
+npm run android:sync
+cd android && ./gradlew assembleRelease assembleDebug
+```
+Or open `/android` directly in **Android Studio** (`npx cap open android`).
 
 ---
 
