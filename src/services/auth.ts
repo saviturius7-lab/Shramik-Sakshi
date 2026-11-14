@@ -1,5 +1,5 @@
-import { UserRole } from '../types';
-import { apiUrl } from '../utils/apiBase';
+import type { UserRole } from '../types.ts';
+import { apiUrl } from '../utils/apiBase.ts';
 
 const TOKEN_KEY = 'shramik_sakshi_auth_token_v2';
 const USER_KEY = 'shramik_sakshi_auth_user_v2';

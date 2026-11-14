@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs sm:text-sm cursor-pointer active:scale-95 font-black bg-[#2e7d32] hover:bg-[#236b27] text-white rounded-xl border-2 border-[#1c2421] shadow-[2px_2px_0px_#1c2421]"
           >
             <Smartphone className="w-4 h-4 text-[#c29437] shrink-0" />
-            <span>{isAppInstalled ? '✓ App on Phone' : '📲 Install Android App (ऐप डाउनलोड)'}</span>
+            <span>{isAppInstalled ? '✓ Android App Ready' : '📲 Download Android APK (.apk)'}</span>
           </button>
         )}
       </div>

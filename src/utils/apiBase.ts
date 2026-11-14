@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 
 export const DEFAULT_CLOUD_RUN_API_BASE =
-  'https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app';
+  'https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app';
 
 export function isNativeAndroidRuntime(): boolean {
   if (typeof window === 'undefined') return false;

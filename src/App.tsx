@@ -60,7 +60,6 @@ const AppContent: React.FC = () => {
     if (action === 'slips') return 'worker';
     return 'all';
   });
-  const [isZenMode, setIsZenMode] = useState<boolean>(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     const params = new URLSearchParams(window.location.search);
@@ -381,34 +380,7 @@ const AppContent: React.FC = () => {
   return (
     <div className="min-h-screen relative font-sans flex flex-col selection:bg-[#c29437] selection:text-[#19231f]">
       {/* 2D Artistic Landscape with Craig Reynolds Flying Bird Flock Boids */}
-      <BoidsCanvas opacity={isZenMode ? 1 : 0.96} flockSize={38} />
-
-      {/* Floating Quick Zen Controls when in atmospheric sky view */}
-      {isZenMode && (
-        <div className="fixed top-4 left-4 z-50 bg-[#fffdfa]/95 backdrop-blur-xs border-2 border-[#1c2421] rounded-2xl p-2 sm:p-2.5 shadow-[4px_4px_0px_#1c2421] flex items-center gap-2 animate-fade-in no-print">
-          <button
-            onClick={() => setIsZenMode(false)}
-            className="civic-btn-primary px-3 py-1.5 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
-          >
-            <span>📜 Restore Ledger</span>
-          </button>
-          <button
-            onClick={() => {
-              window.dispatchEvent(
-                new CustomEvent('shramik-scatter-flock', {
-                  detail: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.22 },
-                })
-              );
-            }}
-            className="civic-btn-brass px-3 py-1.5 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
-          >
-            <span>🪶 Scatter Flock</span>
-          </button>
-          <span className="text-[11px] font-bold text-[#1b4332] hidden sm:inline pl-1 border-l border-[#1c2421]/20">
-            Click anywhere on the sky to send wind waves
-          </span>
-        </div>
-      )}
+      <BoidsCanvas opacity={0.96} flockSize={38} />
 
       {/* Whimsical Comic Toast */}
       {toastMessage && (
@@ -419,11 +391,7 @@ const AppContent: React.FC = () => {
       )}
 
       {/* Main Container */}
-      <div
-        className={`relative z-10 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-5 flex-1 flex flex-col transition-all duration-500 ${
-          isZenMode ? 'opacity-15 hover:opacity-100 pointer-events-none hover:pointer-events-auto' : 'opacity-100'
-        }`}
-      >
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-5 flex-1 flex flex-col">
         {/* Real-time Network & Background Sync Status Ribbon */}
         <NetworkSyncRibbon userRole={userRole} onSyncCompleted={fetchLogs} />
 
@@ -438,8 +406,6 @@ const AppContent: React.FC = () => {
           }}
           userRole={userRole}
           onSwitchRole={setUserRole}
-          isZenMode={isZenMode}
-          onToggleZenMode={() => setIsZenMode(!isZenMode)}
           onOpenInstallModal={() => setIsInstallModalOpen(true)}
           isAppInstalled={isInstalled}
           activeShiftWorker={activeShiftLog ? selectedWorker : null}
@@ -688,8 +654,8 @@ const AppContent: React.FC = () => {
         </button>
       </div>
 
-      {/* Mobile Floating Android Install Banner */}
-      {!isInstalled && (
+      {/* Mobile Floating Native Android APK Download Banner */}
+      {!isNativeApp && (
         <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 z-40 max-w-sm bg-[#1b4332] text-white p-3 rounded-2xl border-3 border-[#1c2421] shadow-[5px_5px_0px_#1c2421] flex items-center justify-between gap-3 no-print">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#c29437] text-[#19231f] flex items-center justify-center font-black shrink-0 border border-[#1c2421]">
@@ -697,19 +663,20 @@ const AppContent: React.FC = () => {
             </div>
             <div className="min-w-0">
               <div className="text-xs font-black tracking-wide truncate">
-                {language === 'hi' ? '📲 फोन में ऐप डाउनलोड करें' : '📲 Download Android App'}
+                {language === 'hi' ? '📲 Android APK डाउनलोड करें' : '📲 Download Native Android APK'}
               </div>
               <div className="text-[11px] text-[#e0ede5] font-bold truncate">
-                {language === 'hi' ? 'बिना इंटरनेट काम करेगी • 0 MB' : 'Offline ready • 0 MB space'}
+                {language === 'hi' ? 'असली एंड्रॉयड ऐप (.apk)' : 'Standalone .apk • Offline ready'}
               </div>
             </div>
           </div>
-          <button
-            onClick={() => setIsInstallModalOpen(true)}
-            className="px-3 py-1.5 bg-[#2e7d32] hover:bg-[#236b27] text-white text-xs font-black rounded-xl border border-white/60 shadow-xs shrink-0 cursor-pointer active:scale-95 transition-all"
+          <a
+            href="/download/shramik-sakshi.apk"
+            download="shramik-sakshi.apk"
+            className="px-3 py-1.5 bg-[#2e7d32] hover:bg-[#236b27] text-white text-xs font-black rounded-xl border border-white/60 shadow-xs shrink-0 cursor-pointer active:scale-95 transition-all no-underline"
           >
-            {language === 'hi' ? 'इंस्टॉल' : 'Install'}
-          </button>
+            {language === 'hi' ? 'डाउनलोड APK' : 'Get APK'}
+          </a>
         </div>
       )}
 

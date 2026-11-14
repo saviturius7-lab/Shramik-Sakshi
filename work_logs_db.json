@@ -1,5 +1,197 @@
 [
   {
+    "id": "f24dc7aa-8981-492c-bcb4-6c427e3a11e7",
+    "phone_number": "+919999888877",
+    "worker_id": 10,
+    "worker_name": "Scale Test Laborer",
+    "latitude": 13.0312,
+    "longitude": 77.5165,
+    "message_type": "location",
+    "raw_message": "Morning Ingress Test Pin",
+    "estimated_wage": 600,
+    "agreed_wage": 600,
+    "actual_wage_earned": 600,
+    "amount_paid": 0,
+    "hours_worked": 8,
+    "created_at": "2026-11-14T16:06:07.890Z",
+    "check_in_time": "2026-11-14T16:06:07.890Z",
+    "date": "2026-11-14",
+    "location_name": "Bengaluru Highway Project",
+    "status": "pending",
+    "verification_status": "location_submitted",
+    "verification_token": "SHP-BDF9-BD83",
+    "token_hash": "1f8a11b0cb94775e4a4a67e50caec40469fbaed35655395156d133b817566829",
+    "dispute_window_expires_at": "2026-11-14T18:06:07.890Z",
+    "estoppel_active": false,
+    "gps_accuracy_meters": 5.2,
+    "telemetry_source": "hardware_gps",
+    "custodian_cert_id": "BSA63-ING-956427",
+    "statutory_rule": "Sec 63 BSA & Rule 26 Central MW Rules (Form V)"
+  },
+  {
+    "id": "concur_test_4_1794672366268",
+    "phone_number": "+91987654324",
+    "verification_token": "SHP-TEST-4",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T16:06:06.268Z"
+  },
+  {
+    "id": "concur_test_3_1794672366267",
+    "phone_number": "+91987654323",
+    "verification_token": "SHP-TEST-3",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T16:06:06.267Z"
+  },
+  {
+    "id": "concur_test_2_1794672366266",
+    "phone_number": "+91987654322",
+    "verification_token": "SHP-TEST-2",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T16:06:06.266Z"
+  },
+  {
+    "id": "concur_test_1_1794672366265",
+    "phone_number": "+91987654321",
+    "verification_token": "SHP-TEST-1",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T16:06:06.265Z"
+  },
+  {
+    "id": "concur_test_0_1794672366253",
+    "phone_number": "+91987654320",
+    "verification_token": "SHP-TEST-0",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T16:06:06.253Z"
+  },
+  {
+    "id": "ed32afc0-2643-4ec6-a85c-35ef72add195",
+    "phone_number": "+919999888877",
+    "worker_id": 10,
+    "worker_name": "Scale Test Laborer",
+    "latitude": 13.0312,
+    "longitude": 77.5165,
+    "message_type": "location",
+    "raw_message": "Morning Ingress Test Pin",
+    "estimated_wage": 600,
+    "agreed_wage": 600,
+    "actual_wage_earned": 600,
+    "amount_paid": 0,
+    "hours_worked": 8,
+    "created_at": "2026-11-14T15:57:30.506Z",
+    "check_in_time": "2026-11-14T15:57:30.506Z",
+    "date": "2026-11-14",
+    "location_name": "Bengaluru Highway Project",
+    "status": "pending",
+    "verification_status": "location_submitted",
+    "verification_token": "SHP-64D9-6926",
+    "token_hash": "d2754f198c6c49226ee12bc93e8b5bbe99215f9fc5effd3d9629df856f3c9b45",
+    "dispute_window_expires_at": "2026-11-14T17:57:30.507Z",
+    "estoppel_active": false,
+    "gps_accuracy_meters": 5.2,
+    "telemetry_source": "hardware_gps",
+    "custodian_cert_id": "BSA63-ING-437305",
+    "statutory_rule": "Sec 63 BSA & Rule 26 Central MW Rules (Form V)"
+  },
+  {
+    "id": "concur_test_4_1794671848686",
+    "phone_number": "+91987654324",
+    "verification_token": "SHP-TEST-4",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:57:28.686Z"
+  },
+  {
+    "id": "concur_test_3_1794671848684",
+    "phone_number": "+91987654323",
+    "verification_token": "SHP-TEST-3",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:57:28.684Z"
+  },
+  {
+    "id": "concur_test_2_1794671848683",
+    "phone_number": "+91987654322",
+    "verification_token": "SHP-TEST-2",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:57:28.683Z"
+  },
+  {
+    "id": "concur_test_1_1794671848682",
+    "phone_number": "+91987654321",
+    "verification_token": "SHP-TEST-1",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:57:28.682Z"
+  },
+  {
+    "id": "concur_test_0_1794671848667",
+    "phone_number": "+91987654320",
+    "verification_token": "SHP-TEST-0",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:57:28.667Z"
+  },
+  {
+    "id": "b5e5c04c-e241-4bce-8e58-d552de7963c6",
+    "phone_number": "+919999888877",
+    "worker_id": 10,
+    "worker_name": "Scale Test Laborer",
+    "latitude": 13.0312,
+    "longitude": 77.5165,
+    "message_type": "location",
+    "raw_message": "Morning Ingress Test Pin",
+    "estimated_wage": 600,
+    "agreed_wage": 600,
+    "actual_wage_earned": 600,
+    "amount_paid": 0,
+    "hours_worked": 8,
+    "created_at": "2026-11-14T15:26:54.339Z",
+    "check_in_time": "2026-11-14T15:26:54.339Z",
+    "date": "2026-11-14",
+    "location_name": "Bengaluru Highway Project",
+    "status": "pending",
+    "verification_status": "location_submitted",
+    "verification_token": "SHP-B18F-9D27",
+    "token_hash": "012c3e6d29faa21019bdba312da95b3cfb660d0ccc38b7a61dc0c64f7a643d08",
+    "dispute_window_expires_at": "2026-11-14T17:26:54.340Z",
+    "estoppel_active": false,
+    "gps_accuracy_meters": 5.2,
+    "telemetry_source": "hardware_gps",
+    "custodian_cert_id": "BSA63-ING-225448",
+    "statutory_rule": "Sec 63 BSA & Rule 26 Central MW Rules (Form V)"
+  },
+  {
+    "id": "concur_test_4_1794670012493",
+    "phone_number": "+91987654324",
+    "verification_token": "SHP-TEST-4",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:26:52.493Z"
+  },
+  {
+    "id": "concur_test_3_1794670012491",
+    "phone_number": "+91987654323",
+    "verification_token": "SHP-TEST-3",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:26:52.491Z"
+  },
+  {
+    "id": "concur_test_2_1794670012490",
+    "phone_number": "+91987654322",
+    "verification_token": "SHP-TEST-2",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:26:52.490Z"
+  },
+  {
+    "id": "concur_test_1_1794670012488",
+    "phone_number": "+91987654321",
+    "verification_token": "SHP-TEST-1",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:26:52.488Z"
+  },
+  {
+    "id": "concur_test_0_1794670012472",
+    "phone_number": "+91987654320",
+    "verification_token": "SHP-TEST-0",
+    "estimated_wage": 600,
+    "created_at": "2026-11-14T15:26:52.472Z"
+  },
+  {
     "id": "f02f6b68-0a22-47b2-b8ea-7db73c578d5c",
     "phone_number": "+919999888877",
     "worker_id": 10,

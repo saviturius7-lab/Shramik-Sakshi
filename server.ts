@@ -28,7 +28,7 @@ import {
 } from './src/services/validators.ts';
 import { desc, eq, and } from 'drizzle-orm';
 import type { WorkLog, RetentionHoldRecord, SiteDeploymentOffer } from './src/types.ts';
-import { DEFAULT_SITE_OFFERS } from './src/services/enterpriseCompliance.ts';
+import { DEFAULT_SITE_OFFERS } from './src/data/siteOffers.ts';
 
 import { getCachedWorkLogsSync, atomicWriteWorkLogs, mutateWorkLogsAtomically } from './src/services/atomicStorage.ts';
 import { observabilityMiddleware, serverMetrics } from './src/middleware/observability.ts';
@@ -98,6 +98,64 @@ app.get('/api/metrics', requireAuth, (_req, res) => {
       heapUsedMb: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2),
       nodeVersion: process.version,
     },
+  });
+});
+
+// --------------------------------------------------------------------------------
+// NATIVE ANDROID APK DIRECT DOWNLOAD ENDPOINTS (in.shramiksakshi.app)
+// --------------------------------------------------------------------------------
+function resolveApkPath(): string | null {
+  const candidates = [
+    path.resolve('releases/shramik-sakshi.apk'),
+    path.resolve('android/app/build/outputs/apk/release/app-release.apk'),
+    path.resolve('android/app/build/outputs/apk/debug/app-debug.apk'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+app.get(['/download/shramik-sakshi.apk', '/downloads/shramik-sakshi.apk', '/api/android/apk'], (_req, res) => {
+  const apkPath = resolveApkPath();
+  if (!apkPath) {
+    return res.status(404).json({
+      error: 'Android APK package is not built yet.',
+      packageId: 'in.shramiksakshi.app',
+    });
+  }
+  const stat = fs.statSync(apkPath);
+  res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+  res.setHeader('Content-Disposition', 'attachment; filename="shramik-sakshi.apk"');
+  res.setHeader('Content-Length', String(stat.size));
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(apkPath);
+});
+
+app.get('/api/android/info', (_req, res) => {
+  const apkPath = resolveApkPath();
+  if (!apkPath) {
+    return res.json({
+      available: false,
+      packageId: 'in.shramiksakshi.app',
+      version: '1.1.0',
+      downloadUrl: '/download/shramik-sakshi.apk',
+    });
+  }
+  const stat = fs.statSync(apkPath);
+  res.json({
+    available: true,
+    packageId: 'in.shramiksakshi.app',
+    appName: 'Shramik Sakshi',
+    version: '1.1.0',
+    minSdk: 24,
+    targetSdk: 36,
+    sizeBytes: stat.size,
+    sizeMB: Number((stat.size / (1024 * 1024)).toFixed(2)),
+    downloadUrl: '/download/shramik-sakshi.apk',
   });
 });
 
@@ -1965,8 +2023,6 @@ app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
 // STATIC ASSETS & VITE DEV SERVER
 // --------------------------------------------------------------------------------
 async function startServer() {
-  await seedInitialDatabaseIfEmpty();
-  await reconcileStorageOnStartup();
   warmupSummaries(readWorkLogsFile());
 
   const distPath = path.resolve('dist');
@@ -2000,10 +2056,17 @@ async function startServer() {
     });
   }
 
-  // Listen on PORT (strictly 3000 in dev per AI Studio runtime environment requirements)
+  // Listen on PORT immediately so Cloud Run /healthz and TCP startup probes pass without waiting on cold DB wakeups
   const server = app.listen(PORT, HOST, () => {
     console.log(`[Shramik Sakshi] Server active on http://${HOST}:${PORT} (mode: ${isProduction ? 'production' : 'development'})`);
   });
+
+  // Run PostgreSQL seeding & lockstep reconciliation asynchronously in background
+  seedInitialDatabaseIfEmpty()
+    .then(() => reconcileStorageOnStartup())
+    .catch((dbErr) => {
+      console.warn('[Shramik Sakshi] Background PostgreSQL initialization note:', (dbErr as Error)?.message || dbErr);
+    });
 
   server.on('error', (err: any) => {
     if (err.code === 'EADDRINUSE') {

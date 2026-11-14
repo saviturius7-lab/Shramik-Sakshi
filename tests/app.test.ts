@@ -614,7 +614,7 @@ async function runSuite() {
     // Native Capacitor runtime routes to Cloud Run backend
     const nativeUrl = resolveApiUrl('/api/logs', {
       isNative: true,
-      configuredBase: 'https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/',
+      configuredBase: 'https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/',
     });
     assert(
       nativeUrl === `${DEFAULT_CLOUD_RUN_API_BASE}/api/logs`,

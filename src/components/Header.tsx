@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, Globe, ShieldCheck, Printer, Volume2, VolumeX, CheckCircle2, Smartphone, DownloadCloud, UserPlus, Clock, Feather, Wind } from 'lucide-react';
+import { RefreshCw, Globe, ShieldCheck, Printer, Volume2, VolumeX, CheckCircle2, Smartphone, UserPlus } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { SupportedLanguage, UserRole } from '../types';
 import { speakText, stopSpeaking } from '../utils/speech';
@@ -11,8 +11,6 @@ interface HeaderProps {
   onPrintPassbook?: () => void;
   userRole?: UserRole;
   onSwitchRole?: (role: UserRole) => void;
-  isZenMode?: boolean;
-  onToggleZenMode?: () => void;
   onOpenInstallModal?: () => void;
   isAppInstalled?: boolean;
   activeShiftWorker?: string | null;
@@ -35,8 +33,6 @@ export const Header: React.FC<HeaderProps> = ({
   onPrintPassbook,
   userRole = 'worker',
   onSwitchRole,
-  isZenMode = false,
-  onToggleZenMode,
   onOpenInstallModal,
   isAppInstalled = false,
   activeShiftWorker,
@@ -183,38 +179,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Action Controls */}
         <div className="flex items-center gap-2 flex-wrap shrink-0">
-          {/* Scatter Flying Bird Flock Boids */}
-          <button
-            onClick={() => {
-              window.dispatchEvent(
-                new CustomEvent('shramik-scatter-flock', {
-                  detail: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.22 },
-                })
-              );
-            }}
-            className="civic-btn-secondary px-3 py-2 text-xs font-black flex items-center gap-1.5 cursor-pointer active:scale-95"
-            title="Disturb and scatter the flying bird flock boids across the sky"
-          >
-            <Feather className="w-4 h-4 text-[#1b4332]" />
-            <span>🪶 Scatter Flock (पक्षी झुंड)</span>
-          </button>
-
-          {/* Toggle Zen Atmospheric Sky & Landscape Mode */}
-          {onToggleZenMode && (
-            <button
-              onClick={onToggleZenMode}
-              className={`px-3 py-2 text-xs font-black rounded-xl border-2 border-[#1c2421] shadow-[2px_2px_0px_#1c2421] flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all ${
-                isZenMode
-                  ? 'bg-[#c29437] text-[#19231f]'
-                  : 'bg-[#fff9db] hover:bg-[#fff3b0] text-[#19231f]'
-              }`}
-              title="Toggle Zen Mode: Full Sky, Sunset Horizon & Flying Boids"
-            >
-              <Wind className="w-4 h-4 text-[#8c6721]" />
-              <span>{isZenMode ? '📜 Show Ledger' : '🌅 Zen Sky View'}</span>
-            </button>
-          )}
-
           {/* Quick Print Passbook for CSC cyber cafes (₹2 printouts) */}
           <button
             onClick={handlePrint}
@@ -235,15 +199,15 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Refresh</span>
           </button>
 
-          {/* Android App Download & Install Button */}
+          {/* Android App APK Download Button */}
           {onOpenInstallModal && (
             <button
               onClick={onOpenInstallModal}
               className="bg-[#2e7d32] hover:bg-[#236b27] text-white px-3.5 py-2 text-xs font-black rounded-xl border-2 border-[#1c2421] shadow-[2px_2px_0px_#1c2421] flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
-              title="Install official Android App on phone"
+              title="Download native Android APK (in.shramiksakshi.app)"
             >
               <Smartphone className="w-4 h-4 text-[#c29437]" />
-              <span>{isAppInstalled ? '✓ App on Phone' : '📲 Download App (ऐप डाउनलोड)'}</span>
+              <span>{isAppInstalled ? '✓ Android App Ready' : '📲 Download APK (ऐप .apk)'}</span>
             </button>
           )}
 
@@ -277,8 +241,6 @@ export const Header: React.FC<HeaderProps> = ({
           <span>✓ Agreed Daily Wage Rate Protected</span>
           <span className="text-[#1c2421]/30">·</span>
           <span>✓ Section 63 BSA Evidentiary Slips</span>
-          <span className="text-[#1c2421]/30">·</span>
-          <span className="text-[#1b4332] font-black">🪶 38 Flocking Boids (Reynolds Simulation)</span>
         </div>
       </div>
 

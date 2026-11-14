@@ -7,8 +7,8 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
     allowNavigation: [
-      'ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app',
-      'ais-dev-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app',
+      'ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app',
+      'ais-dev-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app',
       'nominatim.openstreetmap.org',
     ],
   },

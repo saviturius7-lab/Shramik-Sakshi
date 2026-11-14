@@ -543,34 +543,8 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
       mouseRef.current.hasPointer = false;
     };
 
-    // User click or tap triggers an acoustic/wind disturbance ripple that scatters the flock
-    const triggerScatterRipple = (cx: number, cy: number) => {
-      ripplesRef.current.push({
-        x: cx,
-        y: cy,
-        radius: 8,
-        maxRadius: Math.min(width, height) * 0.55,
-        strength: 1.6,
-        opacity: 0.8,
-      });
-    };
-
-    const handlePointerDown = (e: PointerEvent) => {
-      triggerScatterRipple(e.clientX, e.clientY);
-    };
-
-    // Listen to global app-level scatter events (e.g. from Header button)
-    const handleGlobalScatter = (e: Event) => {
-      const customEvent = e as CustomEvent<{ x?: number; y?: number }>;
-      const cx = customEvent.detail?.x ?? width * 0.5;
-      const cy = customEvent.detail?.y ?? height * 0.25;
-      triggerScatterRipple(cx, cy);
-    };
-
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerleave', handlePointerLeave);
-    window.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('shramik-scatter-flock', handleGlobalScatter as EventListener);
 
     // --------------------------------------------------------------------------------
     // 1. INITIALIZE CRAIG REYNOLDS BOIDS FLOCK (38 Birds in 3 Organic Sub-flocks)
@@ -1068,17 +1042,15 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handlePointerLeave);
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('shramik-scatter-flock', handleGlobalScatter as EventListener);
     };
   }, [flockSize]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-auto z-0 no-print cursor-crosshair"
+      className="fixed inset-0 pointer-events-none z-0 no-print"
       style={{ opacity, width: '100vw', height: '100vh' }}
-      aria-label="Artistic landscape with flying bird flock boids simulation"
+      aria-hidden="true"
     />
   );
 };

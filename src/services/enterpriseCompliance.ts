@@ -1,4 +1,4 @@
-import {
+import type {
   WorkLog,
   RegisteredLabour,
   RetentionHoldRecord,
@@ -6,40 +6,14 @@ import {
   WorkerSkillCredential,
   SkillTier,
   SiteDeploymentOffer,
-} from '../types';
-import { isEstoppelActive, getPeerQuorumCount } from './storage';
+} from '../types.ts';
+import { isEstoppelActive, getPeerQuorumCount } from './storage.ts';
+import { DEFAULT_SITE_OFFERS } from '../data/siteOffers.ts';
+
+export { DEFAULT_SITE_OFFERS };
 
 const RETENTION_HOLDS_KEY = 'shramik_sakshi_retention_holds_v1';
 const SITE_OFFERS_KEY = 'shramik_sakshi_site_offers_v1';
-
-export const DEFAULT_SITE_OFFERS: SiteDeploymentOffer[] = [
-  {
-    id: 'OFFER-2026-101',
-    workerPhone: '+919876543210',
-    workerName: 'Rameshwar Yadav',
-    trade: 'Mason (राजमिस्त्री)',
-    employerName: 'Larsen & Metro Civic Works Ltd.',
-    projectSite: 'Peenya Metro Corridor Phase III, Bengaluru',
-    offeredDailyWage: 750,
-    durationDays: 30,
-    startDate: '2026-11-18',
-    status: 'pending',
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
-  },
-  {
-    id: 'OFFER-2026-102',
-    workerPhone: '+919822012345',
-    workerName: 'Suresh Paswan',
-    trade: 'Carpenter (बढ़ई / शटरिंग)',
-    employerName: 'Deccan Infrastructure EPC',
-    projectSite: 'Peenya Industrial Area, Bengaluru',
-    offeredDailyWage: 800,
-    durationDays: 45,
-    startDate: '2026-11-20',
-    status: 'accepted',
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 20).toISOString(),
-  },
-];
 
 function normalizeSiteKey(name?: string): { key: string; label: string } {
   const raw = (name || 'Unassigned Worksite').trim();

@@ -1,7 +1,7 @@
-import { WorkLog, WorkerSummary, RegisteredLabour } from '../types';
-import { INITIAL_WORK_LOGS } from '../data/initialLogs';
-import { runPreAiBot } from './preAiBot';
-import { fetchWithAuth } from './auth';
+import type { WorkLog, WorkerSummary, RegisteredLabour } from '../types.ts';
+import { INITIAL_WORK_LOGS } from '../data/initialLogs.ts';
+import { runPreAiBot } from './preAiBot.ts';
+import { fetchWithAuth } from './auth.ts';
 
 const STORAGE_KEY = 'shramik_sakshi_work_logs_v1';
 const LABOURERS_STORAGE_KEY = 'shramik_sakshi_registered_labourers_v1';

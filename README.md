@@ -2,8 +2,7 @@
 ### Civic Wage Ledger, Principal Employer BOCW Compliance Console & Verifiable Skill Passports
 
 [![System Status](https://img.shields.io/badge/System-Production%20Hardened-emerald.svg)]()
-[![PWA / WebAPK](https://img.shields.io/badge/PWA-Standalone%20WebAPK%20Ready-success)](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app)
-[![Android App](https://img.shields.io/badge/Android-Capacitor%208%20Native%20Project-3DDC84.svg)](#native-android-app-capacitor--gradle)
+[![Android APK](https://img.shields.io/badge/Android%20APK-v1.1.0%20Signed%20(.apk)-3DDC84.svg)](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk)
 [![Legal Framework](https://img.shields.io/badge/Evidentiary%20Standard-Sec%2063%20BSA%202023-amber.svg)]()
 [![Statutory Rule](https://img.shields.io/badge/Muster%20Roll-BOCW%20%26%20Code%20on%20Wages%202019-blue.svg)]()
 [![Enterprise Console](https://img.shields.io/badge/Enterprise-EPC%20Compliance%20%26%20Skill%20Bench-1b4332.svg)]()
@@ -14,22 +13,24 @@
 
 ---
 
-## 📲 Install on Android Phone (1-Click)
+## 📲 Download Native Android App (1-Click Signed `.apk`)
 
-### 👉 [**INSTALL SHRAMIK SAKSHI ON ANDROID**](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/install)
+### 👉 [**DOWNLOAD SHRAMIK SAKSHI ANDROID APK (4.4 MB)**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk)
 
-1. Tap the link above in **Chrome** on your Android phone.
-2. Tap **"📲 INSTALL ON ANDROID"** → **"Install"**.
-3. Done — the **Shramik Sakshi** app icon installs straight onto your phone (Android 7–16, offline-ready).
+*Package ID: `in.shramiksakshi.app` · Version: `1.1.0` · Android 7.0 – 16 (`API 24–36`) · Signed v2 + v3 Native Android APK (not a web shortcut)*
 
-| Access & Build Links | URL | Notes |
+1. Tap the download link above on your Android phone — `shramik-sakshi.apk` downloads immediately in **1 click**.
+2. Open the downloaded `.apk` from your browser notification or Downloads folder (tap **Allow from this source** if prompted).
+3. Tap **Install** — the standalone native **Shramik Sakshi** Android app installs with hardware GNSS anti-spoof protection and offline storage.
+
+| Access & Download Links | URL | Notes |
 | :--- | :--- | :--- |
-| **Direct Phone Installer** | [**Open 1-Click Installer**](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/install) | Launches install prompt on mobile Chrome |
-| **Live Web / PWA App** | [**Open Shramik Sakshi**](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app) | Cloud Run Production (`PORT=8080`) |
-| **Standalone Signed `.apk`** | [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) | Auto-built `.apk` artifact on GitHub Actions |
-| **Development Preview** | [**Open Dev Server**](https://ais-dev-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app) | Vite Dev Proxy (`PORT=3000`) |
-| **Web App Manifest** | [`/manifest.webmanifest`](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/manifest.webmanifest) | W3C Validated Standalone PWA |
-| **Health / Readiness** | [`/healthz`](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/healthz) · [`/readyz`](https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/readyz) | Liveness & storage probes |
+| **1-Click Android `.apk` Download** | [**Download `shramik-sakshi.apk`**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk) | Direct signed native Android APK (4.4 MB, `v2+v3` signed) |
+| **Local APK Artifact in Repo** | [`releases/shramik-sakshi.apk`](releases/shramik-sakshi.apk) | Compiled release binary (`in.shramiksakshi.app`) |
+| **In-App APK Downloader / QR** | [**Open APK Download Page**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/install) | QR code & direct `.apk` download modal |
+| **Live Web Console** | [**Open Shramik Sakshi**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app) | Cloud Run Production (`PORT=8080`) |
+| **Development Preview** | [**Open Dev Server**](https://ais-dev-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app) | Vite Dev Proxy (`PORT=3000`) |
+| **Health / Readiness** | [`/healthz`](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/healthz) · [`/readyz`](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/readyz) | Liveness & storage probes |
 
 ---
 
@@ -126,8 +127,8 @@ Turns verified attendance logs and the trade registry into portable economic cre
 - **6 Workspace Views**: `1. Mark Attendance`, `2. Worker Passbook`, `3. Attendance Register`, `4. Work Map`, `5. EPC Compliance`, `6. Talent & Credentials`, plus `All-in-One`.
 - **₹2 CSC Single-Page Passbook Printout**: Formatted A4 printable **Shramik Pramaan-Patra** with verification QR code.
 
-### 3.7. Avian Flocking Simulation & Dual-Tier Resilient Persistence
-- **Craig Reynolds Flying Bird Flock Boids (`src/components/BoidsCanvas.tsx`)**: 38-agent 60 FPS background canvas implementing Separation, Alignment, Cohesion, dynamic roll banking, 2.5D parallax depth, pointer startle, wind shockwave scatter, and Zen Sky View.
+### 3.7. Ambient Background Landscape & Dual-Tier Resilient Persistence
+- **Flying Bird Flock Boids (`src/components/BoidsCanvas.tsx`)**: 38-agent 60 FPS ambient background canvas implementing Separation, Alignment, Cohesion, dynamic roll banking, and 2.5D parallax depth.
 - **Dual-Tier Storage**: Cloud SQL PostgreSQL (Drizzle ORM in `src/db/`) with automatic zero-downtime POSIX atomic file fallback (`work_logs_db.json`, `workers_db.json`, `disputes_db.json`, `compliance_holds_db.json`, `site_offers_db.json`).
 
 ---
@@ -135,10 +136,13 @@ Turns verified attendance logs and the trade registry into portable economic cre
 ## 4. System Architecture & File Map
 
 ```
-├── server.ts                          # Express 5 API server, RBAC, Cloud Run port handling & Vite middleware
+├── server.ts                          # Express 5 API server, APK delivery, RBAC & Vite middleware
 ├── index.html                         # HTML entry point, SEO/OG metadata, Indic fonts & Leaflet CSS
-├── vite.config.ts                     # Vite bundler + Workbox PWA manifest configuration
+├── vite.config.ts                     # Vite bundler configuration
 ├── package.json                       # Dependencies, build hooks (gcp-build) & scripts
+├── capacitor.config.ts                # Capacitor 8 Android native build configuration
+├── releases/shramik-sakshi.apk        # Signed native Android APK binary (in.shramiksakshi.app)
+├── android/                           # Native Android Gradle project (MainActivity.java, AndroidManifest)
 ├── work_logs_db.json                  # Atomic local work logs store (POSIX fallback)
 ├── workers_db.json                    # Registered labourers & trade directory store
 ├── compliance_holds_db.json           # Persisted Principal Employer retention holds (Pivot 1)
@@ -149,7 +153,7 @@ Turns verified attendance logs and the trade registry into portable economic cre
 │   ├── types.ts                       # Core TypeScript types (WorkLog, SiteComplianceSummary, WorkerSkillCredential, etc.)
 │   │
 │   ├── components/
-│   │   ├── Header.tsx                 # Masthead, role switcher, Indic language picker, voice guide & Zen toggle
+│   │   ├── Header.tsx                 # Masthead, role switcher, Indic language picker & voice guide
 │   │   ├── FieldTelegraphStation.tsx  # Dual-punch Sign-In / Sign-Off desk, live duty ticker & DFSA macros
 │   │   ├── EnterpriseComplianceConsole.tsx # Pivot 1: EPC joint-liability audit, retention holds & bulk approve
 │   │   ├── WorkforceTalentBench.tsx   # Pivot 3: Verified labor bench, skill passports & direct site offers
@@ -183,20 +187,21 @@ Turns verified attendance logs and the trade registry into portable economic cre
 │   │   ├── idempotency.ts             # Idempotency key deduplication
 │   │   └── rateLimiter.ts             # Sliding-window rate limiter
 │   │
+│   ├── data/                          # Shared seed logs & initial site deployment offers
 │   ├── db/                            # Drizzle ORM schema, pg Pool & user store
 │   ├── i18n/                          # Translations & onboarding scripts across 6 Indic languages
 │   ├── hooks/                         # PWA install lifecycle hook
-│   └── utils/                         # High-accuracy GNSS telemetry & Web Speech narration
+│   └── utils/                         # High-accuracy GNSS telemetry, native API routing & Web Speech
 │
 └── tests/
-    └── app.test.ts                    # 18-point automated integrity, audit & compliance test suite
+    └── app.test.ts                    # 19-point automated integrity, audit, compliance & Android guard suite
 ```
 
 ---
 
 ## 5. Automated Verification & Audit Test Suite
 
-Run the full 18-point verification suite:
+Run the full 19-point verification suite:
 ```bash
 npm test
 ```
@@ -221,6 +226,7 @@ npm test
 | **16** | **Section 63 BSA Court Admissibility** | Validates clock skew, spoof detection flagging, geofence bounds, and SHA-256 digests. |
 | **17** | **Pivot 1 EPC Compliance Aggregation** | Verifies Form V readiness, coarse GPS flags, unpaid joint-liability ₹ exposure, and retention holds. |
 | **18** | **Pivot 3 Skill & Credit Passports** | Verifies deterministic skill tiering, micro-credit limit math, insurance eligibility, and offer schemas. |
+| **19** | **Native Android Routing & Mock-GPS Guard** | Verifies Capacitor API URL resolution (`apiBase.ts`) and OS mock-location bridge fallback safety. |
 
 ---
 
@@ -232,6 +238,8 @@ npm test
 | `GET` | `/healthz` | Public | Liveness probe returning uptime, memory usage, and PID |
 | `GET` | `/readyz` | Public | Readiness probe reporting storage and PostgreSQL connectivity |
 | `GET` | `/api/status` | Public | System status, storage backend, and total muster log count |
+| `GET` | `/download/shramik-sakshi.apk` | Public | Direct 1-click download for signed native Android `.apk` (`application/vnd.android.package-archive`) |
+| `GET` | `/api/android/info` | Public | Native Android APK version, package ID, SDK range, and size metadata |
 | `POST` | `/api/auth/session` | Public | Issues signed session token aligned to requested demo/test role |
 | `GET` | `/api/auth/me` | Authenticated | Returns active authenticated user profile & role |
 | `GET` | `/api/metrics` | Authenticated | Server observability metrics and heap usage |
@@ -278,7 +286,7 @@ npm test
 ### Setup & Verification
 ```bash
 npm install
-npm test      # Runs 18-point integrity, compliance & credential test suite
+npm test      # Runs 19-point integrity, compliance, credential & Android bridge suite
 npm run lint  # TypeScript strict check (tsc --noEmit)
 npm run dev   # Launches Express + Vite dev server on http://localhost:3000
 ```
@@ -297,17 +305,16 @@ npm start
 ```
 
 #### Native Android App (`in.shramiksakshi.app` — Android 7.0 to Android 16 / API 24–36)
-The repository includes a complete Capacitor 8 native Android Gradle project in `/android`:
+The repository includes both the compiled, signed APK (`releases/shramik-sakshi.apk`) and the complete Capacitor 8 native Android Gradle project in `/android`:
 - **Modern Android Compatibility (`API 24–36`)**: Targets Android 16 (`targetSdkVersion = 36`), handles Android 15/16 Edge-to-Edge system bar & camera cutout insets, enables Android 13–16 predictive back navigation (`OnBackPressedCallback`), and disables cleartext HTTP traffic.
 - **OS-Level Mock-GPS & Precise Location Guard (`MainActivity.java`)**: Exposes `window.ShramikNative` (`isMockLocationEnabled()`, `getLocationPermissionLevel()` for Android 12+ Approximate vs Precise location checks, and `getPlatformInfo()`) into Section 63 BSA admissibility checks.
-- **v2 / v3 / v4 APK Signing & Permissions (`AndroidManifest.xml`, `build.gradle`)**: Requests `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, and `ACCESS_NETWORK_STATE`, and configures v2/v3/v4 APK signing for direct sideloading on recent Android phones.
-- **Automatic Backend Routing (`src/utils/apiBase.ts`)**: Routes API calls to `VITE_API_BASE_URL` (defaulting to the Cloud Run production URL) inside the native APK while keeping relative `/api/*` paths in web/PWA mode.
-- **Automated Signed APK CI (`.github/workflows/android-apk.yml`)**: Compiles and uploads signed release and debug APKs on GitHub Actions using Java 21 + Android SDK.
+- **v2 / v3 Signed Release Binary (`AndroidManifest.xml`, `build.gradle`)**: Requests `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, and `ACCESS_NETWORK_STATE`, and is verified with `apksigner` (Scheme v2 + v3) for direct 1-click installation on Android devices.
+- **Automatic Backend Routing (`src/utils/apiBase.ts`)**: Routes API calls to `VITE_API_BASE_URL` (defaulting to the Cloud Run production URL) inside the native APK while keeping relative `/api/*` paths on web.
 
-To sync web assets into `/android` and compile the installable APK locally (requires Java 21 + Android SDK):
+To re-sync web assets into `/android` and rebuild the signed release APK locally (Java 21 + Android SDK 36):
 ```bash
 npm run android:sync
-cd android && ./gradlew assembleRelease assembleDebug
+cd android && ./gradlew assembleRelease
 ```
 Or open `/android` directly in **Android Studio** (`npx cap open android`).
 

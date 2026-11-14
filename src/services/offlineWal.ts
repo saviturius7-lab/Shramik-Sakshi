@@ -4,7 +4,7 @@
  * to punch attendance with client-side cryptographic signatures, committing to IndexedDB WAL
  * and flushing delta streams when network reconnects.
  */
-import { fetchWithAuth } from './auth';
+import { fetchWithAuth } from './auth.ts';
 
 export interface WalRecord {
   walId: string;
