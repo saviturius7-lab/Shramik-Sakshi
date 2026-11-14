@@ -27,6 +27,7 @@ interface AndroidInstallModalProps {
   canInstall: boolean;
   isInstalled: boolean;
   isAndroid: boolean;
+  isNativeApp?: boolean;
   onTriggerInstall: () => Promise<'accepted' | 'dismissed' | 'unavailable'>;
 }
 
@@ -36,6 +37,7 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
   canInstall,
   isInstalled,
   isAndroid,
+  isNativeApp = false,
   onTriggerInstall,
 }) => {
   const { language } = useLanguage();
@@ -45,7 +47,21 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
 
   if (!isOpen) return null;
 
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : 'https://shramiksakshi.gov';
+  const currentUrl = (() => {
+    const sharedProdInstallUrl =
+      'https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/install';
+    if (typeof window === 'undefined') return sharedProdInstallUrl;
+    const host = window.location.hostname || '';
+    if (host === 'localhost' || host === '127.0.0.1' || host.includes('ais-dev-')) {
+      return sharedProdInstallUrl;
+    }
+    return `${window.location.origin}/install`;
+  })();
+
+  const isInAppBrowser =
+    typeof navigator !== 'undefined' &&
+    /FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)/i.test(navigator.userAgent || '') &&
+    !isNativeApp;
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(currentUrl);
@@ -176,10 +192,14 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
               <CheckCircle2 className="w-8 h-8 text-[#2e7d32] shrink-0" />
               <div>
                 <h3 className="text-sm font-black text-[#19231f]">
-                  ✓ App is already installed on this device!
+                  {isNativeApp
+                    ? '✓ Running inside Native Android App (in.shramiksakshi.app)'
+                    : '✓ App is already installed on this device!'}
                 </h3>
                 <p className="text-xs text-[#2e7d32] font-bold mt-0.5">
-                  You can open Shramik Sakshi anytime directly from your phone home screen, even without internet.
+                  {isNativeApp
+                    ? 'Native Capacitor bridge active: OS-level mock-GPS spoofing guard and hardware GNSS telemetry are enabled.'
+                    : 'You can open Shramik Sakshi anytime directly from your phone home screen, even without internet.'}
                 </p>
               </div>
             </div>
@@ -205,6 +225,12 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
                   : 'One-tap direct download. Opens like an official app, saves records offline, and generates Section 63 BSA certified daily wage slips.'}
               </p>
 
+              {isInAppBrowser && (
+                <div className="bg-[#fff3cd] border-2 border-[#c29437] rounded-xl p-2.5 text-xs font-black text-[#19231f]">
+                  ⚠️ Opened inside an in-app browser? Tap <strong>⋮ → Open in Chrome</strong> so Android can install the app icon cleanly.
+                </div>
+              )}
+
               <button
                 onClick={handleInstallClick}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-4 bg-[#2e7d32] hover:bg-[#236b27] text-white text-base sm:text-lg font-black rounded-xl border-3 border-[#1c2421] shadow-[4px_4px_0px_#1c2421] cursor-pointer active:scale-95 transition-transform"
@@ -213,13 +239,21 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
                 <span>📲 INSTALL ON ANDROID (फोन में ऐप इंस्टॉल करें)</span>
               </button>
 
+              {installStatus === 'manual' && (
+                <div className="bg-[#fff8ea] border-2 border-[#1c2421] rounded-xl p-2.5 text-xs font-black text-[#19231f]">
+                  {language === 'hi'
+                    ? 'ऊपर दाईं ओर Chrome के 3 बिंदु (⋮) दबाएं → "ऐप इंस्टॉल करें (Install app)" चुनें।'
+                    : 'In Android Chrome: tap the ⋮ menu at top-right → "Install app" → "Install".'}
+                </div>
+              )}
+
               <div className="flex items-center justify-center gap-4 text-xs font-black text-[#1b4332] pt-1 flex-wrap">
                 <span className="flex items-center gap-1">
                   <WifiOff className="w-3.5 h-3.5" /> 100% Offline Ready
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5" /> Opens Instantly
+                  <Zap className="w-3.5 h-3.5" /> Android 7 – 16 Ready
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
@@ -328,29 +362,41 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
             </div>
           </div>
 
-          {/* Technical Specifications Accordion / Footer Info */}
-          <div className="bg-[#f0f4ea] border border-[#1b4332]/40 rounded-xl p-3 text-xs text-[#232b28] space-y-1">
-            <div className="font-black text-[#1b4332] uppercase tracking-wide flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#1b4332]" />
-              <span>Official Manifest &amp; WebAPK Specifications</span>
+          {/* Native Capacitor Android APK Specifications & Build Pipeline */}
+          <div className="bg-[#f0f4ea] border-2 border-[#1b4332]/60 rounded-xl p-3.5 text-xs text-[#232b28] space-y-2">
+            <div className="font-black text-[#1b4332] uppercase tracking-wide flex items-center justify-between gap-1.5 flex-wrap">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#1b4332]" />
+                <span>Android Native APK &amp; WebAPK Specifications</span>
+              </span>
+              <span className="text-[10px] bg-[#1b4332] text-white px-2 py-0.5 rounded font-mono">
+                in.shramiksakshi.app
+              </span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono text-[11px] font-bold">
               <div>
-                <span className="text-[#3d4a44] block">Platform:</span>
-                <span className="text-[#19231f]">Android WebAPK</span>
+                <span className="text-[#3d4a44] block">Android OS:</span>
+                <span className="text-[#19231f]">7.0 – 16 (API 24–36)</span>
               </div>
               <div>
-                <span className="text-[#3d4a44] block">Display:</span>
-                <span className="text-[#19231f]">Standalone Fullscreen</span>
+                <span className="text-[#3d4a44] block">APK Signing:</span>
+                <span className="text-[#19231f]">v2 + v3 Scheme</span>
               </div>
               <div>
-                <span className="text-[#3d4a44] block">Storage:</span>
-                <span className="text-[#19231f]">IndexedDB WAL</span>
+                <span className="text-[#3d4a44] block">Anti-Spoof Bridge:</span>
+                <span className="text-[#19231f]">ShramikNative OS</span>
               </div>
               <div>
-                <span className="text-[#3d4a44] block">Status:</span>
-                <span className="text-[#2e7d32]">Service Worker Ready</span>
+                <span className="text-[#3d4a44] block">Instant Mobile:</span>
+                <span className="text-[#2e7d32]">Chrome WebAPK</span>
               </div>
+            </div>
+            <div className="bg-white/80 border border-[#1b4332]/25 rounded-lg p-2.5 text-[11px] font-semibold text-[#232b28]">
+              <span className="font-black text-[#1b4332]">2 Ways to Install on Your Phone:</span> (1) Tap{' '}
+              <strong>INSTALL ON ANDROID</strong> above in Chrome on your phone to install immediately via WebAPK, or (2) build the standalone{' '}
+              <code className="font-mono bg-[#f4f1e6] px-1 rounded">.apk</code> via{' '}
+              <code className="font-mono bg-[#f4f1e6] px-1 rounded">.github/workflows/android-apk.yml</code> or{' '}
+              <code className="font-mono bg-[#f4f1e6] px-1 rounded">./gradlew assembleRelease</code>.
             </div>
           </div>
         </div>
@@ -360,7 +406,7 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
           <div className="text-xs font-black text-[#1b4332] flex items-center gap-1">
             <span>🛠️ Shramik Sakshi</span>
             <span className="text-[#1c2421]/30">·</span>
-            <span>Version 2.4.0 (PWA)</span>
+            <span>{isNativeApp ? 'Android APK Runtime' : 'v1.1.0 (Android + PWA)'}</span>
           </div>
           <button
             onClick={onClose}

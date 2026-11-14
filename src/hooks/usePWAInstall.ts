@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { isNativeAndroidRuntime } from '../utils/apiBase';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -10,6 +11,7 @@ export interface PWAInstallState {
   canInstall: boolean;
   isAndroid: boolean;
   isStandalone: boolean;
+  isNativeApp: boolean;
   isSupportedBrowser: boolean;
   promptInstall: () => Promise<'accepted' | 'dismissed' | 'unavailable'>;
 }
@@ -19,16 +21,20 @@ export function usePWAInstall(): PWAInstallState {
   const [isInstalled, setIsInstalled] = useState<boolean>(false);
   const [isStandalone, setIsStandalone] = useState<boolean>(false);
   const [isAndroid, setIsAndroid] = useState<boolean>(false);
+  const [isNativeApp, setIsNativeApp] = useState<boolean>(false);
 
   useEffect(() => {
-    // Check if running on Android
+    // Check if running on Android or inside Capacitor native shell
     const ua = navigator.userAgent || '';
     const android = /android/i.test(ua);
-    setIsAndroid(android);
+    const nativeApp = isNativeAndroidRuntime();
+    setIsAndroid(android || nativeApp);
+    setIsNativeApp(nativeApp);
 
-    // Check if running in standalone mode (already installed as PWA)
+    // Check if running in standalone mode (already installed as PWA or native Android APK)
     const checkStandalone = () => {
       const isStandaloneMode =
+        nativeApp ||
         window.matchMedia('(display-mode: standalone)').matches ||
         (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
         document.referrer.includes('android-app://');
@@ -101,6 +107,7 @@ export function usePWAInstall(): PWAInstallState {
     canInstall: !isInstalled && (!!deferredPrompt || isAndroid),
     isAndroid,
     isStandalone,
+    isNativeApp,
     isSupportedBrowser: typeof window !== 'undefined' && 'serviceWorker' in navigator,
     promptInstall,
   };

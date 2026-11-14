@@ -600,6 +600,31 @@ async function runSuite() {
     assert(validOffer.success, 'Valid site deployment offer must pass Zod schema');
   });
 
+  // Test 19: Native Android Capacitor API Routing & Mock-Location Bridge Guard
+  await runTest('19. Native Android APK resolves remote Cloud Run API URLs and evaluates ShramikNative mock-GPS bridge', async () => {
+    const { resolveApiUrl, DEFAULT_CLOUD_RUN_API_BASE } = await import('../src/utils/apiBase.js');
+    const { detectNativeMockLocation } = await import('../src/utils/geolocation.js');
+
+    // Web runtime preserves relative paths
+    assert(
+      resolveApiUrl('/api/logs', { isNative: false }) === '/api/logs',
+      'Web runtime must preserve relative /api paths'
+    );
+
+    // Native Capacitor runtime routes to Cloud Run backend
+    const nativeUrl = resolveApiUrl('/api/logs', {
+      isNative: true,
+      configuredBase: 'https://ais-pre-kow6nu3nag7pcrf54yqprh-834356401001.asia-southeast1.run.app/',
+    });
+    assert(
+      nativeUrl === `${DEFAULT_CLOUD_RUN_API_BASE}/api/logs`,
+      `Expected normalized native URL, got ${nativeUrl}`
+    );
+
+    // Node/non-native fallback returns false cleanly for OS mock location check
+    assert(detectNativeMockLocation() === false, 'Non-browser environment must safely return false');
+  });
+
   console.log('\n------------------------------------------------------');
   const allPassed = results.every((r) => r.passed);
   console.log(`TOTAL TESTS: ${results.length} | PASSED: ${results.filter((r) => r.passed).length} | FAILED: ${results.filter((r) => !r.passed).length}`);

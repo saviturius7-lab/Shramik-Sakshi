@@ -1,4 +1,5 @@
 import { UserRole } from '../types';
+import { apiUrl } from '../utils/apiBase';
 
 const TOKEN_KEY = 'shramik_sakshi_auth_token_v2';
 const USER_KEY = 'shramik_sakshi_auth_user_v2';
@@ -71,7 +72,7 @@ export async function obtainAuthSession(
     payload.idToken = idToken;
   }
 
-  const res = await fetch('/api/auth/session', {
+  const res = await fetch(apiUrl('/api/auth/session'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -117,7 +118,8 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}): Pro
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  let response = await fetch(url, { ...options, headers });
+  const targetUrl = apiUrl(url);
+  let response = await fetch(targetUrl, { ...options, headers });
 
   // If unauthorized (e.g. token expired), attempt a single refresh
   if (response.status === 401) {
@@ -129,7 +131,7 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}): Pro
         currentUser?.name
       );
       headers.set('Authorization', `Bearer ${session.token}`);
-      response = await fetch(url, { ...options, headers });
+      response = await fetch(targetUrl, { ...options, headers });
     } catch {
       // Return the 401 if refresh fails
     }

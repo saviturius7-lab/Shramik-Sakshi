@@ -53,11 +53,25 @@ const AppContent: React.FC = () => {
   const [isTutorialOpen, setIsTutorialOpen] = useState<boolean>(false);
   const [tutorialRole, setTutorialRole] = useState<'worker' | 'admin'>('worker');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<ActiveViewTab>('all');
+  const [activeTab, setActiveTab] = useState<ActiveViewTab>(() => {
+    if (typeof window === 'undefined') return 'all';
+    const action = new URLSearchParams(window.location.search).get('action');
+    if (action === 'mark') return 'attendance';
+    if (action === 'slips') return 'worker';
+    return 'all';
+  });
   const [isZenMode, setIsZenMode] = useState<boolean>(false);
-  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      window.location.pathname === '/install' ||
+      params.get('install') === '1' ||
+      params.get('install') === 'true'
+    );
+  });
 
-  const { isInstalled, canInstall, isAndroid, promptInstall } = usePWAInstall();
+  const { isInstalled, canInstall, isAndroid, isNativeApp, promptInstall } = usePWAInstall();
 
   const handleOpenTutorial = (role: 'worker' | 'admin' = 'worker') => {
     setTutorialRole(role);
@@ -735,6 +749,7 @@ const AppContent: React.FC = () => {
         canInstall={canInstall}
         isInstalled={isInstalled}
         isAndroid={isAndroid}
+        isNativeApp={isNativeApp}
         onTriggerInstall={promptInstall}
       />
     </div>

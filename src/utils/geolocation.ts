@@ -82,6 +82,15 @@ export function findNearestHub(lat: number, lng: number): { hub: typeof KNOWN_HU
 /**
  * Computes a pseudo-unique hardware device fingerprint for Section 63 BSA custody attestation
  */
+export function detectNativeMockLocation(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return Boolean(window.ShramikNative?.isMockLocationEnabled?.());
+  } catch {
+    return false;
+  }
+}
+
 export function getDeviceFingerprint(): string {
   if (typeof window === 'undefined' || !window.navigator) {
     return 'SRV-HOST-NODEJS-DAEMON';
@@ -89,6 +98,12 @@ export function getDeviceFingerprint(): string {
 
   const nav = window.navigator as any;
   const screen = window.screen || { width: 0, height: 0, colorDepth: 0 };
+  let nativePlatformInfo = '';
+  try {
+    nativePlatformInfo = window.ShramikNative?.getPlatformInfo?.() || '';
+  } catch {
+    nativePlatformInfo = '';
+  }
   const rawParts = [
     nav.userAgent || '',
     nav.platform || '',
@@ -98,6 +113,7 @@ export function getDeviceFingerprint(): string {
     screen.colorDepth || 0,
     nav.hardwareConcurrency || 1,
     Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata',
+    nativePlatformInfo,
   ].join('###');
 
   // Simple deterministic DJB2-based 32-bit hex digest
@@ -107,7 +123,7 @@ export function getDeviceFingerprint(): string {
     hash |= 0;
   }
   const hex = Math.abs(hash).toString(16).padStart(8, '0').toUpperCase();
-  return `DEV-HW-${hex}`;
+  return nativePlatformInfo ? `APK-HW-${hex}` : `DEV-HW-${hex}`;
 }
 
 /**
@@ -290,7 +306,12 @@ export async function acquireHighAccuracyPosition(
       return;
     }
 
-    onProgress?.('Initializing high-precision satellite GNSS receiver (WGS-84 Datum)...');
+    const permLevel = window.ShramikNative?.getLocationPermissionLevel?.();
+    if (permLevel === 'coarse') {
+      onProgress?.('Approximate location active — enable "Precise" GPS in Android App Permissions for Judicial Grade...');
+    } else {
+      onProgress?.('Initializing high-precision satellite GNSS receiver (WGS-84 Datum)...');
+    }
 
     const sampleHistory: GeolocationPosition[] = [];
     let bestFix: GeolocationPosition | null = null;
@@ -311,12 +332,14 @@ export async function acquireHighAccuracyPosition(
       const deviceTimestamp = Date.now();
       const clockSkewMs = Math.abs(deviceTimestamp - gnssTimestamp);
 
-      // Anti-spoofing heuristics
+      // Anti-spoofing heuristics + native Android OS mock-provider bridge check
       // 1. Extreme velocity check: speed > 35 m/s (~126 km/h) on a worksite punch
       const extremeSpeed = speed !== null && speed !== undefined && speed > 35;
       // 2. Mock location heuristic: integer coordinates with 0 elevation and 0 accuracy
       const suspiciousZeroElevation = altitude === 0 && altitudeAccuracy === 0 && accuracy === 0;
-      const mockDetected = extremeSpeed || suspiciousZeroElevation;
+      // 3. Native Android OS mock-provider query (Location.isFromMockProvider / isMock)
+      const osMockDetected = detectNativeMockLocation();
+      const mockDetected = extremeSpeed || suspiciousZeroElevation || osMockDetected;
 
       const samplesCount = Math.max(1, sampleHistory.length);
       const initialAccuracyM = sampleHistory[0]?.coords.accuracy || accuracy;
