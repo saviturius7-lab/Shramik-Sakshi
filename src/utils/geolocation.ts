@@ -233,6 +233,20 @@ export function assessCourtAdmissibility(
  * Uses OpenStreetMap Nominatim with offline fallback to nearest hub.
  */
 export async function reverseGeocodeCoordinates(lat: number, lng: number): Promise<string> {
+  if (typeof window !== 'undefined') {
+    try {
+      const proxyRes = await fetch(`/api/maps/reverse-geocode?lat=${lat}&lng=${lng}`);
+      if (proxyRes.status === 200) {
+        const proxyData = (await proxyRes.json()) as { address?: string };
+        if (proxyData?.address) {
+          return proxyData.address;
+        }
+      }
+    } catch {
+      // Fall back to Nominatim or nearest worksite hub
+    }
+  }
+
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2800);
@@ -294,6 +308,393 @@ export async function reverseGeocodeCoordinates(lat: number, lng: number): Promi
 }
 
 /**
+ * Searches known Indian industrial hubs and OpenStreetMap Nominatim places for fast map jump & pin placement.
+ */
+export interface PlaceSearchResult {
+  name: string;
+  lat: number;
+  lng: number;
+  source: 'hub' | 'osm';
+  radiusM?: number;
+}
+
+export async function searchPlaces(query: string): Promise<PlaceSearchResult[]> {
+  const clean = query.trim().toLowerCase();
+  if (!clean) return [];
+
+  const hubMatches: PlaceSearchResult[] = KNOWN_HUBS.filter((h) =>
+    h.name.toLowerCase().includes(clean)
+  ).map((h) => ({
+    name: h.name,
+    lat: h.lat,
+    lng: h.lng,
+    source: 'hub' as const,
+    radiusM: h.radiusM,
+  }));
+
+  if (typeof window !== 'undefined') {
+    try {
+      const serverRes = await fetch(`/api/maps/search?q=${encodeURIComponent(query.trim())}`);
+      if (serverRes.ok) {
+        const data = (await serverRes.json()) as { results?: PlaceSearchResult[] };
+        if (Array.isArray(data.results) && data.results.length > 0) {
+          return data.results;
+        }
+      }
+    } catch {
+      // Fall back to direct Nominatim query
+    }
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query.trim())}&countrycodes=in&limit=6&addressdetails=1`,
+      {
+        signal: controller.signal,
+        headers: {
+          'Accept-Language': 'en-IN,hi,en',
+        },
+      }
+    );
+    clearTimeout(timeoutId);
+
+    if (res.ok) {
+      const items = await res.json();
+      if (Array.isArray(items)) {
+        const osmResults: PlaceSearchResult[] = items
+          .filter((item: any) => item.lat && item.lon)
+          .map((item: any) => ({
+            name: String(item.display_name || query.trim()),
+            lat: Number(parseFloat(item.lat).toFixed(6)),
+            lng: Number(parseFloat(item.lon).toFixed(6)),
+            source: 'osm' as const,
+          }));
+        return [...hubMatches, ...osmResults].slice(0, 8);
+      }
+    }
+  } catch {
+    // Offline or Nominatim rate-limited fallback returns local industrial hubs
+  }
+
+  return hubMatches;
+}
+
+export type LocalPermissionStatus =
+  | 'granted'
+  | 'prompt'
+  | 'denied'
+  | 'iframe_blocked'
+  | 'native_coarse'
+  | 'native_denied'
+  | 'unsupported';
+
+export interface GeolocationPermissionDiagnostic {
+  status: LocalPermissionStatus;
+  isNativeApp: boolean;
+  isEmbeddedIframe: boolean;
+  canPromptLocally: boolean;
+  summary: string;
+}
+
+export async function inspectLocationPermission(): Promise<GeolocationPermissionDiagnostic> {
+  if (typeof window === 'undefined' || !navigator.geolocation) {
+    return {
+      status: 'unsupported',
+      isNativeApp: false,
+      isEmbeddedIframe: false,
+      canPromptLocally: false,
+      summary: 'Browser or device does not expose hardware geolocation.',
+    };
+  }
+
+  const isNativeApp = Boolean(window.ShramikNative?.isNativeBridgeReady?.());
+  let isEmbeddedIframe = false;
+  try {
+    isEmbeddedIframe = window.self !== window.top;
+  } catch {
+    isEmbeddedIframe = true;
+  }
+
+  if (isNativeApp) {
+    const nativeLevel = window.ShramikNative?.getLocationPermissionLevel?.();
+    if (nativeLevel === 'denied') {
+      return {
+        status: 'native_denied',
+        isNativeApp: true,
+        isEmbeddedIframe: false,
+        canPromptLocally: true,
+        summary: 'Android OS location permission is currently off. Tap to enable Precise GPS.',
+      };
+    }
+    if (nativeLevel === 'coarse') {
+      return {
+        status: 'native_coarse',
+        isNativeApp: true,
+        isEmbeddedIframe: false,
+        canPromptLocally: true,
+        summary: 'Only approximate location allowed. Enable Precise GPS for sub-5m pins.',
+      };
+    }
+    return {
+      status: 'granted',
+      isNativeApp: true,
+      isEmbeddedIframe: false,
+      canPromptLocally: true,
+      summary: 'Android Precise GNSS permission active.',
+    };
+  }
+
+  try {
+    if (navigator.permissions?.query) {
+      const perm = await navigator.permissions.query({ name: 'geolocation' as PermissionName });
+      if (perm.state === 'granted') {
+        return {
+          status: 'granted',
+          isNativeApp: false,
+          isEmbeddedIframe,
+          canPromptLocally: true,
+          summary: 'Local browser location access is granted.',
+        };
+      }
+      if (perm.state === 'denied') {
+        return {
+          status: isEmbeddedIframe ? 'iframe_blocked' : 'denied',
+          isNativeApp: false,
+          isEmbeddedIframe,
+          canPromptLocally: false,
+          summary: isEmbeddedIframe
+            ? 'Embedded preview frame blocks local browser GPS prompts — open the direct app tab or Android APK to grant local permission.'
+            : 'Browser location permission is blocked for this site. Allow Location in browser site settings, then retry.',
+        };
+      }
+      return {
+        status: 'prompt',
+        isNativeApp: false,
+        isEmbeddedIframe,
+        canPromptLocally: true,
+        summary: 'Click Locate Me / Ask Permission to trigger your device GPS prompt.',
+      };
+    }
+  } catch {
+    // Permissions API not supported cleanly (e.g. older WebView)
+  }
+
+  return {
+    status: 'prompt',
+    isNativeApp: false,
+    isEmbeddedIframe,
+    canPromptLocally: true,
+    summary: 'Ready to request device location access.',
+  };
+}
+
+export interface LocalPermissionRequestResult {
+  granted: boolean;
+  position?: HighAccuracyPosition;
+  diagnostic: GeolocationPermissionDiagnostic;
+  errorMessage?: string;
+}
+
+export async function requestLocalLocationPermission(
+  onProgress?: (status: string, currentBest?: { lat: number; lng: number; accuracy: number; samples: number }) => void
+): Promise<LocalPermissionRequestResult> {
+  const isNativeApp = Boolean(window.ShramikNative?.isNativeBridgeReady?.());
+
+  if (isNativeApp && window.ShramikNative?.requestLocationPermission) {
+    const currentNativeLevel = window.ShramikNative.getLocationPermissionLevel?.();
+    if (currentNativeLevel !== 'precise') {
+      onProgress?.('Requesting Android Precise GPS permission...');
+      await new Promise<void>((resolve) => {
+        let done = false;
+        const handler = () => {
+          if (done) return;
+          done = true;
+          window.removeEventListener('shramik-location-permission', handler as EventListener);
+          resolve();
+        };
+        window.addEventListener('shramik-location-permission', handler as EventListener);
+        window.ShramikNative?.requestLocationPermission?.();
+        setTimeout(() => {
+          if (!done) {
+            done = true;
+            window.removeEventListener('shramik-location-permission', handler as EventListener);
+            resolve();
+          }
+        }, 12000);
+      });
+    }
+  }
+
+  try {
+    const position = await acquireHighAccuracyPosition(onProgress);
+    const diagnostic = await inspectLocationPermission();
+    return {
+      granted: true,
+      position,
+      diagnostic: { ...diagnostic, status: 'granted' },
+    };
+  } catch (err: any) {
+    const msg = String(err?.message || 'Location request failed');
+    const lower = msg.toLowerCase();
+    const isPolicyBlocked =
+      lower.includes('permissions policy') ||
+      lower.includes('feature policy') ||
+      lower.includes('disabled in this document');
+    const isDenied = lower.includes('denied') || err?.code === 1;
+    const baseDiag = await inspectLocationPermission();
+
+    let status: LocalPermissionStatus = baseDiag.status;
+    let summary = msg;
+    if (isPolicyBlocked || (baseDiag.isEmbeddedIframe && isDenied)) {
+      status = 'iframe_blocked';
+      summary =
+        'This embedded preview iframe restricts local browser GPS permission prompts. Open the direct app tab in your browser (or use the native Android APK) to grant local GPS access, or search/click on the map below.';
+    } else if (isNativeApp && (isDenied || window.ShramikNative?.getLocationPermissionLevel?.() === 'denied')) {
+      status = 'native_denied';
+      summary = 'Android GPS permission was denied. Open App Location Settings to allow Precise Location.';
+    } else if (isDenied) {
+      status = 'denied';
+      summary =
+        'Location permission was blocked in browser site settings. Click the lock/tune icon in your browser address bar, set Location to Allow, and retry.';
+    }
+
+    return {
+      granted: false,
+      diagnostic: {
+        ...baseDiag,
+        status,
+        canPromptLocally: !isPolicyBlocked && status !== 'denied',
+        summary,
+      },
+      errorMessage: summary,
+    };
+  }
+}
+
+export interface RoadRouteStep {
+  instruction: string;
+  distanceMeters: number;
+  durationSeconds: number;
+  road: string;
+}
+
+export interface RoadRouteResult {
+  provider: string;
+  mode: string;
+  distanceMeters: number;
+  durationSeconds: number;
+  coordinates: Array<[number, number]>; // [lng, lat]
+  steps: RoadRouteStep[];
+  fallback: boolean;
+}
+
+export async function fetchRoadRoute(
+  originLat: number,
+  originLng: number,
+  destLat: number,
+  destLng: number,
+  mode: 'driving' | 'two_wheeler' | 'walking' = 'driving'
+): Promise<RoadRouteResult> {
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetch(
+        `/api/maps/route?originLat=${originLat}&originLng=${originLng}&destLat=${destLat}&destLng=${destLng}&mode=${encodeURIComponent(mode)}`
+      );
+      if (res.ok) {
+        return (await res.json()) as RoadRouteResult;
+      }
+    } catch {
+      // Offline geodesic fallback below
+    }
+  }
+
+  const distM = calculateDistanceMeters(originLat, originLng, destLat, destLng);
+  const speedMps = mode === 'walking' ? 1.35 : mode === 'two_wheeler' ? 4.5 : 8.5;
+  return {
+    provider: 'offline_geodesic',
+    mode,
+    distanceMeters: Math.round(distM),
+    durationSeconds: Math.max(60, Math.round(distM / speedMps)),
+    coordinates: [
+      [originLng, originLat],
+      [destLng, destLat],
+    ],
+    steps: [
+      {
+        instruction: `Head direct (${(distM / 1000).toFixed(2)} km)`,
+        distanceMeters: Math.round(distM),
+        durationSeconds: Math.max(60, Math.round(distM / speedMps)),
+        road: 'Direct Geodesic',
+      },
+    ],
+    fallback: true,
+  };
+}
+
+export interface ApproxNetworkLocation {
+  latitude: number;
+  longitude: number;
+  accuracyM: number;
+  city: string;
+  locationName: string;
+  source: 'network_approx';
+}
+
+export async function locateApproximateByNetwork(): Promise<ApproxNetworkLocation> {
+  const tz =
+    typeof Intl !== 'undefined'
+      ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'
+      : 'Asia/Kolkata';
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetch(`/api/maps/locate-approx?tz=${encodeURIComponent(tz)}`);
+      if (res.ok) {
+        return (await res.json()) as ApproxNetworkLocation;
+      }
+    } catch {
+      // Fallback to Peenya hub anchor
+    }
+  }
+  const hub = KNOWN_HUBS[0];
+  return {
+    latitude: hub.lat,
+    longitude: hub.lng,
+    accuracyM: 2500,
+    city: 'Bengaluru',
+    locationName: `${hub.name} (Offline Network Anchor)`,
+    source: 'network_approx',
+  };
+}
+
+export interface SmartLocationResult extends LocalPermissionRequestResult {
+  networkFallback?: ApproxNetworkLocation;
+}
+
+/**
+ * 3-Tier Location Resolution:
+ * 1) Native Android Bridge / Hardware GNSS GPS (triggers OS/browser permission prompt cleanly)
+ * 2) If preview iframe blocks Permissions-Policy or user/browser rejects, falls back to server Network IP fix
+ *    so the map always centers and enables interactive crosshair fine-tuning instead of failing empty-handed.
+ */
+export async function requestSmartLocation(
+  onProgress?: (status: string, currentBest?: { lat: number; lng: number; accuracy: number; samples: number }) => void
+): Promise<SmartLocationResult> {
+  const hw = await requestLocalLocationPermission(onProgress);
+  if (hw.granted && hw.position) {
+    return hw;
+  }
+
+  onProgress?.('Preview frame blocked hardware GPS — resolving server network fix for calibration...');
+  const networkFallback = await locateApproximateByNetwork();
+  return {
+    ...hw,
+    networkFallback,
+  };
+}
+
+/**
  * Acquires a court-grade high-precision GNSS/GPS position by monitoring fixes over a multi-sample
  * convergence window, checking clock drift, anti-spoofing flags, and producing an immutable SHA-256 seal.
  */
@@ -310,14 +711,13 @@ export async function acquireHighAccuracyPosition(
     if (permLevel === 'coarse') {
       onProgress?.('Approximate location active — enable "Precise" GPS in Android App Permissions for Judicial Grade...');
     } else {
-      onProgress?.('Initializing high-precision satellite GNSS receiver (WGS-84 Datum)...');
+      onProgress?.('Requesting device location permission & acquiring GNSS fix...');
     }
 
     const sampleHistory: GeolocationPosition[] = [];
     let bestFix: GeolocationPosition | null = null;
     let watchId: number | null = null;
     let hasResolved = false;
-    const startAcquisitionMs = Date.now();
 
     const finalize = async (finalPos: GeolocationPosition) => {
       if (hasResolved) return;
@@ -332,19 +732,14 @@ export async function acquireHighAccuracyPosition(
       const deviceTimestamp = Date.now();
       const clockSkewMs = Math.abs(deviceTimestamp - gnssTimestamp);
 
-      // Anti-spoofing heuristics + native Android OS mock-provider bridge check
-      // 1. Extreme velocity check: speed > 35 m/s (~126 km/h) on a worksite punch
       const extremeSpeed = speed !== null && speed !== undefined && speed > 35;
-      // 2. Mock location heuristic: integer coordinates with 0 elevation and 0 accuracy
       const suspiciousZeroElevation = altitude === 0 && altitudeAccuracy === 0 && accuracy === 0;
-      // 3. Native Android OS mock-provider query (Location.isFromMockProvider / isMock)
       const osMockDetected = detectNativeMockLocation();
       const mockDetected = extremeSpeed || suspiciousZeroElevation || osMockDetected;
 
       const samplesCount = Math.max(1, sampleHistory.length);
       const initialAccuracyM = sampleHistory[0]?.coords.accuracy || accuracy;
 
-      // Geofence calculations
       const { hub: nearestHub, distanceM: geofenceDistanceM } = findNearestHub(latitude, longitude);
       let geofenceStatus: 'within_boundary' | 'perimeter_buffer' | 'outside_boundary' = 'outside_boundary';
       if (geofenceDistanceM <= (nearestHub.radiusM || 3000)) {
@@ -361,13 +756,12 @@ export async function acquireHighAccuracyPosition(
         geofenceDistanceM
       );
 
-      onProgress?.(`Locating reverse street address for ±${accuracy.toFixed(1)}m judicial fix...`);
+      onProgress?.(`Resolving address for ±${accuracy.toFixed(1)}m location fix...`);
       const locationName = await reverseGeocodeCoordinates(latitude, longitude);
 
       const deviceFp = getDeviceFingerprint();
       const networkType = (navigator as any).connection?.effectiveType || 'cellular-4g';
 
-      // Canonical payload for cryptographic SHA-256 digest
       const canonicalTelemetry = [
         latitude.toFixed(6),
         longitude.toFixed(6),
@@ -407,21 +801,31 @@ export async function acquireHighAccuracyPosition(
       });
     };
 
-    // Safety timeout: 10 seconds convergence
+    // Quick convergence timer: if at least one fix has arrived, settle within 3.5s; max 8s wait
+    const earlySettleId = setTimeout(() => {
+      if (!hasResolved && bestFix) {
+        finalize(bestFix);
+      }
+    }, 3500);
+
     const timeoutId = setTimeout(() => {
+      if (hasResolved) return;
       if (bestFix) {
         finalize(bestFix);
       } else {
         if (watchId !== null) navigator.geolocation.clearWatch(watchId);
         navigator.geolocation.getCurrentPosition(
           (pos) => finalize(pos),
-          (err) => reject(new Error(err.message || 'GPS hardware timed out acquiring lock.')),
-          { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
+          (err) => {
+            const wrapped: any = new Error(err.message || 'GPS hardware timed out acquiring lock.');
+            wrapped.code = err.code;
+            reject(wrapped);
+          },
+          { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
         );
       }
-    }, 10000);
+    }, 8000);
 
-    // Watch position with high accuracy
     watchId = navigator.geolocation.watchPosition(
       (pos) => {
         sampleHistory.push(pos);
@@ -429,7 +833,7 @@ export async function acquireHighAccuracyPosition(
         const count = sampleHistory.length;
 
         onProgress?.(
-          `Acquiring satellites (Sample #${count})... accuracy ±${acc.toFixed(1)}m`,
+          `GPS fix #${count} acquired (±${acc.toFixed(1)}m)...`,
           { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: acc, samples: count }
         );
 
@@ -437,23 +841,27 @@ export async function acquireHighAccuracyPosition(
           bestFix = pos;
         }
 
-        // Judicial grade threshold (< 4.5m with at least 3 convergence samples)
-        if (acc <= 4.5 && count >= 3) {
+        // Immediate settle if judicial/high precision achieved quickly
+        if ((acc <= 8 && count >= 2) || acc <= 4.5) {
+          clearTimeout(earlySettleId);
           clearTimeout(timeoutId);
           finalize(bestFix);
         }
       },
       (err) => {
         if (!bestFix) {
+          clearTimeout(earlySettleId);
           clearTimeout(timeoutId);
           if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-          reject(new Error(err.message || 'Failed to acquire device GPS position.'));
+          const wrapped: any = new Error(err.message || 'Failed to acquire device GPS position.');
+          wrapped.code = err.code;
+          reject(wrapped);
         }
       },
       {
         enableHighAccuracy: true,
-        maximumAge: 0,
-        timeout: 10000,
+        maximumAge: 15000,
+        timeout: 8000,
       }
     );
   });

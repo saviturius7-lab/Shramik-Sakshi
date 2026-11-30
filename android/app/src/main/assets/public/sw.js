@@ -89,35 +89,41 @@ define(['./workbox-970124e6'], (function (workbox) { 'use strict';
     "url": "pwa-192x192.png",
     "revision": "86a94e416ba945029f8f61edec192a77"
   }, {
+    "url": "maplibre-gl-worker.js",
+    "revision": "3728aa2135480acdc1450303e08bef93"
+  }, {
     "url": "index.html",
-    "revision": "4b6a892f9ba810a84f7977cb8b8f3eb0"
+    "revision": "a74c0defcda8a2a8eaca1e7cc81bb28f"
   }, {
     "url": "icon.svg",
     "revision": "85646134a9de7258e716047d3bdc1f94"
   }, {
     "url": "favicon.ico",
-    "revision": "eaec2c1fb44bf1a3f5e395dafa98ba18"
+    "revision": "25cc5a2b69e4f54f329ed51a5cefbbdc"
   }, {
     "url": "apple-touch-icon.png",
     "revision": "25f4a0a67fb34eca797ad20daa2834fb"
   }, {
-    "url": "assets/vendor-C-xQy-PV.js",
+    "url": "assets/vendor-D29fYMGx.js",
     "revision": null
   }, {
-    "url": "assets/leaflet-C1Qx-rJb.js",
+    "url": "assets/maplibre-Bp4PXCIr.js",
     "revision": null
   }, {
-    "url": "assets/index-DFywLhqT.css",
+    "url": "assets/leaflet-BdvXphaM.js",
     "revision": null
   }, {
-    "url": "assets/index-CPoFKYnj.js",
+    "url": "assets/index-CdNIIirm.js",
+    "revision": null
+  }, {
+    "url": "assets/index-C2QSn5GI.css",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",
     "revision": "25f4a0a67fb34eca797ad20daa2834fb"
   }, {
     "url": "favicon.ico",
-    "revision": "eaec2c1fb44bf1a3f5e395dafa98ba18"
+    "revision": "25cc5a2b69e4f54f329ed51a5cefbbdc"
   }, {
     "url": "icon.svg",
     "revision": "85646134a9de7258e716047d3bdc1f94"

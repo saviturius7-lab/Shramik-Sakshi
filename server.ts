@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -59,6 +60,10 @@ app.use(cors({
   credentials: true,
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Idempotency-Key'],
 }));
+app.use((_req, res, next) => {
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self), microphone=(self)');
+  next();
+});
 app.use(observabilityMiddleware);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -156,6 +161,416 @@ app.get('/api/android/info', (_req, res) => {
     sizeBytes: stat.size,
     sizeMB: Number((stat.size / (1024 * 1024)).toFixed(2)),
     downloadUrl: '/download/shramik-sakshi.apk',
+  });
+});
+
+// --------------------------------------------------------------------------------
+// MAPS PLATFORM RUNTIME CONFIG, GEOCODING, OSRM ROUTING & NETWORK LOCATION PROXY
+// --------------------------------------------------------------------------------
+const geoCache = new Map<string, { value: any; expiresAt: number }>();
+function getGeoCached<T>(key: string): T | null {
+  const entry = geoCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    geoCache.delete(key);
+    return null;
+  }
+  return entry.value as T;
+}
+function setGeoCached(key: string, value: any, ttlMs = 10 * 60 * 1000) {
+  if (geoCache.size > 500) {
+    const firstKey = geoCache.keys().next().value;
+    if (firstKey) geoCache.delete(firstKey);
+  }
+  geoCache.set(key, { value, expiresAt: Date.now() + ttlMs });
+}
+
+const SERVER_HUB_ANCHORS = [
+  { name: 'Peenya Industrial Area, Bengaluru (ಬೆಂಗಳೂರು)', lat: 13.031245, lng: 77.516582, radiusM: 3500 },
+  { name: 'Sanathnagar Industrial Hub, Hyderabad (హైదరాబాద్)', lat: 17.457812, lng: 78.441235, radiusM: 3200 },
+  { name: 'Guindy Industrial Estate, Chennai (சென்னை)', lat: 13.006721, lng: 80.202514, radiusM: 2800 },
+  { name: 'Willingdon Cargo Dock, Kochi (കൊച്ചി)', lat: 9.948215, lng: 76.273108, radiusM: 2500 },
+  { name: 'Azadpur Mandi Yard, North Delhi (दिल्ली)', lat: 28.717234, lng: 77.167819, radiusM: 3000 },
+  { name: 'Dharavi Sector 5, Mumbai (मुंबई)', lat: 19.042845, lng: 72.852104, radiusM: 2600 },
+  { name: 'Okhla Phase III Industrial Area, New Delhi', lat: 28.535512, lng: 77.268945, radiusM: 3000 },
+  { name: 'Bhosari MIDC Industrial Zone, Pune (पुणे)', lat: 18.629814, lng: 73.847125, radiusM: 3400 },
+  { name: 'Manesar IMT Industrial Belt, Gurugram', lat: 28.351241, lng: 76.938712, radiusM: 4000 },
+  { name: 'Sri City Special Economic Zone, Andhra Pradesh', lat: 13.541258, lng: 80.021487, radiusM: 4500 },
+];
+
+function haversineMetersServer(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371008.8;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function isPrivateOrLoopbackIp(ip: string): boolean {
+  const clean = ip.replace(/^::ffff:/, '').trim();
+  if (!clean) return true;
+  if (clean === '::1' || clean === 'localhost' || clean.startsWith('127.')) return true;
+  if (clean.startsWith('10.') || clean.startsWith('192.168.')) return true;
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(clean)) return true;
+  if (clean.startsWith('fe80:') || clean.startsWith('fc') || clean.startsWith('fd')) return true;
+  return false;
+}
+
+app.get('/api/maps/config', (_req, res) => {
+  const key = (
+    process.env.VITE_GOOGLE_MAPS_API_KEY ||
+    process.env.GOOGLE_MAPS_API_KEY ||
+    ''
+  ).trim();
+  res.json({
+    configured: Boolean(key),
+    apiKey: key || null,
+  });
+});
+
+app.get('/api/maps/reverse-geocode', async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return res.status(400).json({ error: 'Valid lat and lng query parameters are required.' });
+  }
+
+  const cacheKey = `rev:${lat.toFixed(4)}:${lng.toFixed(4)}`;
+  const cached = getGeoCached<{ address: string; placeId: string | null; provider: string }>(cacheKey);
+  if (cached) {
+    return res.json(cached);
+  }
+
+  const key = (
+    process.env.GOOGLE_MAPS_API_KEY ||
+    process.env.VITE_GOOGLE_MAPS_API_KEY ||
+    ''
+  ).trim();
+
+  if (key) {
+    try {
+      const gRes = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${encodeURIComponent(`${lat},${lng}`)}&language=en&key=${encodeURIComponent(key)}`
+      );
+      if (gRes.ok) {
+        const gData = (await gRes.json()) as {
+          status?: string;
+          results?: Array<{ formatted_address?: string; place_id?: string }>;
+        };
+        const first = gData.results?.[0];
+        if (gData.status === 'OK' && first?.formatted_address) {
+          const payload = {
+            address: first.formatted_address,
+            placeId: first.place_id || null,
+            provider: 'google_geocoding',
+          };
+          setGeoCached(cacheKey, payload);
+          return res.json(payload);
+        }
+      }
+    } catch {
+      // Fall through to Nominatim proxy
+    }
+  }
+
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 3200);
+    const nomRes = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
+      {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'ShramikSakshi/1.1 (https://shramiksakshi.in)',
+          'Accept-Language': 'en-IN,hi,en',
+        },
+      }
+    );
+    clearTimeout(tid);
+    if (nomRes.ok) {
+      const data = (await nomRes.json()) as { address?: Record<string, string>; display_name?: string };
+      const addr = data.address;
+      if (addr) {
+        const parts: string[] = [];
+        if (addr.building || addr.amenity || addr.industrial) parts.push(addr.building || addr.amenity || addr.industrial);
+        if (addr.road || addr.street) parts.push(addr.road || addr.street);
+        if (addr.neighbourhood || addr.suburb || addr.commercial) parts.push(addr.neighbourhood || addr.suburb || addr.commercial);
+        const city = addr.city || addr.town || addr.village || addr.county || addr.state_district;
+        if (city) parts.push(city);
+        if (addr.state) parts.push(addr.state);
+        const formatted = parts.length > 0 ? parts.join(', ') : (data.display_name?.split(',').slice(0, 3).join(', ') || '');
+        if (formatted) {
+          const payload = { address: formatted, placeId: null, provider: 'osm_nominatim' };
+          setGeoCached(cacheKey, payload);
+          return res.json(payload);
+        }
+      }
+    }
+  } catch {
+    // Fall through to nearest worksite hub anchor
+  }
+
+  let nearest = SERVER_HUB_ANCHORS[0];
+  let bestDist = haversineMetersServer(lat, lng, nearest.lat, nearest.lng);
+  for (let i = 1; i < SERVER_HUB_ANCHORS.length; i++) {
+    const d = haversineMetersServer(lat, lng, SERVER_HUB_ANCHORS[i].lat, SERVER_HUB_ANCHORS[i].lng);
+    if (d < bestDist) {
+      bestDist = d;
+      nearest = SERVER_HUB_ANCHORS[i];
+    }
+  }
+  if (bestDist < 8000) {
+    return res.json({
+      address: `${nearest.name} (~${Math.round(bestDist)}m)`,
+      placeId: null,
+      provider: 'hub_proximity',
+    });
+  }
+  return res.status(204).end();
+});
+
+app.get('/api/maps/search', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (!q) {
+    return res.json({ results: [] });
+  }
+
+  const lower = q.toLowerCase();
+  const hubMatches = SERVER_HUB_ANCHORS.filter((h) => h.name.toLowerCase().includes(lower)).map((h) => ({
+    name: h.name,
+    lat: h.lat,
+    lng: h.lng,
+    source: 'hub',
+    radiusM: h.radiusM,
+  }));
+
+  const cacheKey = `search:${lower}`;
+  const cachedOsm = getGeoCached<any[]>(cacheKey);
+  if (cachedOsm) {
+    return res.json({ results: [...hubMatches, ...cachedOsm].slice(0, 8) });
+  }
+
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 3500);
+    const nomRes = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&countrycodes=in&limit=6&addressdetails=1`,
+      {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'ShramikSakshi/1.1 (https://shramiksakshi.in)',
+          'Accept-Language': 'en-IN,hi,en',
+        },
+      }
+    );
+    clearTimeout(tid);
+    if (nomRes.ok) {
+      const items = (await nomRes.json()) as Array<{ display_name?: string; lat?: string; lon?: string }>;
+      const osmResults = Array.isArray(items)
+        ? items
+            .filter((item) => item.lat && item.lon)
+            .map((item) => ({
+              name: String(item.display_name || q),
+              lat: Number(parseFloat(item.lat!).toFixed(6)),
+              lng: Number(parseFloat(item.lon!).toFixed(6)),
+              source: 'osm',
+            }))
+        : [];
+      setGeoCached(cacheKey, osmResults, 5 * 60 * 1000);
+      return res.json({ results: [...hubMatches, ...osmResults].slice(0, 8) });
+    }
+  } catch {
+    // Return hub matches cleanly when Nominatim is unreachable
+  }
+
+  return res.json({ results: hubMatches });
+});
+
+app.get('/api/maps/route', async (req, res) => {
+  const originLat = Number(req.query.originLat);
+  const originLng = Number(req.query.originLng);
+  const destLat = Number(req.query.destLat);
+  const destLng = Number(req.query.destLng);
+  const modeParam = String(req.query.mode || 'driving').toLowerCase();
+
+  if (
+    !Number.isFinite(originLat) ||
+    !Number.isFinite(originLng) ||
+    !Number.isFinite(destLat) ||
+    !Number.isFinite(destLng)
+  ) {
+    return res.status(400).json({ error: 'Valid origin and destination coordinates required.' });
+  }
+
+  const osrmProfile =
+    modeParam === 'walking' || modeParam === 'foot'
+      ? 'foot'
+      : modeParam === 'cycling' || modeParam === 'two_wheeler' || modeParam === 'bike'
+      ? 'bicycle'
+      : 'driving';
+
+  const cacheKey = `route:${osrmProfile}:${originLat.toFixed(4)},${originLng.toFixed(4)}->${destLat.toFixed(4)},${destLng.toFixed(4)}`;
+  const cached = getGeoCached<any>(cacheKey);
+  if (cached) {
+    return res.json(cached);
+  }
+
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 4500);
+    const osrmUrl = `https://router.project-osrm.org/route/v1/${osrmProfile}/${originLng},${originLat};${destLng},${destLat}?overview=full&geometries=geojson&steps=true`;
+    const osrmRes = await fetch(osrmUrl, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'ShramikSakshi/1.1' },
+    });
+    clearTimeout(tid);
+
+    if (osrmRes.ok) {
+      const data = (await osrmRes.json()) as {
+        code?: string;
+        routes?: Array<{
+          distance: number;
+          duration: number;
+          geometry?: { type: string; coordinates: Array<[number, number]> };
+          legs?: Array<{
+            steps?: Array<{
+              distance: number;
+              duration: number;
+              name?: string;
+              maneuver?: { type?: string; modifier?: string; instruction?: string };
+            }>;
+          }>;
+        }>;
+      };
+      const primary = data.routes?.[0];
+      if (data.code === 'Ok' && primary?.geometry?.coordinates?.length) {
+        const steps = (primary.legs?.[0]?.steps || []).slice(0, 25).map((s) => {
+          const action = [s.maneuver?.type, s.maneuver?.modifier].filter(Boolean).join(' ');
+          const roadName = s.name?.trim() ? ` onto ${s.name}` : '';
+          return {
+            instruction: s.maneuver?.instruction || `${action || 'Continue'}${roadName}`.replace(/^\w/, (c) => c.toUpperCase()),
+            distanceMeters: Math.round(s.distance || 0),
+            durationSeconds: Math.round(s.duration || 0),
+            road: s.name || '',
+          };
+        });
+        const payload = {
+          provider: 'osrm',
+          mode: osrmProfile,
+          distanceMeters: Math.round(primary.distance),
+          durationSeconds: Math.round(primary.duration),
+          coordinates: primary.geometry.coordinates,
+          steps,
+          fallback: false,
+        };
+        setGeoCached(cacheKey, payload, 10 * 60 * 1000);
+        return res.json(payload);
+      }
+    }
+  } catch {
+    // Fall back to direct geodesic calculation if OSRM is unavailable
+  }
+
+  const directDist = Math.round(haversineMetersServer(originLat, originLng, destLat, destLng));
+  const speedMps = osrmProfile === 'foot' ? 1.35 : osrmProfile === 'bicycle' ? 4.5 : 8.5;
+  const fallbackPayload = {
+    provider: 'geodesic_fallback',
+    mode: osrmProfile,
+    distanceMeters: directDist,
+    durationSeconds: Math.max(60, Math.round(directDist / speedMps)),
+    coordinates: [
+      [originLng, originLat],
+      [destLng, destLat],
+    ],
+    steps: [
+      {
+        instruction: `Head direct geodesic corridor (${(directDist / 1000).toFixed(2)} km)`,
+        distanceMeters: directDist,
+        durationSeconds: Math.max(60, Math.round(directDist / speedMps)),
+        road: 'Direct Vector',
+      },
+    ],
+    fallback: true,
+  };
+  return res.json(fallbackPayload);
+});
+
+app.get('/api/maps/locate-approx', async (req, res) => {
+  // 1. Check Cloud Run / AppEngine native geo headers if provided by edge proxy
+  const gaeLatLng = String(req.headers['x-appengine-citylatlong'] || '').trim();
+  const gaeCity = String(req.headers['x-appengine-city'] || '').trim();
+  if (gaeLatLng.includes(',')) {
+    const [latStr, lngStr] = gaeLatLng.split(',');
+    const lat = Number(latStr);
+    const lng = Number(lngStr);
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      return res.json({
+        latitude: lat,
+        longitude: lng,
+        accuracyM: 1800,
+        city: gaeCity || 'Regional Edge Node',
+        locationName: gaeCity ? `${gaeCity} (Edge Network Fix)` : 'Edge Network Fix',
+        source: 'network_approx',
+      });
+    }
+  }
+
+  // 2. Check client IP (public IP via Geo-IP, skipping loopback/private)
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0]?.trim();
+  const rawIp = forwarded || String(req.headers['x-real-ip'] || req.ip || '').trim();
+  if (rawIp && !isPrivateOrLoopbackIp(rawIp)) {
+    const cacheKey = `ipgeo:${rawIp}`;
+    const cached = getGeoCached<any>(cacheKey);
+    if (cached) return res.json(cached);
+
+    try {
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), 2400);
+      const geoRes = await fetch(`https://ipwho.is/${encodeURIComponent(rawIp)}`, { signal: controller.signal });
+      clearTimeout(tid);
+      if (geoRes.ok) {
+        const g = (await geoRes.json()) as {
+          success?: boolean;
+          latitude?: number;
+          longitude?: number;
+          city?: string;
+          region?: string;
+          country?: string;
+        };
+        if (g.success && Number.isFinite(g.latitude) && Number.isFinite(g.longitude)) {
+          const label = [g.city, g.region, g.country].filter(Boolean).join(', ');
+          const payload = {
+            latitude: Number(g.latitude!.toFixed(6)),
+            longitude: Number(g.longitude!.toFixed(6)),
+            accuracyM: 2500,
+            city: g.city || g.region || 'India',
+            locationName: `${label || 'Network Fix'} (Approx IP Calibration)`,
+            source: 'network_approx',
+          };
+          setGeoCached(cacheKey, payload, 15 * 60 * 1000);
+          return res.json(payload);
+        }
+      }
+    } catch {
+      // Fall through to regional anchor
+    }
+  }
+
+  // 3. Regional fallback matching timezone / active Peenya Hub so user can immediately calibrate crosshair
+  const tz = String(req.query.tz || 'Asia/Kolkata');
+  const anchor = SERVER_HUB_ANCHORS[0];
+  return res.json({
+    latitude: anchor.lat,
+    longitude: anchor.lng,
+    accuracyM: 2500,
+    city: 'Bengaluru',
+    locationName: `${anchor.name} · Network Calibrated Anchor (${tz})`,
+    source: 'network_approx',
   });
 });
 

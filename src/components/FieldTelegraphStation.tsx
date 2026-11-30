@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   MapPin, Send, CheckCircle2, FileText, Phone, Building2, HelpCircle, 
   AlertTriangle, Printer, Sparkles, Volume2, VolumeX, LogIn, LogOut, 
-  Clock, UserPlus, ShieldCheck, Crosshair, Layers, Navigation, ChevronDown, ChevronUp, Scale, Award, Check
+  Clock, UserPlus, ShieldCheck, Crosshair, Layers, Navigation, ChevronDown, ChevronUp, Scale, Award, Check,
+  Search, ExternalLink, Settings
 } from 'lucide-react';
 import L from 'leaflet';
 import { WorkLog } from '../types';
@@ -15,10 +16,14 @@ import { fetchWithAuth } from '../services/auth';
 import { useLanguage } from '../context/LanguageContext';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { 
-  KNOWN_HUBS, acquireHighAccuracyPosition, reverseGeocodeCoordinates, 
-  findNearestHub, calculateDistanceMeters, HighAccuracyPosition, EvidenceGrade
+  KNOWN_HUBS, reverseGeocodeCoordinates, 
+  findNearestHub, EvidenceGrade,
+  GeolocationPermissionDiagnostic, PlaceSearchResult,
+  inspectLocationPermission, requestSmartLocation, searchPlaces
 } from '../utils/geolocation';
 import { CourtEvidenceCertificateModal } from './CourtEvidenceCertificateModal';
+import { useGoogleMapsKey } from '../hooks/useGoogleMapsKey';
+import { GoogleMapsMiniCanvas } from './GoogleMapsMiniCanvas';
 
 interface FieldTelegraphStationProps {
   onLogReceived: (log: WorkLog) => void;
@@ -30,6 +35,14 @@ interface FieldTelegraphStationProps {
   onOpenLabourRegistration?: () => void;
   activeShiftLog?: WorkLog | null;
   onCheckOutShift?: (log: WorkLog) => void;
+  externalPinnedLocation?: {
+    lat: number;
+    lng: number;
+    accuracy: number;
+    locationName: string;
+    source: 'hardware_gps' | 'pin_adjusted' | 'manual_preset';
+  } | null;
+  onOpenFullMap?: () => void;
 }
 
 interface MessageTapeEntry {
@@ -76,6 +89,8 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
   onOpenLabourRegistration,
   activeShiftLog,
   onCheckOutShift,
+  externalPinnedLocation,
+  onOpenFullMap,
 }) => {
   const [workerPhone, setWorkerPhone] = useState<string>(() => {
     return selectedWorker !== 'All Workers' ? selectedWorker : '+919876543210';
@@ -110,15 +125,48 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
     distanceToHub: 0,
   });
 
+  useEffect(() => {
+    if (!externalPinnedLocation) return;
+    const { hub, distanceM } = findNearestHub(externalPinnedLocation.lat, externalPinnedLocation.lng);
+    setPinnedLocation({
+      lat: externalPinnedLocation.lat,
+      lng: externalPinnedLocation.lng,
+      accuracy: externalPinnedLocation.accuracy,
+      locationName: externalPinnedLocation.locationName,
+      source: externalPinnedLocation.source,
+      nearestHubName: hub.name,
+      distanceToHub: Math.round(distanceM),
+    });
+    setShowInteractiveMap(true);
+  }, [externalPinnedLocation]);
+
   const [selectedHubIdx, setSelectedHubIdx] = useState(0);
   const [customText, setCustomText] = useState('');
   const [isLocating, setIsLocating] = useState(false);
   const [locatingStatus, setLocatingStatus] = useState<string | null>(null);
+  const [gpsErrorNotice, setGpsErrorNotice] = useState<string | null>(null);
+  const [permissionDiag, setPermissionDiag] = useState<GeolocationPermissionDiagnostic | null>(null);
+  const [miniPlaceQuery, setMiniPlaceQuery] = useState('');
+  const [miniPlaceResults, setMiniPlaceResults] = useState<PlaceSearchResult[]>([]);
+  const [isSearchingMiniPlace, setIsSearchingMiniPlace] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastSlip, setLastSlip] = useState<WorkLog | null>(null);
-  const [showInteractiveMap, setShowInteractiveMap] = useState(false);
+  const [showInteractiveMap, setShowInteractiveMap] = useState(true);
   const [miniMapType, setMiniMapType] = useState<'street' | 'satellite'>('street');
   const [selectedCourtLog, setSelectedCourtLog] = useState<WorkLog | null>(null);
+  const { apiKey: gmapsApiKey, markAuthFailed } = useGoogleMapsKey();
+  const isGoogleMapsActive = Boolean(gmapsApiKey);
+
+  useEffect(() => {
+    inspectLocationPermission().then(setPermissionDiag).catch(() => {});
+    const onNativePerm = () => {
+      inspectLocationPermission().then(setPermissionDiag).catch(() => {});
+    };
+    window.addEventListener('shramik-location-permission', onNativePerm);
+    return () => {
+      window.removeEventListener('shramik-location-permission', onNativePerm);
+    };
+  }, []);
 
   // Mini-map Leaflet refs
   const miniMapContainerRef = useRef<HTMLDivElement>(null);
@@ -195,126 +243,140 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
     tapeEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Initialize and sync Leaflet Mini-Map for interactive pin fine-tuning
+  // Initialize and cleanly destroy Leaflet Mini-Map when toggled open/closed (when Google Maps key inactive)
   useEffect(() => {
-    if (!showInteractiveMap || !miniMapContainerRef.current) return;
-
-    if (!miniMapInstanceRef.current) {
-      const map = L.map(miniMapContainerRef.current, {
-        center: [pinnedLocation.lat, pinnedLocation.lng],
-        zoom: 16,
-        zoomControl: true,
-        maxZoom: 19,
-      });
-
-      const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19,
-      }).addTo(map);
-
-      const satellite = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        {
-          attribution: '&copy; Esri',
-          maxZoom: 19,
-        }
-      );
-
-      miniTileLayersRef.current = { street, satellite };
-
-      // High-visibility draggable pin icon
-      const pinIcon = L.divIcon({
-        className: 'custom-pin-draggable',
-        html: `
-          <div style="
-            background: #dc2626;
-            color: #ffffff;
-            border: 2.5px solid #232b28;
-            border-radius: 50% 50% 50% 0;
-            transform: rotate(-45deg);
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 2px 2px 0px #232b28;
-          ">
-            <span style="transform: rotate(45deg); font-size: 14px;">📍</span>
-          </div>
-        `,
-        iconSize: [32, 32],
-        iconAnchor: [16, 32],
-      });
-
-      const marker = L.marker([pinnedLocation.lat, pinnedLocation.lng], {
-        icon: pinIcon,
-        draggable: true,
-      }).addTo(map);
-
-      const circle = L.circle([pinnedLocation.lat, pinnedLocation.lng], {
-        radius: pinnedLocation.accuracy,
-        color: '#dc2626',
-        fillColor: '#f87171',
-        fillOpacity: 0.18,
-        weight: 1.5,
-      }).addTo(map);
-
-      // Handle marker drag end with sub-meter coordinate capture
-      marker.on('dragend', async () => {
-        const pos = marker.getLatLng();
-        const newLat = Number(pos.lat.toFixed(6));
-        const newLng = Number(pos.lng.toFixed(6));
-        circle.setLatLng([newLat, newLng]);
-
-        const addr = await reverseGeocodeCoordinates(newLat, newLng);
-        const { hub, distanceM } = findNearestHub(newLat, newLng);
-
-        setPinnedLocation({
-          lat: newLat,
-          lng: newLng,
-          accuracy: 5.0, // Pinpoint map accuracy
-          locationName: addr,
-          source: 'pin_adjusted',
-          nearestHubName: hub.name,
-          distanceToHub: Math.round(distanceM),
-        });
-      });
-
-      // Handle map click to drop pin at exact position
-      map.on('click', async (e) => {
-        const newLat = Number(e.latlng.lat.toFixed(6));
-        const newLng = Number(e.latlng.lng.toFixed(6));
-        marker.setLatLng([newLat, newLng]);
-        circle.setLatLng([newLat, newLng]);
-
-        const addr = await reverseGeocodeCoordinates(newLat, newLng);
-        const { hub, distanceM } = findNearestHub(newLat, newLng);
-
-        setPinnedLocation({
-          lat: newLat,
-          lng: newLng,
-          accuracy: 4.5,
-          locationName: addr,
-          source: 'pin_adjusted',
-          nearestHubName: hub.name,
-          distanceToHub: Math.round(distanceM),
-        });
-      });
-
-      miniMarkerRef.current = marker;
-      miniCircleRef.current = circle;
-      miniMapInstanceRef.current = map;
-    } else {
-      const map = miniMapInstanceRef.current;
-      map.invalidateSize();
-      map.setView([pinnedLocation.lat, pinnedLocation.lng], 16);
-      if (miniMarkerRef.current) miniMarkerRef.current.setLatLng([pinnedLocation.lat, pinnedLocation.lng]);
-      if (miniCircleRef.current) {
-        miniCircleRef.current.setLatLng([pinnedLocation.lat, pinnedLocation.lng]);
-        miniCircleRef.current.setRadius(pinnedLocation.accuracy);
-      }
+    const container = miniMapContainerRef.current;
+    if (!showInteractiveMap || isGoogleMapsActive || !container) {
+      return;
     }
-  }, [showInteractiveMap]);
+
+    const map = L.map(container, {
+      center: [pinnedLocation.lat, pinnedLocation.lng],
+      zoom: 16,
+      zoomControl: true,
+      maxZoom: 19,
+    });
+
+    const street = L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+      {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19,
+      }
+    );
+
+    const satellite = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: '&copy; Esri',
+        maxZoom: 19,
+      }
+    );
+
+    if (miniMapType === 'satellite') {
+      satellite.addTo(map);
+    } else {
+      street.addTo(map);
+    }
+
+    miniTileLayersRef.current = { street, satellite };
+
+    const pinIcon = L.divIcon({
+      className: 'custom-pin-draggable',
+      html: `
+        <div style="
+          background: #dc2626;
+          color: #ffffff;
+          border: 2.5px solid #232b28;
+          border-radius: 50% 50% 50% 0;
+          transform: rotate(-45deg);
+          width: 32px;
+          height: 32px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 2px 2px 0px #232b28;
+        ">
+          <span style="transform: rotate(45deg); font-size: 14px;">📍</span>
+        </div>
+      `,
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+    });
+
+    const marker = L.marker([pinnedLocation.lat, pinnedLocation.lng], {
+      icon: pinIcon,
+      draggable: true,
+    }).addTo(map);
+
+    const circle = L.circle([pinnedLocation.lat, pinnedLocation.lng], {
+      radius: Math.max(pinnedLocation.accuracy, 5),
+      color: '#dc2626',
+      fillColor: '#f87171',
+      fillOpacity: 0.18,
+      weight: 1.5,
+    }).addTo(map);
+
+    marker.on('dragend', async () => {
+      const pos = marker.getLatLng();
+      const newLat = Number(pos.lat.toFixed(6));
+      const newLng = Number(pos.lng.toFixed(6));
+      circle.setLatLng([newLat, newLng]);
+
+      const addr = await reverseGeocodeCoordinates(newLat, newLng);
+      const { hub, distanceM } = findNearestHub(newLat, newLng);
+
+      setPinnedLocation({
+        lat: newLat,
+        lng: newLng,
+        accuracy: 5.0,
+        locationName: addr,
+        source: 'pin_adjusted',
+        nearestHubName: hub.name,
+        distanceToHub: Math.round(distanceM),
+      });
+    });
+
+    map.on('click', async (e) => {
+      const newLat = Number(e.latlng.lat.toFixed(6));
+      const newLng = Number(e.latlng.lng.toFixed(6));
+      marker.setLatLng([newLat, newLng]);
+      circle.setLatLng([newLat, newLng]);
+
+      const addr = await reverseGeocodeCoordinates(newLat, newLng);
+      const { hub, distanceM } = findNearestHub(newLat, newLng);
+
+      setPinnedLocation({
+        lat: newLat,
+        lng: newLng,
+        accuracy: 4.5,
+        locationName: addr,
+        source: 'pin_adjusted',
+        nearestHubName: hub.name,
+        distanceToHub: Math.round(distanceM),
+      });
+    });
+
+    miniMarkerRef.current = marker;
+    miniCircleRef.current = circle;
+    miniMapInstanceRef.current = map;
+
+    const resizeObserver = new ResizeObserver(() => {
+      map.invalidateSize({ animate: false });
+    });
+    resizeObserver.observe(container);
+    setTimeout(() => map.invalidateSize({ animate: false }), 120);
+
+    return () => {
+      resizeObserver.disconnect();
+      map.remove();
+      miniMapInstanceRef.current = null;
+      miniMarkerRef.current = null;
+      miniCircleRef.current = null;
+      miniTileLayersRef.current = null;
+    };
+  }, [showInteractiveMap, isGoogleMapsActive]);
 
   // Sync marker when pinned location changes programmatically
   useEffect(() => {
@@ -327,17 +389,39 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
   }, [pinnedLocation]);
 
   const handleToggleMiniMapType = (type: 'street' | 'satellite') => {
+    setMiniMapType(type);
     if (!miniMapInstanceRef.current || !miniTileLayersRef.current) return;
     const map = miniMapInstanceRef.current;
     const { street, satellite } = miniTileLayersRef.current;
     if (type === 'satellite') {
       map.removeLayer(street);
       map.addLayer(satellite);
-      setMiniMapType('satellite');
     } else {
       map.removeLayer(satellite);
       map.addLayer(street);
-      setMiniMapType('street');
+    }
+  };
+
+  const handleMiniGmapPinMove = async (rawLat: number, rawLng: number, customLabel?: string) => {
+    const newLat = Number(rawLat.toFixed(6));
+    const newLng = Number(rawLng.toFixed(6));
+    const { hub, distanceM } = findNearestHub(newLat, newLng);
+    setPinnedLocation({
+      lat: newLat,
+      lng: newLng,
+      accuracy: 4.5,
+      locationName: customLabel || `Resolving worksite address (${newLat.toFixed(4)}°, ${newLng.toFixed(4)}°)...`,
+      source: 'pin_adjusted',
+      nearestHubName: hub.name,
+      distanceToHub: Math.round(distanceM),
+    });
+    if (!customLabel) {
+      const addr = await reverseGeocodeCoordinates(newLat, newLng);
+      setPinnedLocation((prev) =>
+        Math.abs(prev.lat - newLat) < 0.0001 && Math.abs(prev.lng - newLng) < 0.0001
+          ? { ...prev, locationName: addr }
+          : prev
+      );
     }
   };
 
@@ -351,7 +435,7 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
     telemetryExtra?: Partial<PinnedLocation>
   ) => {
     if (!workerPhone.trim()) {
-      alert('Please enter or select a worker phone number.');
+      setGpsErrorNotice('Please enter or select a worker phone number in Step 1 before signing in.');
       return;
     }
 
@@ -553,16 +637,19 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
     }
   };
 
-  // High-precision GNSS Hardware GPS Lock
+  // High-precision GNSS Hardware GPS Lock + automatic network calibration fallback
   const handleAcquireHighAccuracyGps = async () => {
     setIsLocating(true);
-    setLocatingStatus('Connecting to satellite GNSS receiver...');
+    setGpsErrorNotice(null);
+    setLocatingStatus('Requesting local GPS permission & satellite lock...');
 
-    try {
-      const pos = await acquireHighAccuracyPosition((status) => {
-        setLocatingStatus(status);
-      });
+    const result = await requestSmartLocation((status) => {
+      setLocatingStatus(status);
+    });
+    setPermissionDiag(result.diagnostic);
 
+    if (result.granted && result.position) {
+      const pos = result.position;
       const { hub, distanceM } = findNearestHub(pos.latitude, pos.longitude);
 
       setPinnedLocation({
@@ -595,11 +682,42 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
         setIsLocating(false);
         setLocatingStatus(null);
       }, 1500);
-    } catch (err: any) {
+    } else if (result.networkFallback) {
+      const nf = result.networkFallback;
+      const { hub, distanceM } = findNearestHub(nf.latitude, nf.longitude);
+      setPinnedLocation({
+        lat: nf.latitude,
+        lng: nf.longitude,
+        accuracy: Math.min(nf.accuracyM || 2500, 2500),
+        locationName: nf.locationName,
+        source: 'pin_adjusted',
+        nearestHubName: hub.name,
+        distanceToHub: Math.round(distanceM),
+      });
+      setShowInteractiveMap(true);
       setIsLocating(false);
       setLocatingStatus(null);
-      alert(`GPS Error: ${err.message || 'Could not acquire satellite fix.'}`);
+      setGpsErrorNotice(
+        `${result.errorMessage || result.diagnostic.summary} Map auto-centered via network near ${nf.city} — drag/click the pin on the map below to fine-tune.`
+      );
+    } else {
+      setIsLocating(false);
+      setLocatingStatus(null);
+      setGpsErrorNotice(result.errorMessage || result.diagnostic.summary);
+      setShowInteractiveMap(true);
     }
+  };
+
+  const handleMiniPlaceSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!miniPlaceQuery.trim()) {
+      setMiniPlaceResults([]);
+      return;
+    }
+    setIsSearchingMiniPlace(true);
+    const results = await searchPlaces(miniPlaceQuery);
+    setMiniPlaceResults(results);
+    setIsSearchingMiniPlace(false);
   };
 
   const [isSpeakingGuide, setIsSpeakingGuide] = useState(false);
@@ -805,10 +923,64 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
                 className="comic-btn-cream px-3.5 py-2.5 text-xs font-black flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-95 border-2 border-[#232b28]"
               >
                 <Layers className="w-4 h-4 text-[#1e7587]" />
-                <span>{showInteractiveMap ? 'Hide Map' : '🗺️ Fine-Tune Pin'}</span>
+                <span>{showInteractiveMap ? 'Hide Mini-Map' : '🗺️ Show Mini-Map'}</span>
                 {showInteractiveMap ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
+
+              {onOpenFullMap && (
+                <button
+                  type="button"
+                  onClick={onOpenFullMap}
+                  className="px-3 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-95 border-2 border-[#232b28] shadow-[2px_2px_0px_#232b28]"
+                  title="Open 3D Work Map with Routing, Heatmap, Crosshair & Distance Ruler"
+                >
+                  <Navigation className="w-3.5 h-3.5 text-[#a7f3d0]" />
+                  <span>Full 3D Map</span>
+                </button>
+              )}
             </div>
+
+            {/* Inline GPS Permission Diagnostic & Recovery Banner (replaces blocked window.alert) */}
+            {(gpsErrorNotice || permissionDiag?.status === 'iframe_blocked' || permissionDiag?.status === 'native_denied') && (
+              <div className="p-2.5 bg-[#fffbeb] border-2 border-[#d97706] rounded-xl text-xs font-semibold text-[#92400e] space-y-2">
+                <div className="flex items-start gap-2">
+                  <Navigation className="w-4 h-4 shrink-0 mt-0.5 text-[#d97706]" />
+                  <span>{gpsErrorNotice || permissionDiag?.summary}</span>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {permissionDiag?.isEmbeddedIframe && typeof window !== 'undefined' && (
+                    <a
+                      href={window.location.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 bg-[#1b4332] text-white rounded-lg font-bold text-[11px] flex items-center gap-1 no-underline"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      <span>Open Direct Tab for Local GPS</span>
+                    </a>
+                  )}
+                  {permissionDiag?.isNativeApp && (
+                    <button
+                      type="button"
+                      onClick={() => window.ShramikNative?.openAppLocationSettings?.()}
+                      className="px-2.5 py-1 bg-[#1b4332] text-white rounded-lg font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                    >
+                      <Settings className="w-3 h-3" />
+                      <span>Open Android GPS Settings</span>
+                    </button>
+                  )}
+                  {gpsErrorNotice && (
+                    <button
+                      type="button"
+                      onClick={() => setGpsErrorNotice(null)}
+                      className="text-[11px] underline cursor-pointer"
+                    >
+                      Dismiss
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Preset Hub Selector */}
             <div className="flex items-center gap-2">
@@ -894,11 +1066,81 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
                   Proximity: <strong>{pinnedLocation.distanceToHub}m</strong> from {pinnedLocation.nearestHubName?.split(',')[0]} ({pinnedLocation.geofenceStatus?.replace('_', ' ') || 'within perimeter'})
                 </div>
               )}
+
+              <div className="flex items-center gap-2 flex-wrap pt-1.5 border-t border-dashed border-gray-200">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${pinnedLocation.lat},${pinnedLocation.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2 py-1 bg-[#1e7587] text-white rounded-md text-[10px] font-bold flex items-center gap-1 no-underline hover:bg-[#165967]"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  <span>Open in Google Maps</span>
+                </a>
+                <a
+                  href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${pinnedLocation.lat},${pinnedLocation.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2 py-1 bg-[#c29437] text-[#19231f] rounded-md text-[10px] font-bold flex items-center gap-1 no-underline hover:bg-[#a97f2b]"
+                >
+                  <Navigation className="w-3 h-3" />
+                  <span>Street View</span>
+                </a>
+              </div>
             </div>
 
-            {/* Interactive Leaflet Mini-Map (Fine-Tune Pin by Clicking or Dragging) */}
+            {/* Interactive Leaflet Mini-Map (Search + Click or Drag Pin) */}
             {showInteractiveMap && (
               <div className="space-y-2 pt-1 animate-in fade-in">
+                <form onSubmit={handleMiniPlaceSearch} className="flex gap-1.5 relative">
+                  <div className="relative flex-1">
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#3d4a44]" />
+                    <input
+                      type="text"
+                      value={miniPlaceQuery}
+                      onChange={(e) => setMiniPlaceQuery(e.target.value)}
+                      placeholder="Search your worksite, city or area..."
+                      className="w-full pl-8 pr-2.5 py-1.5 bg-white border-2 border-[#232b28] rounded-lg text-xs font-semibold text-[#19231f]"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isSearchingMiniPlace}
+                    className="comic-btn-cream px-2.5 py-1 text-xs font-black cursor-pointer"
+                  >
+                    {isSearchingMiniPlace ? '...' : 'Find'}
+                  </button>
+                </form>
+
+                {miniPlaceResults.length > 0 && (
+                  <div className="bg-white border-2 border-[#232b28] rounded-lg divide-y divide-gray-200 max-h-40 overflow-y-auto shadow-md">
+                    {miniPlaceResults.map((place, idx) => (
+                      <button
+                        key={`${place.lat}-${place.lng}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          const { hub, distanceM } = findNearestHub(place.lat, place.lng);
+                          setPinnedLocation({
+                            lat: place.lat,
+                            lng: place.lng,
+                            accuracy: 5.0,
+                            locationName: place.name,
+                            source: 'pin_adjusted',
+                            nearestHubName: hub.name,
+                            distanceToHub: Math.round(distanceM),
+                          });
+                          setMiniPlaceResults([]);
+                          setMiniPlaceQuery(place.name.split(',')[0]);
+                          miniMapInstanceRef.current?.setView([place.lat, place.lng], 15);
+                        }}
+                        className="w-full text-left px-2.5 py-1.5 text-xs hover:bg-[#ecfdf5] font-semibold cursor-pointer truncate block"
+                      >
+                        📍 {place.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between text-xs font-bold text-[#4d5e46]">
                   <span className="flex items-center gap-1">
                     <span>💡 Click anywhere or drag the pin to set exact building or gate entrance.</span>
@@ -926,13 +1168,25 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
                 </div>
 
                 <div className="rounded-xl overflow-hidden border-2 border-[#232b28] relative shadow-sm">
-                  <div
-                    ref={miniMapContainerRef}
-                    className="w-full h-56 z-0"
-                    style={{ minHeight: '220px' }}
-                  />
-                  <div className="absolute bottom-2 right-2 z-[500] bg-white/90 p-1.5 px-2.5 rounded-lg border border-[#232b28] text-[10px] font-mono font-bold text-[#19231f]">
-                    Drag pin to site gate
+                  {isGoogleMapsActive && gmapsApiKey ? (
+                    <GoogleMapsMiniCanvas
+                      apiKey={gmapsApiKey}
+                      lat={pinnedLocation.lat}
+                      lng={pinnedLocation.lng}
+                      accuracy={pinnedLocation.accuracy}
+                      mapType={miniMapType}
+                      onPinMove={handleMiniGmapPinMove}
+                      onAuthFailure={(reason) => markAuthFailed(reason)}
+                    />
+                  ) : (
+                    <div
+                      ref={miniMapContainerRef}
+                      className="w-full h-56 z-0"
+                      style={{ minHeight: '220px' }}
+                    />
+                  )}
+                  <div className="pointer-events-none absolute bottom-2 right-2 z-[500] bg-white/90 p-1.5 px-2.5 rounded-lg border border-[#232b28] text-[10px] font-mono font-bold text-[#19231f]">
+                    Click or drag pin to site gate
                   </div>
                 </div>
               </div>

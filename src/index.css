@@ -340,12 +340,20 @@ body {
   }
 }
 
-/* Leaflet Container in Archival Tint */
+/* Leaflet Container styling without CSS filter compositing glitches */
 .leaflet-container {
-  filter: contrast(105%) saturate(105%) !important;
-  background: #f4ede0 !important;
+  background: #ede6d4 !important;
   border: 1.5px solid #1c2421 !important;
   border-radius: 6px;
+  font-family: 'Inter', system-ui, sans-serif !important;
+}
+
+.leaflet-pane img,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  max-width: none !important;
+  max-height: none !important;
 }
 
 /* Scrollbar */

@@ -22,7 +22,7 @@ import { Sidebar } from './components/Sidebar';
 import { FieldTelegraphStation } from './components/FieldTelegraphStation';
 import { MetricsOverview } from './components/MetricsOverview';
 import { WorkerProfile } from './components/WorkerProfile';
-import { LiveMap } from './components/LiveMap';
+import { LiveMap, SelectedMapPinPayload } from './components/LiveMap';
 import { LedgerTable } from './components/LedgerTable';
 import { EnterpriseComplianceConsole } from './components/EnterpriseComplianceConsole';
 import { WorkforceTalentBench } from './components/WorkforceTalentBench';
@@ -53,6 +53,7 @@ const AppContent: React.FC = () => {
   const [isTutorialOpen, setIsTutorialOpen] = useState<boolean>(false);
   const [tutorialRole, setTutorialRole] = useState<'worker' | 'admin'>('worker');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [selectedMapPin, setSelectedMapPin] = useState<SelectedMapPinPayload | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveViewTab>(() => {
     if (typeof window === 'undefined') return 'all';
     const action = new URLSearchParams(window.location.search).get('action');
@@ -539,10 +540,28 @@ const AppContent: React.FC = () => {
                 userRole={userRole}
                 onOpenLabourRegistration={() => setIsRegisterModalOpen(true)}
                 activeShiftLog={activeShiftLog}
+                externalPinnedLocation={selectedMapPin}
+                onOpenFullMap={() => setActiveTab('map')}
                 onCheckOutShift={(checkedOutLog) => {
                   setLogs((prev) => prev.map((l) => (l.id === checkedOutLog.id ? checkedOutLog : l)));
                   setSelectedReceiptLog(checkedOutLog);
                   triggerToast(`✓ Shift completed! ${checkedOutLog.hours_worked}h recorded. Wage sealed.`);
+                }}
+              />
+            )}
+
+            {/* 4. Fluid 3D GIS Map & Live Routing Workspace (surfaced high for instant visibility) */}
+            {(activeTab === 'all' || activeTab === 'map') && (
+              <LiveMap
+                logs={filteredLogs}
+                selectedWorker={selectedWorker}
+                userRole={userRole}
+                onOpenReceipt={(log) => setSelectedReceiptLog(log)}
+                onAttendanceAction={handleAttendanceAction}
+                onUseLocationForAttendance={(pin) => {
+                  setSelectedMapPin(pin);
+                  setActiveTab('attendance');
+                  triggerToast(`✓ Pinned "${pin.locationName.split(',')[0]}" for attendance check-in`);
                 }}
               />
             )}
@@ -567,15 +586,6 @@ const AppContent: React.FC = () => {
                 onOpenReceipt={(log) => setSelectedReceiptLog(log)}
                 userRole={userRole}
                 onAttendanceAction={handleAttendanceAction}
-              />
-            )}
-
-            {/* 4. Fluid GIS Map Deployment Section */}
-            {(activeTab === 'all' || activeTab === 'map') && (
-              <LiveMap
-                logs={filteredLogs}
-                selectedWorker={selectedWorker}
-                onOpenReceipt={(log) => setSelectedReceiptLog(log)}
               />
             )}
 

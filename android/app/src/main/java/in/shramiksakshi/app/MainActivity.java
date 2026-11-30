@@ -2,11 +2,14 @@ package in.shramiksakshi.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -14,6 +17,7 @@ import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -74,7 +78,7 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
-    private void requestRuntimeFieldPermissions() {
+    public void requestRuntimeFieldPermissions() {
         String[] needed = new String[] {
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION
@@ -88,14 +92,51 @@ public class MainActivity extends BridgeActivity {
         }
         if (missing) {
             ActivityCompat.requestPermissions(this, needed, LOCATION_PERMISSION_REQUEST_CODE);
+        } else {
+            notifyWebViewLocationPermission("precise");
+        }
+    }
+
+    private String resolvePermissionLevel() {
+        boolean hasFine = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED;
+        if (hasFine) {
+            return "precise";
+        }
+        boolean hasCoarse = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED;
+        return hasCoarse ? "coarse" : "denied";
+    }
+
+    private void notifyWebViewLocationPermission(String level) {
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        WebView webView = getBridge().getWebView();
+        String safeLevel = ("precise".equals(level) || "coarse".equals(level)) ? level : "denied";
+        webView.post(() -> webView.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('shramik-location-permission',{detail:{level:'" + safeLevel + "'}}));",
+            null
+        ));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
+            notifyWebViewLocationPermission(resolvePermissionLevel());
         }
     }
 
     public static class ShramikNativeBridge {
+        private final Activity activity;
         private final Context context;
 
-        ShramikNativeBridge(Context context) {
-            this.context = context.getApplicationContext();
+        ShramikNativeBridge(Activity activity) {
+            this.activity = activity;
+            this.context = activity.getApplicationContext();
         }
 
         @JavascriptInterface
@@ -127,6 +168,37 @@ public class MainActivity extends BridgeActivity {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED;
             return hasCoarse ? "coarse" : "denied";
+        }
+
+        @JavascriptInterface
+        public void requestLocationPermission() {
+            activity.runOnUiThread(() -> {
+                if (activity instanceof MainActivity) {
+                    ((MainActivity) activity).requestRuntimeFieldPermissions();
+                } else {
+                    ActivityCompat.requestPermissions(
+                        activity,
+                        new String[] {
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        },
+                        LOCATION_PERMISSION_REQUEST_CODE
+                    );
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openAppLocationSettings() {
+            activity.runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    Uri uri = Uri.fromParts("package", context.getPackageName(), null);
+                    intent.setData(uri);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(intent);
+                } catch (Exception ignored) {}
+            });
         }
 
         @SuppressLint("MissingPermission")
