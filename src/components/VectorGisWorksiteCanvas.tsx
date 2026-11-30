@@ -279,7 +279,7 @@ export const VectorGisWorksiteCanvas: React.FC<VectorGisWorksiteCanvasProps> = (
         type: 'fill',
         source: 'geofence-zones',
         paint: {
-          'fill-color': '#0e7490',
+          'fill-color': '#1E7587',
           'fill-opacity': 0.08,
         },
       });
@@ -290,10 +290,10 @@ export const VectorGisWorksiteCanvas: React.FC<VectorGisWorksiteCanvasProps> = (
         type: 'line',
         source: 'geofence-zones',
         paint: {
-          'line-color': '#0e7490',
+          'line-color': '#1E7587',
           'line-width': 2,
           'line-dasharray': [3, 2],
-          'line-opacity': 0.75,
+          'line-opacity': 0.85,
         },
       });
     }
@@ -617,7 +617,7 @@ export const VectorGisWorksiteCanvas: React.FC<VectorGisWorksiteCanvasProps> = (
     if (ringSource) {
       const features: GeoJSON.Feature[] = positionedLogs.map((item) => {
         const cat = getCategory(item.log);
-        const color = cat === 'disputed' ? '#ef4444' : cat === 'verified' ? '#10b981' : '#d97706';
+        const color = cat === 'disputed' ? '#E84A36' : cat === 'verified' ? '#10B981' : '#E8C547';
         return {
           type: 'Feature',
           properties: { color },
@@ -685,7 +685,7 @@ export const VectorGisWorksiteCanvas: React.FC<VectorGisWorksiteCanvasProps> = (
     positionedLogs.forEach((item) => {
       bounds.extend([item.rawLng, item.rawLat]);
       const cat = getCategory(item.log);
-      const bg = cat === 'disputed' ? '#9b2226' : cat === 'verified' ? '#1b4332' : '#b45309';
+      const bg = cat === 'disputed' ? '#CB382D' : cat === 'verified' ? '#1B4332' : '#826020';
       const acc = Math.round(Number(item.log.gps_accuracy_meters) || 8);
 
       const wrapper = document.createElement('div');
@@ -951,7 +951,7 @@ export const VectorGisWorksiteCanvas: React.FC<VectorGisWorksiteCanvasProps> = (
         className={`w-full h-full min-h-[380px] ${crosshairMode || measureMode ? 'cursor-crosshair' : ''}`}
       />
       {!mapReady && (
-        <div className="pointer-events-none absolute top-3 right-14 z-20 bg-[#fffef9]/95 border border-[#1b4332]/40 px-2.5 py-1 rounded text-[11px] font-bold text-[#1b4332] shadow-xs">
+        <div className="pointer-events-none absolute top-3 right-14 z-20 bg-[#FFFDF8]/95 border border-[#1B4332]/40 px-2.5 py-1 rounded text-[11px] font-bold text-[#1B4332] shadow-xs">
           Loading 3D map tiles...
         </div>
       )}
@@ -989,8 +989,8 @@ export const VectorGisWorksiteCanvas: React.FC<VectorGisWorksiteCanvasProps> = (
 
       {/* Multi-Point Distance Ruler HUD */}
       {measureMode && (
-        <div className="absolute top-3 left-3 z-30 bg-[#fffef9]/95 border-2 border-[#dc2626] rounded-lg px-3 py-2 shadow-md text-xs space-y-1 max-w-xs">
-          <div className="font-black text-[#9b2226] flex items-center gap-1.5">
+        <div className="absolute top-3 left-3 z-30 bg-[#FFFDF8]/95 border-2 border-[#DC2626] rounded-lg px-3 py-2 shadow-md text-xs space-y-1 max-w-xs">
+          <div className="font-black text-[#CB382D] flex items-center gap-1.5">
             <Ruler className="w-3.5 h-3.5" />
             <span>Distance Ruler ({measurePoints.length} points)</span>
           </div>
@@ -1032,8 +1032,8 @@ export const VectorGisWorksiteCanvas: React.FC<VectorGisWorksiteCanvasProps> = (
 
       {/* Turn-by-Turn OSRM Road Route Card */}
       {(routeLoading || routeResult) && (
-        <div className="absolute bottom-8 left-3 right-3 sm:right-auto sm:w-80 z-20 bg-[#fffef9]/96 border-2 border-[#1d4ed8] rounded-lg shadow-xl overflow-hidden text-xs">
-          <div className="bg-[#1d4ed8] text-white px-3 py-2 flex items-center justify-between gap-2">
+        <div className="absolute bottom-8 left-3 right-3 sm:right-auto sm:w-80 z-20 bg-[#FFFDF8]/96 border-2 border-[#1D4ED8] rounded-lg shadow-xl overflow-hidden text-xs">
+          <div className="bg-[#1D4ED8] text-white px-3 py-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-black truncate">
               <RouteIcon className="w-4 h-4 shrink-0" />
               {routeLoading ? (

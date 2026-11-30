@@ -133,8 +133,18 @@ const MiniInner: React.FC<GoogleMapsMiniCanvasProps> = ({
 
   useEffect(() => {
     if (status === APILoadingStatus.AUTH_FAILURE || status === APILoadingStatus.FAILED) {
-      onAuthFailure('Google Maps mini-map failed to load.');
+      onAuthFailure('Google Maps mini-map failed to load. Switched to interactive GIS map.');
+      return;
     }
+    if (status === APILoadingStatus.LOADED) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      onAuthFailure('Google Maps mini-map timed out while loading. Switched to interactive GIS map.');
+    }, 8000);
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [status, onAuthFailure]);
 
   useEffect(() => {
@@ -196,16 +206,41 @@ const MiniInner: React.FC<GoogleMapsMiniCanvasProps> = ({
   );
 };
 
+class GoogleMapsMiniErrorBoundary extends React.Component<
+  { onAuthFailure: (reason?: string) => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { onAuthFailure: (reason?: string) => void; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(): void {
+    this.props.onAuthFailure('Google Maps mini-map threw an initialization error. Switched to interactive GIS map.');
+  }
+
+  render(): React.ReactNode {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
 export const GoogleMapsMiniCanvas: React.FC<GoogleMapsMiniCanvasProps> = (props) => {
   return (
-    <APIProvider
-      apiKey={props.apiKey}
-      libraries={['marker', 'places']}
-      language="en"
-      region="IN"
-    >
-      <MiniInner {...props} />
-    </APIProvider>
+    <GoogleMapsMiniErrorBoundary onAuthFailure={props.onAuthFailure}>
+      <APIProvider
+        apiKey={props.apiKey}
+        libraries={['marker', 'places']}
+        language="en"
+        region="IN"
+      >
+        <MiniInner {...props} />
+      </APIProvider>
+    </GoogleMapsMiniErrorBoundary>
   );
 };
 

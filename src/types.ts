@@ -135,6 +135,74 @@ export interface RegisteredLabour {
   aadhaarLastFour?: string;
   registeredAt: string;
   notes?: string;
+  pinHash?: string; // Salted PBKDF2-SHA256 verifier for offline & online sign-in
+  syncState?: 'synced' | 'pending_upload';
+  originNodeId?: string;
+  updatedAt?: string;
+}
+
+export interface SignedInAccount {
+  uid: string;
+  name: string;
+  phoneNumber: string;
+  role: UserRole;
+  trade?: string;
+  worksite?: string;
+  signedInAt: string;
+  offlineSignedIn: boolean;
+  syncState: 'synced' | 'pending_upload';
+  originNodeId?: string;
+}
+
+export type ReplicaEventType =
+  | 'WORKER_REGISTERED'
+  | 'SIGN_IN_ATTESTATION'
+  | 'ATTENDANCE_PUNCH'
+  | 'ATTENDANCE_CHECK_OUT'
+  | 'ATTENDANCE_ACTION'
+  | 'BULK_ACKNOWLEDGE'
+  | 'RETENTION_HOLD'
+  | 'OFFER_CREATED'
+  | 'OFFER_RESPONDED'
+  | 'DISPUTE_FILED'
+  | 'DISPUTE_UPDATED'
+  | 'ADMIN_UNLOCKED'
+  | 'LEDGER_RESET';
+
+export interface ReplicaEvent {
+  eventId: string;
+  type: ReplicaEventType;
+  originNodeId: string;
+  hlcTimestamp: string;
+  lamportClock: number;
+  actorPhone?: string;
+  actorRole: UserRole;
+  payload: any;
+  eventHash: string;
+  syncedToMesh?: boolean;
+}
+
+export interface PeerNodeInfo {
+  nodeId: string;
+  role: UserRole;
+  online: boolean;
+  lastSeenAt: string;
+  eventCount: number;
+  label?: string;
+}
+
+export interface ReplicaSnapshot {
+  nodeId: string;
+  lamportClock: number;
+  events: ReplicaEvent[];
+  workers: RegisteredLabour[];
+  logs: WorkLog[];
+  offers: SiteDeploymentOffer[];
+  holds: RetentionHoldRecord[];
+  disputes: any[];
+  connectedPeers?: number;
+  peerNodes?: PeerNodeInfo[];
+  lastConvergedAt: string;
 }
 
 export interface ShiftState {
@@ -215,5 +283,3 @@ export interface SiteDeploymentOffer {
   status: 'pending' | 'accepted' | 'declined';
   createdAt: string;
 }
-
-

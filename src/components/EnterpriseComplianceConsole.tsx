@@ -24,6 +24,8 @@ import {
   CheckSquare,
 } from 'lucide-react';
 import { CourtEvidenceCertificateModal } from './CourtEvidenceCertificateModal';
+import { DocumentHeaderMeta } from './DocumentHeaderMeta';
+import { Illustration } from './illustrations/Illustration';
 
 interface EnterpriseComplianceConsoleProps {
   logs: WorkLog[];
@@ -172,20 +174,40 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
   };
 
   return (
-    <section className="civic-card p-4 sm:p-6 bg-[#fffdfa] space-y-5">
+    <section className="dossier-card doc-unfold p-4 sm:p-6 space-y-5 overflow-hidden">
+      {/* Document Header Metadata */}
+      <DocumentHeaderMeta
+        recordNo="EPC-AUDIT-05"
+        issued={formatISTDateTime().slice(0, 10)}
+        status={totals.flaggedSites > 0 ? `${totals.flaggedSites} SITES FLAGGED` : 'AUDIT CLEAN'}
+        reference="BOCW ACT 1996"
+        accentTone="blue"
+      />
+
       {/* Masthead Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#1c2421]/15 pb-4">
-        <div>
-          <div className="text-xs font-mono font-bold text-[#1b4332] uppercase tracking-wider mb-1">
-            Principal Employer Compliance · BOCW Act 1996 &amp; Code on Wages 2019
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#D8CCB9] pb-4">
+        <div className="flex items-start gap-3">
+          <span className="section-numeral text-[#232B28]/20 select-none hidden sm:inline-block" aria-hidden="true">
+            05
+          </span>
+          <Illustration name="filing-cabinet" className="w-12 h-12 shrink-0 hidden sm:inline-flex" />
+          <div>
+            <div className="flex items-center gap-2 flex-wrap mb-1">
+              <span className="micro-label text-[#172B63]">
+                Principal Employer Compliance · BOCW Act 1996 &amp; Code on Wages 2019
+              </span>
+              <span className={totals.flaggedSites > 0 ? 'rubber-stamp-disputed' : 'rubber-stamp-verified'}>
+                {totals.flaggedSites > 0 ? 'EXCEPTIONS OPEN' : 'COMPLIANCE VERIFIED'}
+              </span>
+            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-black text-[#19231F] flex items-center gap-2 tracking-tight">
+              <Building2 className="w-5 h-5 text-[#172B63] shrink-0" />
+              <span>Enterprise EPC &amp; Sub-Contractor Liability Console</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-[#526057] mt-1 font-medium">
+              Audit contractor muster rolls, isolate ghost-worker GPS anomalies, and gate sub-contractor retention payouts before statutory liability accrues.
+            </p>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#19231f] flex items-center gap-2 tracking-tight">
-            <Building2 className="w-5 h-5 text-[#1b4332] shrink-0" />
-            <span>Enterprise EPC &amp; Sub-Contractor Liability Console</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-[#3d4a44] mt-1 font-medium">
-            Audit contractor muster rolls, isolate ghost-worker GPS anomalies, and gate sub-contractor retention payouts before statutory liability accrues.
-          </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap shrink-0">
@@ -204,7 +226,7 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
             onClick={handleExportFormVCsv}
             className="civic-btn-primary px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#E8C547]" />
             <span>Export Form V Audit (.csv)</span>
           </button>
         </div>
@@ -212,57 +234,57 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
 
       {/* 4 KPI Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 bg-[#fcfbf7]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3d4a44]">
+        <div className="metric-card p-3.5">
+          <div className="micro-label text-[#526057]">
             Joint Wage Exposure
           </div>
-          <div className="text-2xl font-black text-[#9b2226] font-mono tabular-nums mt-1">
+          <div className="text-2xl font-black text-[#CB382D] font-mono tabular-nums mt-1">
             ₹{totals.totalLiability.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-[#3d4a44] font-medium mt-1">
+          <div className="text-[11px] text-[#526057] font-medium mt-1">
             Of ₹{totals.totalGross.toLocaleString('en-IN')} gross muster
           </div>
         </div>
 
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 bg-[#fcfbf7]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3d4a44]">
+        <div className="metric-card p-3.5">
+          <div className="micro-label text-[#526057]">
             Form V Readiness
           </div>
-          <div className="text-2xl font-black text-[#1b4332] font-mono tabular-nums mt-1">
+          <div className="text-2xl font-black text-[#1B4332] font-mono tabular-nums mt-1">
             {totals.weightedReadiness}%
           </div>
-          <div className="text-[11px] text-[#3d4a44] font-medium mt-1">
+          <div className="text-[11px] text-[#526057] font-medium mt-1">
             Across {totals.siteCount} active worksites
           </div>
         </div>
 
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 bg-[#fcfbf7]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3d4a44]">
+        <div className="metric-card p-3.5">
+          <div className="micro-label text-[#526057]">
             Sec 121 Estoppel Sealed
           </div>
-          <div className="text-2xl font-black text-[#1e7587] font-mono tabular-nums mt-1">
+          <div className="text-2xl font-black text-[#1E7587] font-mono tabular-nums mt-1">
             {totals.totalEstoppel} Shifts
           </div>
-          <div className="text-[11px] text-[#3d4a44] font-medium mt-1">
+          <div className="text-[11px] text-[#526057] font-medium mt-1">
             2h dispute window elapsed
           </div>
         </div>
 
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 bg-[#fcfbf7]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3d4a44]">
+        <div className="metric-card p-3.5">
+          <div className="micro-label text-[#526057]">
             Sites With Exceptions
           </div>
-          <div className="text-2xl font-black text-[#8c6721] font-mono tabular-nums mt-1">
+          <div className="text-2xl font-black text-[#826020] font-mono tabular-nums mt-1">
             {totals.flaggedSites} / {totals.siteCount}
           </div>
-          <div className="text-[11px] text-[#3d4a44] font-medium mt-1">
+          <div className="text-[11px] text-[#526057] font-medium mt-1">
             GPS, quorum, or dispute flags
           </div>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#f7f3e8] border border-[#1c2421]/20 rounded-md p-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F4EDE0] border-2 border-[#232B28] rounded-xl p-3">
         <div className="flex items-center gap-1.5 flex-wrap">
           {([
             { id: 'all', label: 'All Sites' },
@@ -274,10 +296,10 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
               key={tab.id}
               type="button"
               onClick={() => setFilterMode(tab.id)}
-              className={`px-3 py-1.5 text-xs font-bold rounded cursor-pointer whitespace-nowrap transition-colors ${
+              className={`min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg border-2 border-[#232B28] cursor-pointer whitespace-nowrap transition-colors ${
                 filterMode === tab.id
-                  ? 'bg-[#1b4332] text-white'
-                  : 'bg-white text-[#19231f] border border-[#1c2421]/25 hover:bg-[#ede8d8]'
+                  ? 'bg-[#232B28] text-[#FFFDF8] shadow-[2px_2px_0px_#826020]'
+                  : 'bg-[#FFFDF8] text-[#19231F] hover:bg-[#E9DFCF]'
               }`}
             >
               {tab.label}
@@ -286,22 +308,22 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
         </div>
 
         <div className="relative min-w-[220px]">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#3d4a44]" />
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#526057]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter site or sub-contractor..."
-            className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#1c2421]/30 rounded text-xs font-semibold text-[#19231f] focus:outline-none focus:border-[#1b4332]"
+            className="min-h-[44px] w-full pl-8 pr-3 py-1.5 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg text-xs font-semibold text-[#19231F]"
           />
         </div>
       </div>
 
       {/* Contractor & Site Audit Table */}
-      <div className="overflow-x-auto border border-[#1c2421]/25 rounded-md">
+      <div className="overflow-x-auto border-2 border-[#232B28] rounded-xl bg-[#FFFDF8]">
         <table className="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
-            <tr className="bg-[#1b4332] text-white text-[11px] uppercase tracking-wider font-mono">
+            <tr className="bg-[#232B28] text-[#FFFDF8] micro-label">
               <th className="p-3">Worksite &amp; Sub-Contractor</th>
               <th className="p-3 text-right">Form V</th>
               <th className="p-3">Audit Exceptions</th>
@@ -309,11 +331,29 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
               <th className="p-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#1c2421]/15 bg-white">
+          <tbody>
             {filteredSummaries.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-xs text-[#3d4a44] font-semibold">
-                  No contractor worksites match the current compliance filter.
+                <td colSpan={5} className="p-8 text-center bg-[#FFFDF8]">
+                  <div className="flex flex-col items-center gap-2.5 max-w-sm mx-auto">
+                    <Illustration name="filing-cabinet" className="w-14 h-14" />
+                    <div className="font-display text-base font-black text-[#19231F]">
+                      No Worksites Match This Case Filter
+                    </div>
+                    <p className="text-xs text-[#526057] font-medium">
+                      Reset filters to inspect all contractor worksites and retention payouts.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFilterMode('all');
+                        setSearchQuery('');
+                      }}
+                      className="civic-btn-secondary px-3.5 py-2 text-xs font-bold cursor-pointer"
+                    >
+                      Show All Worksites
+                    </button>
+                  </div>
                 </td>
               </tr>
             ) : (
@@ -332,10 +372,10 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
 
                 return (
                   <React.Fragment key={site.siteKey}>
-                    <tr className="hover:bg-[#fcfbf7] transition-colors align-top">
+                    <tr className="odd:bg-[#FFFDF8] even:bg-[#F4EDE0] border-b border-[#D8CCB9] hover:bg-[#E9DFCF]/60 transition-colors align-top">
                       <td className="p-3">
-                        <div className="font-black text-[#19231f]">{site.siteName}</div>
-                        <div className="text-xs text-[#3d4a44] font-semibold mt-0.5">
+                        <div className="font-bold text-[#19231F]">{site.siteName}</div>
+                        <div className="text-xs text-[#526057] font-medium mt-0.5">
                           {site.contractorName} · {site.uniqueWorkers} workers · {site.totalLogs} logs
                         </div>
                       </td>
@@ -344,38 +384,38 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
                         <div
                           className={`font-black ${
                             site.formVReadinessPct >= 80
-                              ? 'text-[#1b4332]'
+                              ? 'text-[#1B4332]'
                               : site.formVReadinessPct >= 50
-                              ? 'text-[#8c6721]'
-                              : 'text-[#9b2226]'
+                              ? 'text-[#826020]'
+                              : 'text-[#CB382D]'
                           }`}
                         >
                           {site.formVReadinessPct}%
                         </div>
-                        <div className="text-[11px] text-[#3d4a44]">
+                        <div className="text-[11px] text-[#526057]">
                           {site.verifiedCount} ok / {site.pendingCount} open
                         </div>
                       </td>
 
                       <td className="p-3">
                         {site.anomalyFlags.length === 0 ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1b4332]">
+                          <span className="rubber-stamp-verified">
                             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                            <span>Clean Muster Telemetry</span>
+                            <span>Clean Telemetry</span>
                           </span>
                         ) : (
                           <div className="space-y-1">
                             {site.anomalyFlags.slice(0, 2).map((flag) => (
                               <div
                                 key={flag}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-[#9b2226] mr-3"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#CB382D] mr-3"
                               >
                                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                                 <span>{flag}</span>
                               </div>
                             ))}
                             {site.anomalyFlags.length > 2 && (
-                              <div className="text-[11px] text-[#8c6721] font-semibold">
+                              <div className="text-[11px] text-[#826020] font-semibold">
                                 +{site.anomalyFlags.length - 2} additional exception(s)
                               </div>
                             )}
@@ -386,12 +426,12 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
                       <td className="p-3 text-right font-mono tabular-nums">
                         <div
                           className={`font-black ${
-                            site.jointLiabilityINR > 0 ? 'text-[#9b2226]' : 'text-[#1b4332]'
+                            site.jointLiabilityINR > 0 ? 'text-[#CB382D]' : 'text-[#1B4332]'
                           }`}
                         >
                           ₹{site.jointLiabilityINR.toLocaleString('en-IN')}
                         </div>
-                        <div className="text-[11px] text-[#3d4a44]">
+                        <div className="text-[11px] text-[#526057]">
                           {site.retentionHeld
                             ? `Hold Active · ₹${site.recommendedHoldbackINR.toLocaleString('en-IN')}`
                             : site.recommendedHoldbackINR > 0
@@ -407,7 +447,7 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
                               type="button"
                               disabled={!canModifyCompliance || isBusy}
                               onClick={() => handleBulkConfirmClean(site)}
-                              className="px-2.5 py-1.5 text-xs font-bold rounded border border-[#1b4332] bg-[#e8f5e9] text-[#1b4332] hover:bg-[#d1fae5] disabled:opacity-45 cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+                              className="min-h-[38px] px-2.5 py-1.5 text-xs font-bold rounded-lg border-2 border-[#232B28] bg-[#E8F5E9] text-[#1B4332] hover:bg-[#D9E6A5] disabled:opacity-45 cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
                               title={
                                 canModifyCompliance
                                   ? 'Confirm all clean geotagged logs at this site'
@@ -423,10 +463,10 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
                             type="button"
                             disabled={!canModifyCompliance || isBusy}
                             onClick={() => handleSiteHoldToggle(site)}
-                            className={`px-2.5 py-1.5 text-xs font-bold rounded border cursor-pointer whitespace-nowrap inline-flex items-center gap-1 disabled:opacity-45 ${
+                            className={`min-h-[38px] px-2.5 py-1.5 text-xs font-bold rounded-lg border-2 border-[#232B28] cursor-pointer whitespace-nowrap inline-flex items-center gap-1 disabled:opacity-45 ${
                               site.retentionHeld
-                                ? 'border-[#9b2226] bg-[#9b2226] text-white hover:bg-[#ae2012]'
-                                : 'border-[#1c2421] bg-[#f7f3e8] text-[#19231f] hover:bg-[#ede5cf]'
+                                ? 'bg-[#E84A36] text-[#FFFFFF] hover:bg-[#CB382D]'
+                                : 'bg-[#FFFDF8] text-[#19231F] hover:bg-[#FCE5DF]'
                             }`}
                             title={
                               canModifyCompliance
@@ -441,7 +481,7 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
                               </>
                             ) : (
                               <>
-                                <ShieldAlert className="w-3.5 h-3.5 text-[#9b2226]" />
+                                <ShieldAlert className="w-3.5 h-3.5 text-[#CB382D]" />
                                 <span>Hold Retention</span>
                               </>
                             )}
@@ -452,7 +492,7 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
                             onClick={() =>
                               setExpandedSiteKey(isExpanded ? null : site.siteKey)
                             }
-                            className="px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421]/40 bg-white hover:bg-[#f4ede0] text-[#19231f] cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+                            className="min-h-[38px] px-2.5 py-1.5 text-xs font-bold rounded-lg border-2 border-[#232B28] bg-[#FFFDF8] hover:bg-[#F4EDE0] text-[#19231F] cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
                           >
                             <span>Inspect</span>
                             {isExpanded ? (
@@ -466,9 +506,9 @@ export const EnterpriseComplianceConsole: React.FC<EnterpriseComplianceConsolePr
                     </tr>
 
                     {isExpanded && (
-                      <tr className="bg-[#fcfbf7]">
-                        <td colSpan={5} className="p-3 sm:p-4 border-t border-[#1c2421]/15">
-                          <div className="text-xs font-bold uppercase tracking-wider text-[#1b4332] mb-2">
+                      <tr className="bg-[#F4EDE0]">
+                        <td colSpan={5} className="p-3 sm:p-4 border-t border-[#D8CCB9]">
+                          <div className="micro-label text-[#1B4332] mb-2">
                             Site Muster Roll Audit Trail · {site.siteName}
                           </div>
                           <div className="space-y-2">

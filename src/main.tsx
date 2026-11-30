@@ -5,6 +5,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import App from './App';
 import './index.css';
 
+import { isGoogleMapsKeyErrorText } from './utils/googleMapsKey';
+
 if (typeof window !== 'undefined') {
   if (import.meta.env.DEV && 'serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations()
@@ -14,7 +16,7 @@ if (typeof window !== 'undefined') {
   (window as any).gm_authFailure = () => {
     window.dispatchEvent(
       new CustomEvent('shramik-gmaps-error', {
-        detail: { reason: 'Google Maps API key authentication or domain restriction check failed.' },
+        detail: { reason: 'Google Maps API key authentication failed. Switched to interactive GIS map.' },
       })
     );
   };
@@ -22,10 +24,10 @@ if (typeof window !== 'undefined') {
   console.error = (...args: unknown[]) => {
     origConsoleError.apply(console, args);
     const msg = args.map((a) => String(a)).join(' ');
-    if (msg.includes('OverQuotaMapError') || msg.includes('ApiProjectMapError')) {
+    if (isGoogleMapsKeyErrorText(msg)) {
       window.dispatchEvent(
         new CustomEvent('shramik-gmaps-error', {
-          detail: { reason: 'Google Maps service unavailable. Using interactive GIS map.' },
+          detail: { reason: 'Google Maps API key or service check failed. Switched to interactive GIS map.' },
         })
       );
     }

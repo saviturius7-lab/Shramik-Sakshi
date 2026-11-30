@@ -3,25 +3,33 @@
 @tailwind utilities;
 
 :root {
-  --vellum-canvas: #fbf8ef;
-  --vellum-secondary: #f4ede0;
-  --carbon-ink: #19231f;
-  --carbon-muted: #3d4a44;
-  --reg-green: #1b4332;
-  --reg-green-light: #2d6a4f;
-  --brass-gold: #c29437;
-  --brass-dark: #8c6721;
-  --seal-red: #9b2226;
-  --seal-red-light: #ae2012;
+  --vellum-canvas: #F4EDE0;
+  --vellum-secondary: #E9DFCF;
+  --carbon-ink: #19231F;
+  --carbon-muted: #526057;
+  --reg-green: #1B4332;
+  --reg-green-light: #829A75;
+  --brass-gold: #E8C547;
+  --brass-dark: #826020;
+  --seal-red: #E84A36;
+  --seal-red-light: #CB382D;
+  --storybook-pink: #E8638B;
+  --authority-blue: #172B63;
+  --civic-teal: #1E7587;
+  --poison-sage: #D9E6A5;
+  --paper-white: #FFFDF8;
+  --coral-soft: #FCE5DF;
+  --doc-rule: #D8CCB9;
 }
 
 body {
   margin: 0;
   /* Realistic Pink-Yellow Sunset Sky into Endless Green Field fallback */
-  background: linear-gradient(180deg, #d88ba8 0%, #fca091 35%, #ffd066 60%, #40916c 100%);
+  background: linear-gradient(180deg, #D88BA8 0%, #F49AB8 25%, #FCA091 42%, #FFD066 65%, #40916C 100%);
   background-attachment: fixed;
-  color: #19231f;
+  color: var(--carbon-ink);
   font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Malayalam', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
   min-height: 100vh;
   padding-top: env(safe-area-inset-top, 0px);
   padding-right: env(safe-area-inset-right, 0px);
@@ -34,12 +42,79 @@ body {
 }
 
 /* --------------------------------------------------------------------------------
-   WHIMSICAL DOLLHOUSE & STORYBOOK COTTAGE AESTHETIC
+   TYPOGRAPHY & INFORMATION HIERARCHY
+-------------------------------------------------------------------------------- */
+
+h1, h2, h3, .font-display {
+  font-family: 'Fredoka', 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Malayalam', sans-serif;
+  font-weight: 800;
+}
+
+.font-annotation {
+  font-family: 'Quicksand', 'Inter', 'Noto Sans Devanagari', sans-serif;
+}
+
+.micro-label {
+  font-family: 'Quicksand', 'Inter', 'Noto Sans Devanagari', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doc-ref-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-numeral {
+  font-family: 'Fredoka', 'Inter', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.doc-divider {
+  border-color: var(--doc-rule);
+}
+
+/* --------------------------------------------------------------------------------
+   ACCESSIBILITY: KEYBOARD FOCUS & INTERACTIVE TARGETS
+-------------------------------------------------------------------------------- */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #172B63 !important;
+  outline-offset: 3px !important;
+}
+
+/* Ensure primary interactive targets meet 44px minimum height on touch & desktop */
+.civic-btn-primary,
+.civic-btn-secondary,
+.civic-btn-danger,
+.civic-btn-brass,
+.comic-btn-emerald,
+.comic-btn-teal,
+.comic-btn-cream,
+.comic-btn-pink,
+.nav-tab-btn {
+  min-height: 44px;
+}
+
+/* --------------------------------------------------------------------------------
+   WHIMSICAL BUREAUCRATIC STORYBOOK & NEOBRUTALIST LEDGER SURFACES
 -------------------------------------------------------------------------------- */
 
 /* Scalloped Roof Trim Variants */
 .roof-scallops {
-  background-image: radial-gradient(circle at 10px 0, #1e7587 10px, transparent 11px);
+  background-image: radial-gradient(circle at 10px 0, #1E7587 10px, transparent 11px);
   background-size: 20px 10px;
   background-repeat: repeat-x;
   height: 10px;
@@ -47,7 +122,7 @@ body {
 }
 
 .roof-scallops-pink {
-  background-image: radial-gradient(circle at 10px 0, #e8638b 10px, transparent 11px);
+  background-image: radial-gradient(circle at 10px 0, #E8638B 10px, transparent 11px);
   background-size: 20px 10px;
   background-repeat: repeat-x;
   height: 10px;
@@ -55,7 +130,7 @@ body {
 }
 
 .roof-scallops-green {
-  background-image: radial-gradient(circle at 10px 0, #2d6a4f 10px, transparent 11px);
+  background-image: radial-gradient(circle at 10px 0, #829A75 10px, transparent 11px);
   background-size: 20px 10px;
   background-repeat: repeat-x;
   height: 10px;
@@ -63,12 +138,203 @@ body {
 }
 
 .roof-scallops-gold {
-  background-image: radial-gradient(circle at 10px 0, #c29437 10px, transparent 11px);
+  background-image: radial-gradient(circle at 10px 0, #E8C547 10px, transparent 11px);
   background-size: 20px 10px;
   background-repeat: repeat-x;
   height: 10px;
   width: 100%;
 }
+
+/* Primary Comic Card */
+.comic-card,
+.comic-card-wobble-1,
+.comic-card-wobble-2,
+.comic-card-wobble-3 {
+  background-color: #FFFDF8;
+  border: 2.5px solid #232B28;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0px #232B28;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+/* Tactile Civic Ledger Card */
+.civic-card {
+  background-color: #FFFDF8;
+  border: 2px solid #232B28;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0px #232B28;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+/* Archival Dossier Card */
+.dossier-card {
+  background-color: #FFFDF8;
+  border: 2px solid #232B28;
+  border-radius: 12px;
+  box-shadow: 6px 6px 0px #232B28;
+  position: relative;
+}
+
+/* Telegram Dispatch Toast / Card */
+.telegram-card {
+  background-color: #F4EDE0;
+  border: 2px dashed #526057;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0px #232B28;
+  position: relative;
+}
+
+/* Clear Metric Card Surface */
+.metric-card {
+  background-color: #FFFFFF;
+  border: 2.5px solid #232B28;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0px #232B28;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 640px) {
+  .comic-card,
+  .comic-card-wobble-1,
+  .comic-card-wobble-2,
+  .comic-card-wobble-3,
+  .civic-card,
+  .dossier-card,
+  .metric-card {
+    border-radius: 14px;
+  }
+}
+
+/* Archival Risograph Vellum Sheet */
+.vellum-sheet {
+  background-color: #F4EDE0;
+  border: 1.5px solid #1C2421;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0px #232B28;
+  background-image: radial-gradient(rgba(27, 67, 50, 0.09) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.comic-inset {
+  background-color: #F4EDE0;
+  border: 1.5px solid #D8CCB9;
+  border-radius: 10px;
+}
+
+/* Brass Telegraph Accents */
+.brass-gauge-panel {
+  background: linear-gradient(135deg, #F4EDE0 0%, #E9DFCF 100%);
+  border: 2px solid #826020;
+  box-shadow: inset 1px 1px 0px #FFFDF8, 2px 2px 0px #232B28;
+}
+
+.brass-badge {
+  background-color: #826020;
+  color: #FFFDF8;
+  border: 1.5px solid #232B28;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+/* --------------------------------------------------------------------------------
+   OFFICIAL SECTION 63/65B RUBBER STAMP IMPRESSIONS
+-------------------------------------------------------------------------------- */
+
+.rubber-stamp-verified,
+.stamp-acknowledged {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  color: #1B4332;
+  background-color: #E8F5E9;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: rotate(-1.5deg);
+  box-shadow: 2px 2px 0px rgba(27, 67, 50, 0.25);
+}
+
+.rubber-stamp-pending,
+.stamp-submitted {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  color: #826020;
+  background-color: #FFF9C4;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: rotate(-1.5deg);
+  box-shadow: 2px 2px 0px rgba(130, 96, 32, 0.2);
+}
+
+.rubber-stamp-disputed,
+.stamp-disputed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  color: #CB382D;
+  background-color: #FCE5DF;
+  border: 2px dashed #CB382D;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px 0px rgba(203, 56, 45, 0.22);
+}
+
+.rubber-stamp-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  color: #172B63;
+  background-color: #E5EAF5;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: rotate(-1.5deg);
+  box-shadow: 2px 2px 0px rgba(23, 43, 99, 0.2);
+}
+
+.rubber-stamp-sec65b {
+  display: inline-block;
+  padding: 6px 12px;
+  font-weight: 900;
+  font-size: 11px;
+  color: #1B4332;
+  border: 3px double #1B4332;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transform: rotate(-3deg);
+  background-color: #E8F5E9;
+  box-shadow: 2px 2px 0px rgba(27, 67, 50, 0.22);
+}
+
+/* --------------------------------------------------------------------------------
+   MICRO-INTERACTIONS & ANIMATIONS
+-------------------------------------------------------------------------------- */
 
 @keyframes gentleFloat {
   0%, 100% {
@@ -80,225 +346,249 @@ body {
 }
 
 .animate-gentle-float {
-  animation: gentleFloat 4s ease-in-out infinite;
+  animation: gentleFloat 5s ease-in-out infinite;
 }
 
-
-/* Whimsical Comic Card with playful thick ink line */
-.comic-card {
-  background-color: #ffffff;
-  border: 2.5px solid #232b28;
-  border-radius: 18px;
-  box-shadow: 4px 4px 0px #232b28;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
+@keyframes stampSettle {
+  0% {
+    transform: scale(1.25) rotate(-4deg);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1) rotate(-1.5deg);
+    opacity: 1;
+  }
 }
 
-.comic-card:hover {
+.stamp-animate {
+  animation: stampSettle 180ms ease-out both;
+}
+
+@keyframes docUnfold {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.doc-unfold {
+  animation: docUnfold 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sectionEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-enter {
+  animation: sectionEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes telegramEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.telegram-enter {
+  animation: telegramEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes birdWingFlap {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-14deg) translateY(-2px);
+  }
+}
+
+.animate-bird-wing {
+  animation: birdWingFlap 500ms ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------------
+   HIGH-CONTRAST NEOBRUTALIST BUTTONS
+-------------------------------------------------------------------------------- */
+
+.civic-btn-primary,
+.comic-btn-emerald {
+  background-color: #1B4332;
+  color: #FFFFFF;
+  border: 2px solid #232B28;
+  border-radius: 10px;
+  box-shadow: 2px 2px 0px #232B28;
+  font-weight: 800;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
+}
+
+.civic-btn-primary:hover,
+.comic-btn-emerald:hover {
+  background-color: #829A75;
+  color: #19231F;
   transform: translateY(-2px);
-  box-shadow: 5px 5px 0px #232b28;
+  box-shadow: 4px 4px 0px #232B28;
 }
 
-/* Tactile Civic Ledger Card */
-.civic-card {
-  background-color: #ffffff;
-  border: 2px solid #232b28;
-  border-radius: 14px;
-  box-shadow: 3.5px 3.5px 0px #232b28;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
+.civic-btn-primary:active,
+.comic-btn-emerald:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #232B28;
 }
 
-.civic-card:hover {
-  box-shadow: 4px 4px 0px rgba(28, 36, 33, 0.28);
-}
-
-/* Regulatory Masthead Trim */
-.civic-masthead {
-  background-color: #1b4332;
-  color: #ffffff;
-  border-bottom: 2px solid #1c2421;
-}
-
-/* Archival Risograph Vellum Sheet */
-.vellum-sheet {
-  background-color: #fcfbfa;
-  border: 1.5px solid #1c2421;
-  border-radius: 6px;
-  box-shadow: 3px 3px 0px rgba(28, 36, 33, 0.16);
-  background-image: radial-gradient(rgba(27, 67, 50, 0.05) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-/* Brass Telegraph Accents */
-.brass-gauge-panel {
-  background: linear-gradient(135deg, #f9f4e8 0%, #ede3cb 100%);
-  border: 2px solid #8c6721;
-  box-shadow: inset 1px 1px 0px #fff, 2px 2px 0px rgba(28, 36, 33, 0.2);
-}
-
-.brass-badge {
-  background-color: #8c6721;
-  color: #fffef8;
-  border: 1px solid #1c2421;
+.comic-btn-teal {
+  background-color: #1E7587;
+  color: #FFFFFF;
+  border: 2px solid #232B28;
+  border-radius: 10px;
+  box-shadow: 2px 2px 0px #232B28;
   font-weight: 800;
-  letter-spacing: 0.5px;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
 }
 
-/* --------------------------------------------------------------------------------
-   OFFICIAL SECTION 65B RUBBER STAMP IMPRESSIONS
--------------------------------------------------------------------------------- */
-
-.rubber-stamp-verified {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  font-family: 'Inter', system-ui, sans-serif;
-  font-weight: 900;
-  font-size: 11px;
-  color: #1b4332;
-  background-color: #e8f5e9;
-  border: 2px solid #1b4332;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  transform: rotate(-1.5deg);
-  box-shadow: 2px 2px 0px rgba(27, 67, 50, 0.25);
+.comic-btn-teal:hover {
+  background-color: #172B63;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0px #232B28;
 }
 
-.rubber-stamp-disputed {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  font-family: 'Inter', system-ui, sans-serif;
-  font-weight: 900;
-  font-size: 11px;
-  color: #9b2226;
-  background-color: #ffebee;
-  border: 2px dashed #9b2226;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  transform: rotate(1.8deg);
-  box-shadow: 2px 2px 0px rgba(155, 34, 38, 0.25);
+.comic-btn-teal:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #232B28;
 }
 
-.rubber-stamp-pending {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  font-family: 'Inter', system-ui, sans-serif;
-  font-weight: 900;
-  font-size: 11px;
-  color: #8c6721;
-  background-color: #fff9c4;
-  border: 1.5px solid #8c6721;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  transform: rotate(-0.8deg);
-}
-
-.rubber-stamp-sec65b {
-  display: inline-block;
-  padding: 6px 12px;
-  font-weight: 900;
-  font-size: 11px;
-  color: #1b4332;
-  border: 3px double #1b4332;
-  border-radius: 5px;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  transform: rotate(-3deg);
-  background-color: rgba(232, 245, 233, 0.85);
-  box-shadow: 2px 2px 0px rgba(27, 67, 50, 0.2);
-}
-
-/* --------------------------------------------------------------------------------
-   HIGH-CONTRAST CIVIC BUTTONS
--------------------------------------------------------------------------------- */
-
-.civic-btn-primary {
-  background-color: #1b4332;
-  color: #ffffff;
-  border: 1.5px solid #1c2421;
-  border-radius: 5px;
-  box-shadow: 2.5px 2.5px 0px #1c2421;
-  font-weight: 800;
-  transition: all 0.15s ease-out;
-}
-
-.civic-btn-primary:hover {
-  background-color: #2d6a4f;
-  box-shadow: 3.5px 3.5px 0px #1c2421;
-}
-
-.civic-btn-primary:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #1c2421;
-}
-
-.civic-btn-secondary {
-  background-color: #f7f3e8;
-  color: #1c2421;
-  border: 1.5px solid #1c2421;
-  border-radius: 5px;
-  box-shadow: 2px 2px 0px #1c2421;
+.civic-btn-secondary,
+.comic-btn-cream {
+  background-color: #FFFDF8;
+  color: #19231F;
+  border: 2px solid #232B28;
+  border-radius: 10px;
+  box-shadow: 2px 2px 0px #232B28;
   font-weight: 700;
-  transition: all 0.15s ease-out;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
 }
 
-.civic-btn-secondary:hover {
-  background-color: #ede5cf;
-  box-shadow: 3px 3px 0px #1c2421;
+.civic-btn-secondary:hover,
+.comic-btn-cream:hover {
+  background-color: #F4EDE0;
+  transform: translateY(-2px);
+  box-shadow: 3px 3px 0px #232B28;
 }
 
-.civic-btn-secondary:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #1c2421;
+.civic-btn-secondary:active,
+.comic-btn-cream:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #232B28;
 }
 
-.civic-btn-danger {
-  background-color: #9b2226;
-  color: #ffffff;
-  border: 1.5px solid #1c2421;
-  border-radius: 5px;
-  box-shadow: 2.5px 2.5px 0px #1c2421;
+.civic-btn-danger,
+.comic-btn-pink {
+  background-color: #E84A36;
+  color: #FFFFFF;
+  border: 2px solid #232B28;
+  border-radius: 10px;
+  box-shadow: 2px 2px 0px #232B28;
   font-weight: 800;
-  transition: all 0.15s ease-out;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
 }
 
-.civic-btn-danger:hover {
-  background-color: #ae2012;
-  box-shadow: 3.5px 3.5px 0px #1c2421;
+.civic-btn-danger:hover,
+.comic-btn-pink:hover {
+  background-color: #CB382D;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0px #232B28;
 }
 
-.civic-btn-danger:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #1c2421;
+.civic-btn-danger:active,
+.comic-btn-pink:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #232B28;
 }
 
 .civic-btn-brass {
-  background-color: #8c6721;
-  color: #ffffff;
-  border: 1.5px solid #1c2421;
-  border-radius: 5px;
-  box-shadow: 2.5px 2.5px 0px #1c2421;
+  background-color: #826020;
+  color: #FFFFFF;
+  border: 2px solid #232B28;
+  border-radius: 10px;
+  box-shadow: 2px 2px 0px #232B28;
   font-weight: 800;
-  transition: all 0.15s ease-out;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
 }
 
 .civic-btn-brass:hover {
-  background-color: #a47827;
-  box-shadow: 3.5px 3.5px 0px #1c2421;
+  background-color: #E8C547;
+  color: #19231F;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0px #232B28;
 }
 
 .civic-btn-brass:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #1c2421;
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #232B28;
+}
+
+/* Navigation Tab Hover / Active Standardization */
+.nav-tab-btn {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
+}
+
+.nav-tab-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 3px 3px 0px #232B28;
+}
+
+.nav-tab-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #232B28;
+}
+
+/* --------------------------------------------------------------------------------
+   REDUCED MOTION ACCESSIBILITY
+-------------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-gentle-float,
+  .animate-bird-wing,
+  .stamp-animate,
+  .doc-unfold,
+  .section-enter,
+  .telegram-enter {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .nav-tab-btn:hover,
+  .civic-btn-primary:hover,
+  .civic-btn-secondary:hover,
+  .civic-btn-danger:hover,
+  .civic-btn-brass:hover {
+    transform: none !important;
+  }
 }
 
 /* --------------------------------------------------------------------------------
@@ -307,18 +597,20 @@ body {
 
 @media print {
   body {
-    background-color: #ffffff !important;
+    background-color: #FFFFFF !important;
     background-image: none !important;
+    background: #FFFFFF !important;
     color: #000000 !important;
     font-size: 11pt !important;
   }
 
-  /* Hide navigation, background canvas, action buttons during printing */
-  header, 
-  nav, 
+  /* Hide navigation, background canvas, decorative illustrations, action buttons */
+  header,
+  nav,
   footer,
   aside,
   .no-print,
+  .illustration-decorative,
   button:not(.print-include) {
     display: none !important;
   }
@@ -333,18 +625,62 @@ body {
     box-shadow: none !important;
   }
 
-  .civic-card, .vellum-sheet {
+  .comic-card,
+  .civic-card,
+  .dossier-card,
+  .vellum-sheet,
+  .metric-card,
+  .comic-inset {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+    color: #000000 !important;
     box-shadow: none !important;
-    border: 1px solid #333333 !important;
+    border: 1px solid #000000 !important;
+    animation: none !important;
+    transition: none !important;
     page-break-inside: avoid;
+  }
+
+  * {
+    color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .rubber-stamp-verified,
+  .stamp-acknowledged {
+    background: #FFFFFF !important;
+    border: 2px solid #000000 !important;
+    color: #000000 !important;
+  }
+
+  .rubber-stamp-sec65b {
+    background: #FFFFFF !important;
+    border: 3px double #000000 !important;
+    color: #000000 !important;
+  }
+
+  .rubber-stamp-pending,
+  .stamp-submitted {
+    background: #FFFFFF !important;
+    border: 1.5px solid #000000 !important;
+    color: #000000 !important;
+  }
+
+  .rubber-stamp-disputed,
+  .stamp-disputed {
+    background: #FFFFFF !important;
+    border: 2px dashed #000000 !important;
+    color: #000000 !important;
   }
 }
 
 /* Leaflet Container styling without CSS filter compositing glitches */
 .leaflet-container {
-  background: #ede6d4 !important;
-  border: 1.5px solid #1c2421 !important;
-  border-radius: 6px;
+  background: #F4EDE0 !important;
+  border: 2px solid #232B28 !important;
+  border-radius: 10px;
   font-family: 'Inter', system-ui, sans-serif !important;
 }
 
@@ -363,114 +699,18 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f4ede0;
+  background: #E9DFCF;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1b4332;
+  background: #1B4332;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2d6a4f;
-}
-
-/* Compatibility Mappings for Clean Civic Ledger Aesthetic */
-.comic-card, .comic-card-wobble-1, .comic-card-wobble-2, .comic-card-wobble-3 {
-  background-color: #ffffff;
-  border: 1.5px solid #1c2421;
-  border-radius: 6px;
-  box-shadow: 3px 3px 0px rgba(28, 36, 33, 0.2);
-}
-
-.comic-inset {
-  background-color: #fcfbf7;
-  border: 1px solid rgba(28, 36, 33, 0.25);
-  border-radius: 5px;
-}
-
-.comic-btn-emerald, .comic-btn-teal {
-  background-color: #1b4332;
-  color: #ffffff;
-  border: 1.5px solid #1c2421;
-  border-radius: 5px;
-  box-shadow: 2px 2px 0px #1c2421;
-  font-weight: 700;
-  transition: all 0.15s ease-out;
-}
-.comic-btn-emerald:hover, .comic-btn-teal:hover {
-  background-color: #2d6a4f;
-  box-shadow: 3px 3px 0px #1c2421;
-}
-
-.comic-btn-cream {
-  background-color: #f7f3e8;
-  color: #1c2421;
-  border: 1.5px solid #1c2421;
-  border-radius: 5px;
-  box-shadow: 2px 2px 0px #1c2421;
-  font-weight: 700;
-  transition: all 0.15s ease-out;
-}
-.comic-btn-cream:hover {
-  background-color: #ede5cf;
-}
-
-.comic-btn-pink {
-  background-color: #9b2226;
-  color: #ffffff;
-  border: 1.5px solid #1c2421;
-  border-radius: 5px;
-  box-shadow: 2px 2px 0px #1c2421;
-  font-weight: 700;
-}
-.comic-btn-pink:hover {
-  background-color: #ae2012;
-}
-
-.stamp-acknowledged {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  font-weight: 800;
-  color: #1b4332;
-  background-color: #e8f5e9;
-  border: 1.5px solid #1b4332;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.stamp-submitted {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  font-weight: 800;
-  color: #8c6721;
-  background-color: #fff9c4;
-  border: 1.5px solid #8c6721;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.stamp-disputed {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  font-weight: 800;
-  color: #9b2226;
-  background-color: #ffebee;
-  border: 1.5px dashed #9b2226;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  background: #829A75;
 }
 
 * {
   overflow-wrap: break-word;
 }
-

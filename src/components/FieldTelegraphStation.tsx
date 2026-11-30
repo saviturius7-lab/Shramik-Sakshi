@@ -6,13 +6,14 @@ import {
   Search, ExternalLink, Settings
 } from 'lucide-react';
 import L from 'leaflet';
-import { WorkLog } from '../types';
+import { WorkLog, UserRole } from '../types';
 import { 
   formatISTDateTime, processTelegraphTransmission, saveOfflinePendingSubmission, 
   recordCheckOutForLog, getStoredLabourers 
 } from '../services/storage';
 import { appendOfflineWal } from '../services/offlineWal';
 import { fetchWithAuth } from '../services/auth';
+import { recordLocalReplicaEvent } from '../services/replicaEngine';
 import { useLanguage } from '../context/LanguageContext';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { 
@@ -24,6 +25,8 @@ import {
 import { CourtEvidenceCertificateModal } from './CourtEvidenceCertificateModal';
 import { useGoogleMapsKey } from '../hooks/useGoogleMapsKey';
 import { GoogleMapsMiniCanvas } from './GoogleMapsMiniCanvas';
+import { DocumentHeaderMeta } from './DocumentHeaderMeta';
+import { Illustration } from './illustrations/Illustration';
 
 interface FieldTelegraphStationProps {
   onLogReceived: (log: WorkLog) => void;
@@ -491,6 +494,13 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
       onLogReceived(localResult.newLog);
       userEntry.log = localResult.newLog;
       setLastSlip(localResult.newLog);
+      recordLocalReplicaEvent(
+        'ATTENDANCE_PUNCH',
+        { logId: localResult.newLog.id, locationName: localResult.newLog.location_name },
+        workerPhone,
+        (userRole as UserRole) || 'worker',
+        { logs: [localResult.newLog] }
+      ).catch(() => {});
     }
 
     // Server persistence with automatic offline buffering
@@ -617,6 +627,13 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
         if (targetId) {
           const { updatedLog } = recordCheckOutForLog(targetId);
           if (updatedLog) {
+            recordLocalReplicaEvent(
+              'ATTENDANCE_CHECK_OUT',
+              { logId: updatedLog.id, hoursWorked: updatedLog.hours_worked },
+              workerPhone,
+              (userRole as UserRole) || 'worker',
+              { logs: [updatedLog] }
+            ).catch(() => {});
             onCheckOutShift?.(updatedLog);
             setLastSlip(updatedLog);
             onRefreshLedger();
@@ -627,6 +644,13 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
       if (targetId) {
         const { updatedLog } = recordCheckOutForLog(targetId);
         if (updatedLog) {
+          recordLocalReplicaEvent(
+            'ATTENDANCE_CHECK_OUT',
+            { logId: updatedLog.id, hoursWorked: updatedLog.hours_worked },
+            workerPhone,
+            (userRole as UserRole) || 'worker',
+            { logs: [updatedLog] }
+          ).catch(() => {});
           onCheckOutShift?.(updatedLog);
           setLastSlip(updatedLog);
           onRefreshLedger();
@@ -746,47 +770,64 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
   };
 
   return (
-    <div className="comic-card rounded-2xl p-4 sm:p-6 mb-6 overflow-hidden bg-[#fffdfa]">
+    <div className="comic-card doc-unfold p-4 sm:p-6 mb-6 overflow-hidden">
       {/* Scalloped Roof Trim */}
       <div className="roof-scallops-green -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-4" />
 
+      {/* Document Header Metadata */}
+      <DocumentHeaderMeta
+        recordNo={lastSlip ? `#${lastSlip.verification_token}` : 'DESK-01'}
+        issued={formatISTDateTime().slice(0, 10)}
+        status={activeShiftLog ? 'SHIFT ON DUTY' : 'READY FOR PUNCH'}
+        reference="SEC 63 BSA / FORM V"
+        accentTone="green"
+      />
+
       {/* Station Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-2 border-[#232b28]/15 pb-3.5 mb-5">
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="text-xl sm:text-2xl font-black text-[#232b28] flex items-center gap-2">
-              <span>✍️ Mark Attendance &amp; Shifts (हाजिरी और ड्यूटी)</span>
-            </h2>
-            <button
-              onClick={handleToggleGuideAudio}
-              className={`px-3 py-1 rounded-xl border-2 border-[#232b28] text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_#232b28] active:scale-95 transition-all ${
-                isSpeakingGuide ? 'bg-[#ef4444] text-white animate-pulse' : 'bg-[#fef3c7] hover:bg-[#fde68a] text-[#19231f]'
-              }`}
-              title="Listen to voice instructions"
-              aria-label="Listen to voice instructions"
-            >
-              <Volume2 className="w-4 h-4 text-[#1b4332]" />
-              <span>{isSpeakingGuide ? 'Stop Voice (रोकें)' : '🔊 Listen Steps (बोलकर समझें)'}</span>
-            </button>
-            {onOpenLabourRegistration && (
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#D8CCB9] pb-4 mb-5">
+        <div className="flex items-start gap-3">
+          <span className="section-numeral text-[#1B4332]/20 select-none hidden sm:inline-block" aria-hidden="true">
+            01
+          </span>
+          <Illustration name="clipboard-pencil" className="w-12 h-12 shrink-0 hidden xs:inline-flex sm:inline-flex" />
+          <div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="font-display text-xl sm:text-2xl font-black text-[#19231F] flex items-center gap-2">
+                <span>Mark Attendance &amp; Shifts (हाजिरी और ड्यूटी)</span>
+              </h2>
               <button
-                onClick={onOpenLabourRegistration}
-                className="px-3 py-1 rounded-xl border-2 border-[#232b28] text-xs font-black flex items-center gap-1.5 cursor-pointer bg-[#d8f1e9] hover:bg-[#bbf0df] text-[#1b4332] shadow-[2px_2px_0px_#232b28] active:scale-95 transition-all"
-                title="Register a new labourer"
+                type="button"
+                onClick={handleToggleGuideAudio}
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl border-2 border-[#232B28] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_#232B28] transition-all ${
+                  isSpeakingGuide ? 'bg-[#E84A36] text-[#FFFFFF] animate-pulse' : 'bg-[#F4EDE0] hover:bg-[#E8C547] text-[#19231F]'
+                }`}
+                title="Listen to voice instructions"
+                aria-label="Listen to voice instructions"
               >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>+ Register New Labour (मजदूर जोड़ें)</span>
+                <Volume2 className={`w-4 h-4 ${isSpeakingGuide ? 'text-[#FFFFFF]' : 'text-[#1B4332]'}`} />
+                <span>{isSpeakingGuide ? 'Stop Voice (रोकें)' : 'Listen Steps (बोलकर समझें)'}</span>
               </button>
-            )}
+              {onOpenLabourRegistration && (
+                <button
+                  type="button"
+                  onClick={onOpenLabourRegistration}
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl border-2 border-[#232B28] text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-[#D9E6A5] hover:bg-[#E8C547] text-[#19231F] shadow-[2px_2px_0px_#232B28] transition-colors"
+                  title="Register a new labourer"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-[#1B4332]" />
+                  <span>+ Register New Labour (मजदूर जोड़ें)</span>
+                </button>
+              )}
+            </div>
+            <p className="text-xs sm:text-sm text-[#526057] mt-1 font-medium">
+              Sign In with verified sub-meter location pins. Certified in-app contemporaneous muster records under Section 63 BSA.
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-[#4d5e46] mt-1 font-bold">
-            Sign In with verified sub-meter location pins. Certified in-app contemporaneous muster records under Section 63 BSA.
-          </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-black text-[#1b4332] bg-[#d8f1e9] px-3.5 py-1.5 rounded-xl border-2 border-[#232b28] shadow-[2px_2px_0px_#232b28]">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#1b4332] animate-ping" />
-          <span>Agreed Rate: ₹{dailyWage}.00 / Day (तय मजदूरी दर)</span>
+        <div className="flex items-center gap-2 text-xs font-extrabold text-[#19231F] bg-[#E8C547]/40 px-3.5 py-2 rounded-xl border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28] shrink-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#1B4332]" />
+          <span className="font-mono">Agreed Rate: ₹{dailyWage}.00 / Day</span>
         </div>
       </div>
 
@@ -797,12 +838,12 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
           
           {/* Active Shift Status Banner (If Worker is on duty) */}
           {activeShiftLog && (
-            <div className="p-4 bg-gradient-to-r from-[#ecfdf5] to-[#d1fae5] border-3 border-[#059669] rounded-2xl shadow-[4px_4px_0px_#065f46] animate-in fade-in">
+            <div className="p-4 bg-[#D9E6A5]/50 border-2 border-[#1B4332] rounded-xl shadow-[4px_4px_0px_#232B28]">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="w-3.5 h-3.5 rounded-full bg-[#10b981] animate-ping inline-block" />
-                  <span className="text-xs font-black uppercase tracking-wider text-[#065f46] bg-white px-2.5 py-0.5 rounded-lg border border-[#059669]">
-                    🟢 SHIFT IN PROGRESS (ड्यूटी चालू है)
+                  <span className="w-3 h-3 rounded-full bg-[#1B4332] animate-ping inline-block" />
+                  <span className="micro-label text-[#1B4332] bg-[#FFFDF8] px-2.5 py-1 rounded-lg border-2 border-[#232B28]">
+                    SHIFT IN PROGRESS (ड्यूटी चालू है)
                   </span>
                 </div>
                 <div className="text-right">
@@ -843,22 +884,22 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
                 type="button"
                 onClick={handleSignOffShift}
                 disabled={isSubmitting}
-                className="w-full py-3.5 px-4 bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl font-black text-sm sm:text-base border-2 border-[#1c2421] shadow-[3px_3px_0px_#1c2421] flex items-center justify-center gap-2 cursor-pointer active:scale-98 transition-all"
+                className="civic-btn-danger w-full py-3.5 px-4 text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 cursor-pointer"
               >
-                <LogOut className="w-5 h-5 text-white" />
-                <span>🔴 SIGN OFF / COMPLETE SHIFT (छुट्टी दर्ज करें)</span>
+                <LogOut className="w-5 h-5 text-[#FFFFFF]" />
+                <span>SIGN OFF / COMPLETE SHIFT (छुट्टी दर्ज करें)</span>
               </button>
             </div>
           )}
 
           {/* Step 1: Worker Phone */}
-          <div className="comic-inset rounded-2xl p-4">
+          <div className="comic-inset rounded-xl p-4">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs sm:text-sm font-black text-[#232b28] flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#1e7587]" />
+              <label className="text-xs sm:text-sm font-extrabold text-[#19231F] flex items-center gap-2">
+                <Phone className="w-4 h-4 text-[#1E7587]" />
                 1. Worker Phone Number (मजदूर का फोन नंबर):
               </label>
-              <span className="text-xs text-[#232b28] font-black bg-[#fedbe6] px-2 py-0.5 rounded border-2 border-[#232b28]">
+              <span className="micro-label text-[#19231F] bg-[#E8638B]/40 px-2 py-0.5 rounded border border-[#232B28]">
                 Step 1
               </span>
             </div>
@@ -869,7 +910,7 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
                 value={workerPhone}
                 onChange={(e) => setWorkerPhone(e.target.value)}
                 placeholder="+91..."
-                className="w-full px-3 py-2 bg-white border-2 border-[#232b28] rounded-xl font-mono font-bold text-sm text-[#232b28] focus:outline-none shadow-[2px_2px_0px_#232b28]"
+                className="min-h-[44px] w-full px-3 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-xl font-mono font-bold text-sm text-[#19231F] shadow-[2px_2px_0px_#232B28]"
               />
 
               <select
@@ -881,11 +922,11 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
                   const found = labourers.find((l) => l.phoneNumber === newPhone);
                   if (found?.dailyWage) setDailyWage(found.dailyWage);
                 }}
-                className="w-full px-2.5 py-2 bg-white border-2 border-[#232b28] rounded-xl font-bold text-xs sm:text-sm text-[#232b28] focus:outline-none shadow-[2px_2px_0px_#232b28] cursor-pointer"
+                className="min-h-[44px] w-full px-2.5 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-xl font-bold text-xs sm:text-sm text-[#19231F] shadow-[2px_2px_0px_#232B28] cursor-pointer"
               >
                 <option value={workerPhone}>{workerPhone} (Active)</option>
                 {workers.filter((w) => w !== workerPhone).map((phone) => (
-                  <option key={phone} value={phone} className="bg-white text-[#232b28]">
+                  <option key={phone} value={phone} className="bg-[#FFFDF8] text-[#19231F]">
                     {phone}
                   </option>
                 ))}
@@ -894,13 +935,13 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
           </div>
 
           {/* Step 2: High-Accuracy Location Pin Center */}
-          <div className="comic-inset rounded-2xl p-4 space-y-3 bg-[#fdfcf9]">
+          <div className="comic-inset rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs sm:text-sm font-black text-[#232b28] flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#dc2626]" />
+              <label className="text-xs sm:text-sm font-extrabold text-[#19231F] flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#E84A36]" />
                 <span>2. High-Accuracy Location Pin (सटीक लोकेशन पिन):</span>
               </label>
-              <span className="text-xs text-[#232b28] font-black bg-[#d8f1e9] px-2 py-0.5 rounded border-2 border-[#232b28]">
+              <span className="micro-label text-[#19231F] bg-[#D9E6A5] px-2 py-0.5 rounded border border-[#232B28]">
                 Step 2
               </span>
             </div>
@@ -1233,16 +1274,27 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
           </div>
 
           {/* Step 4: Tactile Shift Sign-In & Attendance Buttons */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
+            {isSubmitting && (
+              <div className="telegram-card p-3 flex items-center gap-3 telegram-enter">
+                <Illustration name="messenger-bird" animated className="w-9 h-9 shrink-0" />
+                <div>
+                  <span className="micro-label text-[#172B63] block">RECORDING ATTENDANCE</span>
+                  <span className="text-xs font-bold text-[#19231F]">
+                    Sealing geolocation slip &amp; writing to Sec 63 BSA register...
+                  </span>
+                </div>
+              </div>
+            )}
             <div className="flex flex-col sm:flex-row gap-2.5">
               <button
                 type="button"
                 onClick={handlePunchAttendance}
                 disabled={isSubmitting}
-                className="comic-btn-emerald flex-1 py-4 px-5 text-sm sm:text-base font-black tracking-wide flex items-center justify-center gap-2.5 cursor-pointer shadow-[3px_3px_0px_#232b28] hover:shadow-[4px_4px_0px_#232b28] active:translate-y-0.5"
+                className="comic-btn-emerald flex-1 py-3.5 px-5 text-sm sm:text-base font-extrabold tracking-wide flex items-center justify-center gap-2.5 cursor-pointer"
               >
-                <LogIn className="w-6 h-6 text-white shrink-0" />
-                <span>🟢 SIGN IN / START SHIFT • ₹{dailyWage} (ड्यूटी शुरू करें)</span>
+                <LogIn className="w-5 h-5 shrink-0" />
+                <span>SIGN IN / START SHIFT • ₹{dailyWage} (ड्यूटी शुरू करें)</span>
               </button>
 
               {activeShiftLog && (
@@ -1250,28 +1302,28 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
                   type="button"
                   onClick={handleSignOffShift}
                   disabled={isSubmitting}
-                  className="py-4 px-5 bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl font-black text-sm sm:text-base border-2 border-[#1c2421] shadow-[3px_3px_0px_#1c2421] flex items-center justify-center gap-2 cursor-pointer active:translate-y-0.5 shrink-0"
+                  className="civic-btn-danger py-3.5 px-5 text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 cursor-pointer shrink-0"
                 >
-                  <LogOut className="w-5 h-5 text-white" />
-                  <span>🔴 SIGN OFF (छुट्टी दर्ज करें)</span>
+                  <LogOut className="w-5 h-5" />
+                  <span>SIGN OFF (छुट्टी दर्ज करें)</span>
                 </button>
               )}
             </div>
-            <p className="text-xs text-center text-[#2e7d32] font-black">
+            <p className="text-xs text-center text-[#1B4332] font-bold">
               ✓ Sub-meter pin locked: Records start time, GPS coordinates ({pinnedLocation.lat.toFixed(4)}, {pinnedLocation.lng.toFixed(4)}), and issues tamper-evident muster slip.
             </p>
           </div>
 
           {/* Instant Slip Banner when slip was just generated */}
           {lastSlip && (
-            <div className="p-3.5 bg-[#dcfce7] border-2 border-[#166534] rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in">
-              <div className="flex items-center gap-2.5">
-                <span className="text-2xl">🎉</span>
+            <div className="p-3.5 bg-[#D9E6A5]/60 border-2 border-[#1B4332] rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 doc-unfold shadow-[2px_2px_0px_#232B28]">
+              <div className="flex items-center gap-3">
+                <Illustration name="messenger-bird" className="w-10 h-10 shrink-0" />
                 <div>
-                  <div className="text-xs sm:text-sm font-black text-[#166534]">
+                  <div className="text-xs sm:text-sm font-black text-[#1B4332]">
                     Work Recorded! Today's ₹{lastSlip.actual_wage_earned || dailyWage} Slip is Ready.
                   </div>
-                  <div className="text-xs font-mono font-bold text-[#15803d]">
+                  <div className="doc-ref-num font-bold text-[#19231F]">
                     Slip Number: #{lastSlip.verification_token} ({lastSlip.shift_status || 'verified'})
                   </div>
                 </div>
@@ -1279,9 +1331,9 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenReceipt(lastSlip)}
-                className="comic-btn-pink px-4 py-2 text-xs font-black flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="civic-btn-primary px-4 py-2 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shrink-0"
               >
-                <FileText className="w-4 h-4" />
+                <FileText className="w-4 h-4 text-[#E8C547]" />
                 <span>Open &amp; Print Slip (पर्ची देखें)</span>
               </button>
             </div>
@@ -1289,7 +1341,7 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
 
           {/* Quick Helpful In-App Services */}
           <div className="pt-1">
-            <span className="text-xs font-black text-[#232b28] block mb-2 uppercase tracking-wider">
+            <span className="micro-label text-[#526057] block mb-2">
               In-App Labour Welfare Tools:
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-bold">
@@ -1297,54 +1349,54 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
                 type="button"
                 onClick={() => handleSendMessage('Hisaab')}
                 disabled={isSubmitting}
-                className="comic-btn-cream p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer active:scale-95 group"
+                className="comic-btn-cream p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer"
               >
-                <span className="text-[#1e7587] text-sm font-black">📊 Check Hisaab</span>
-                <span className="text-[11px] text-[#55694a] mt-1 font-semibold">Total Days &amp; Pay</span>
+                <span className="text-[#1E7587] text-sm font-extrabold">Check Hisaab</span>
+                <span className="text-[11px] text-[#526057] mt-1 font-medium">Total Days &amp; Pay</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSendMessage('Shikayat')}
                 disabled={isSubmitting}
-                className="comic-btn-cream p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer active:scale-95 group"
+                className="comic-btn-cream p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer"
               >
-                <span className="text-[#e8638b] text-sm font-black">🚨 File Complaint</span>
-                <span className="text-[11px] text-[#55694a] mt-1 font-semibold">Report Unpaid Wage</span>
+                <span className="text-[#CB382D] text-sm font-extrabold">File Complaint</span>
+                <span className="text-[11px] text-[#526057] mt-1 font-medium">Report Unpaid Wage</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSendMessage('Rate')}
                 disabled={isSubmitting}
-                className="comic-btn-cream p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer active:scale-95 group"
+                className="comic-btn-cream p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer"
               >
-                <span className="text-[#38a169] text-sm font-black">📜 Wage Rules</span>
-                <span className="text-[11px] text-[#55694a] mt-1 font-semibold">₹600 Legal Rate</span>
+                <span className="text-[#1B4332] text-sm font-extrabold">Wage Rules</span>
+                <span className="text-[11px] text-[#526057] mt-1 font-medium">₹600 Legal Rate</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSendMessage('Help')}
                 disabled={isSubmitting}
-                className="comic-btn-cream p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer active:scale-95 group"
+                className="comic-btn-cream p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer"
               >
-                <span className="text-[#d97706] text-sm font-black">📞 Free Help</span>
-                <span className="text-[11px] text-[#55694a] mt-1 font-semibold">Labour Helpline</span>
+                <span className="text-[#826020] text-sm font-extrabold">Free Help</span>
+                <span className="text-[11px] text-[#526057] mt-1 font-medium">Labour Helpline</span>
               </button>
             </div>
           </div>
         </div>
 
         {/* Right Column: Live Work Slip & Message Output (5 cols) */}
-        <div className="lg:col-span-5 comic-inset rounded-2xl p-4 flex flex-col justify-between h-[510px] bg-[#fcf8ec]">
+        <div className="lg:col-span-5 comic-inset rounded-xl p-4 flex flex-col justify-between h-[510px]">
           {/* Header */}
-          <div className="flex items-center justify-between border-b-2 border-[#232b28]/20 pb-2.5 mb-2.5">
-            <span className="text-xs font-black text-[#232b28] flex items-center gap-2 uppercase tracking-wide">
-              <Printer className="w-4 h-4 text-[#1e7587]" />
+          <div className="flex items-center justify-between border-b border-[#D8CCB9] pb-2.5 mb-2.5">
+            <span className="micro-label text-[#19231F] flex items-center gap-2">
+              <Printer className="w-4 h-4 text-[#1E7587]" />
               Official Attendance Log &amp; Slip
             </span>
-            <span className="text-[11px] font-black text-[#232b28] bg-[#d8f1e9] px-2.5 py-0.5 rounded-full border border-[#232b28]">
+            <span className="micro-label text-[#19231F] bg-[#D9E6A5] px-2.5 py-0.5 rounded border border-[#232B28]">
               ● IN-APP REGISTER
             </span>
           </div>
@@ -1354,43 +1406,43 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`p-3.5 rounded-2xl border-2 border-[#232b28] leading-relaxed shadow-[2px_2px_0px_#232b28] transition-all ${
+                className={`p-3.5 rounded-xl border-2 border-[#232B28] leading-relaxed shadow-[2px_2px_0px_#232B28] transition-all ${
                   m.sender === 'WORKER'
-                    ? 'bg-[#fedbe6] text-[#232b28]'
-                    : 'bg-[#ffffff] text-[#232b28]'
+                    ? 'bg-[#FCE5DF] text-[#19231F]'
+                    : 'bg-[#FFFDF8] text-[#19231F]'
                 }`}
               >
-                <div className="flex items-center justify-between text-[11px] font-black border-b border-[#232b28]/20 pb-1 mb-2 text-[#4d5e46]">
-                  <span className="font-mono">
+                <div className="flex items-center justify-between text-[11px] font-bold border-b border-[#D8CCB9] pb-1 mb-2 text-[#526057]">
+                  <span className="doc-ref-num font-bold">
                     {m.sender === 'WORKER' ? `Worker: ${workerPhone}` : 'Shramik Sakshi Desk'}
                   </span>
-                  <span className="font-mono text-[#1e7587]">{m.timestamp.slice(11, 19)}</span>
+                  <span className="doc-ref-num text-[#1E7587] font-bold">{m.timestamp.slice(11, 19)}</span>
                 </div>
 
-                <div className="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed font-semibold">
+                <div className="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed font-medium">
                   {m.text}
                 </div>
 
                 {/* Instant View Slip & Court Exhibit Buttons */}
                 {m.log && (
-                  <div className="mt-3 pt-2.5 border-t-2 border-dashed border-[#232b28]/30 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-black text-[#1e7587]">
+                  <div className="mt-3 pt-2.5 border-t border-dashed border-[#D8CCB9] flex flex-wrap items-center justify-between gap-2">
+                    <span className="doc-ref-num font-bold text-[#1E7587]">
                       Slip: {m.log.verification_token}
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <button
                         type="button"
                         onClick={() => setSelectedCourtLog(m.log!)}
-                        className="comic-btn-emerald px-2.5 py-1 text-xs font-black flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs"
+                        className="comic-btn-emerald px-2.5 py-1 text-xs font-bold flex items-center gap-1 cursor-pointer"
                         title="View Section 63 BSA Court Exhibit"
                       >
                         <Scale className="w-3.5 h-3.5" />
-                        <span>⚖️ Court Exhibit</span>
+                        <span>Court Exhibit</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenReceipt(m.log!)}
-                        className="comic-btn-pink px-3 py-1 text-xs font-black flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs"
+                        className="civic-btn-brass px-3 py-1 text-xs font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5" />
                         <span>VIEW SLIP (पर्ची)</span>
@@ -1409,19 +1461,19 @@ export const FieldTelegraphStation: React.FC<FieldTelegraphStationProps> = ({
               e.preventDefault();
               if (customText.trim()) handleSendMessage(customText.trim());
             }}
-            className="mt-3 pt-2.5 border-t-2 border-[#232b28]/20 flex items-center gap-2"
+            className="mt-3 pt-2.5 border-t border-[#D8CCB9] flex items-center gap-2"
           >
             <input
               type="text"
               placeholder="Type: 'Hisaab' or '2' for wage passbook..."
               value={customText}
               onChange={(e) => setCustomText(e.target.value)}
-              className="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-[#232b28] rounded-xl text-xs sm:text-sm text-[#232b28] placeholder-[#7d8f78] focus:outline-none shadow-[2px_2px_0px_#232b28]"
+              className="min-h-[44px] flex-1 min-w-0 px-3 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-xl text-xs sm:text-sm text-[#19231F] placeholder-[#526057]/60 shadow-[2px_2px_0px_#232B28]"
             />
             <button
               type="submit"
               disabled={isSubmitting || !customText.trim()}
-              className="comic-btn-teal px-4 py-2 text-xs font-black flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 disabled:opacity-50"
+              className="comic-btn-teal px-4 py-2 text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" />
               <span>SEND</span>

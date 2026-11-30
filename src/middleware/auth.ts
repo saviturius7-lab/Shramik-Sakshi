@@ -1,7 +1,9 @@
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { adminAuth } from '../lib/firebase-admin.ts';
-import { getOrCreateUser, getUserByUid, type DbUser } from '../db/users.ts';
+import { getOrCreateUser, type DbUser } from '../db/users.ts';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -11,10 +13,80 @@ export interface AuthRequest extends Request {
     dbId?: number;
     dbUser?: DbUser;
     phoneNumber?: string;
+    name?: string;
   };
 }
 
-const SESSION_SECRET = process.env.SESSION_SECRET || 'shramik-sakshi-secure-session-auth-2026-v1';
+function resolveSessionSecret(): string {
+  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16) {
+    return process.env.SESSION_SECRET.trim();
+  }
+  const keyFile = path.resolve('.runtime_session_key');
+  try {
+    if (fs.existsSync(keyFile)) {
+      const existing = fs.readFileSync(keyFile, 'utf-8').trim();
+      if (existing.length >= 32) return existing;
+    }
+    const generated = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(keyFile, generated, { mode: 0o600 });
+    return generated;
+  } catch {
+    return crypto.randomBytes(32).toString('hex');
+  }
+}
+
+const SESSION_SECRET = resolveSessionSecret();
+
+// Salted PBKDF2-SHA256 verifier (100,000 iterations, 32-byte key) for Admin lock clearance.
+const DEFAULT_ADMIN_VERIFIER =
+  'f0bddeca969ac44e39055fdae6376269:a360930377b49a9d9c14c53b95ae9049dd023331e14f8c3d544772d3e8271c6f';
+
+export function verifyAdminPasscode(candidate: string): boolean {
+  if (typeof candidate !== 'string') return false;
+  const normalized = candidate.trim();
+  if (!normalized) return false;
+
+  const envPlain = process.env.ADMIN_PASSCODE?.trim();
+  if (envPlain) {
+    const a = crypto.createHash('sha256').update(normalized).digest();
+    const b = crypto.createHash('sha256').update(envPlain).digest();
+    return crypto.timingSafeEqual(a, b);
+  }
+
+  const verifier = process.env.ADMIN_PASSCODE_PBKDF2?.trim() || DEFAULT_ADMIN_VERIFIER;
+  const [saltHex, expectedHex] = verifier.split(':');
+  if (!saltHex || !expectedHex) return false;
+
+  try {
+    const derived = crypto.pbkdf2Sync(normalized, Buffer.from(saltHex, 'hex'), 100000, 32, 'sha256');
+    const expected = Buffer.from(expectedHex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
+export function hashPinSalted(pin: string): string {
+  const saltHex = crypto.randomBytes(16).toString('hex');
+  const hashHex = crypto.pbkdf2Sync(pin, Buffer.from(saltHex, 'hex'), 60000, 32, 'sha256').toString('hex');
+  return `pbkdf2_sha256$${saltHex}$${hashHex}`;
+}
+
+export function verifyPinSalted(pin: string, storedHash: string): boolean {
+  if (!pin || !storedHash || !storedHash.startsWith('pbkdf2_sha256$')) return false;
+  const parts = storedHash.split('$');
+  if (parts.length !== 3) return false;
+  const [, saltHex, expectedHex] = parts;
+  try {
+    const derived = crypto.pbkdf2Sync(pin, Buffer.from(saltHex, 'hex'), 60000, 32, 'sha256');
+    const expected = Buffer.from(expectedHex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
 
 export interface SessionTokenPayload {
   uid: string;
@@ -29,7 +101,10 @@ export interface SessionTokenPayload {
  * Creates a cryptographically signed HMAC-SHA256 session token.
  * Valid for 7 days.
  */
-export function createAppSessionToken(payload: Omit<SessionTokenPayload, 'exp'>, expiresInMs: number = 7 * 24 * 60 * 60 * 1000): string {
+export function createAppSessionToken(
+  payload: Omit<SessionTokenPayload, 'exp'>,
+  expiresInMs: number = 7 * 24 * 60 * 60 * 1000
+): string {
   const fullPayload: SessionTokenPayload = {
     ...payload,
     exp: Date.now() + expiresInMs,
@@ -51,7 +126,9 @@ export function verifyAppSessionToken(token: string): SessionTokenPayload | null
     if (!body || !signature) return null;
 
     const expectedSignature = crypto.createHmac('sha256', SESSION_SECRET).update(body).digest('base64url');
-    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature))) {
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expectedSignature);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
       return null;
     }
 
@@ -70,16 +147,12 @@ export function verifyAppSessionToken(token: string): SessionTokenPayload | null
  * Strictly requires a valid Bearer token (Firebase ID token or signed HMAC session token).
  * NEVER falls back to guest or demo users.
  */
-export const requireAuth = async (
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction
-) => {
+export const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ 
-      error: 'Unauthorized: Authentication required. Please provide a valid Bearer token in the Authorization header.' 
+    return res.status(401).json({
+      error: 'Unauthorized: Authentication required. Please provide a valid Bearer token in the Authorization header.',
     });
   }
 
@@ -104,17 +177,18 @@ export const requireAuth = async (
         email: sessionPayload.email,
         role: sessionPayload.role,
         phoneNumber: sessionPayload.phoneNumber,
+        name: sessionPayload.name,
         dbId: dbUser.id,
         dbUser,
       };
       return next();
-    } catch (dbErr) {
-      // In file/memory mode where users table might be unconfigured, populate user directly from verified token
+    } catch {
       req.user = {
         uid: sessionPayload.uid,
         email: sessionPayload.email,
         role: sessionPayload.role,
         phoneNumber: sessionPayload.phoneNumber,
+        name: sessionPayload.name,
       };
       return next();
     }
@@ -135,14 +209,14 @@ export const requireAuth = async (
       uid: decodedToken.uid,
       email: decodedToken.email || '',
       role: dbUser.role,
+      name: dbUser.name,
       dbId: dbUser.id,
       dbUser,
     };
     return next();
-  } catch (firebaseErr: any) {
-    // Both session token and Firebase ID token failed
-    return res.status(401).json({ 
-      error: 'Unauthorized: Invalid or expired authentication token. Please sign in again.' 
+  } catch {
+    return res.status(401).json({
+      error: 'Unauthorized: Invalid or expired authentication token. Please sign in again.',
     });
   }
 };
@@ -153,8 +227,8 @@ export const requireRole = (allowedRoles: string[]) => {
       return res.status(401).json({ error: 'Unauthorized: Authentication required' });
     }
     if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ 
-        error: `Forbidden: Requires one of [${allowedRoles.join(', ')}] role. Current role is '${req.user.role}'.` 
+      return res.status(403).json({
+        error: `Forbidden: Requires one of [${allowedRoles.join(', ')}] role. Current role is '${req.user.role}'.`,
       });
     }
     next();

@@ -37,17 +37,18 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
       {/* 3 Simple, Clear Metric Cards with Voice Read-Aloud */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Metric 1: Registered Workers */}
-        <div className="comic-card p-4 sm:p-5 flex flex-col justify-between group bg-[#fffef9]">
-          <div className="flex items-center justify-between gap-2 border-b-2 border-[#232b28]/15 pb-2 mb-2">
+        <div className="metric-card p-4 sm:p-5 flex flex-col justify-between group">
+          <div className="flex items-center justify-between gap-2 border-b border-[#D8CCB9] pb-2.5 mb-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-[#1e7587] text-white border-2 border-[#232b28] shadow-[1px_1px_0px_#232b28]">
+              <div className="p-2 rounded-xl bg-[#1E7587] text-[#FFFFFF] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28]">
                 <Users className="w-4 h-4" />
               </div>
-              <span className="text-xs font-black uppercase text-[#232b28] tracking-wider">
+              <span className="micro-label text-[#19231F]">
                 {t.tab1Title}
               </span>
             </div>
             <button
+              type="button"
               onClick={() =>
                 speakCard(
                   'workers',
@@ -56,42 +57,43 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
                     : `There are ${activeLaborers} registered workers in this ledger.`
                 )
               }
-              className="p-1.5 rounded-lg border border-[#232b28] bg-[#f0f9ff] hover:bg-[#e0f2fe] text-[#0369a1] text-xs font-bold cursor-pointer"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border-2 border-[#232B28] bg-[#F4EDE0] hover:bg-[#E8C547] text-[#172B63] cursor-pointer shadow-[2px_2px_0px_#232B28] transition-colors"
               title="Listen to this count"
               aria-label="Listen to worker count"
             >
-              <Volume2 className={`w-3.5 h-3.5 ${activeSpeechCard === 'workers' ? 'text-red-500 animate-bounce' : ''}`} />
+              <Volume2 className={`w-4 h-4 ${activeSpeechCard === 'workers' ? 'text-[#CB382D]' : ''}`} />
             </button>
           </div>
 
-          <div className="text-3xl sm:text-4xl font-black text-[#232b28] my-1 font-mono tabular-nums tracking-tight">
+          <div className="font-display text-3xl sm:text-4xl font-black text-[#19231F] my-1 tabular-nums tracking-tight">
             {String(activeLaborers).padStart(2, '0')}
           </div>
 
-          <div className="text-xs text-[#55694a] font-bold leading-relaxed">
+          <div className="text-xs text-[#526057] font-medium leading-relaxed">
             {t.tab1Desc}
           </div>
 
-          <div className="mt-3 pt-2 border-t-2 border-dashed border-[#232b28]/20 text-xs font-black text-[#1e7587] flex items-center justify-between">
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#1e7587]" />
+          <div className="mt-3 pt-2.5 border-t border-dashed border-[#D8CCB9] text-xs font-bold text-[#1E7587] flex items-center justify-between">
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#1E7587]" />
               <span>{t.tab1Foot}</span>
             </span>
           </div>
         </div>
 
         {/* Metric 2: Total Workdays Logged */}
-        <div className="comic-card p-4 sm:p-5 flex flex-col justify-between group bg-[#fffef9]">
-          <div className="flex items-center justify-between gap-2 border-b-2 border-[#232b28]/15 pb-2 mb-2">
+        <div className="metric-card p-4 sm:p-5 flex flex-col justify-between group">
+          <div className="flex items-center justify-between gap-2 border-b border-[#D8CCB9] pb-2.5 mb-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-[#38a169] text-white border-2 border-[#232b28] shadow-[1px_1px_0px_#232b28]">
+              <div className="p-2 rounded-xl bg-[#1B4332] text-[#FFFFFF] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28]">
                 <Calendar className="w-4 h-4" />
               </div>
-              <span className="text-xs font-black uppercase text-[#232b28] tracking-wider">
+              <span className="micro-label text-[#19231F]">
                 {t.tab2Title}
               </span>
             </div>
             <button
+              type="button"
               onClick={() =>
                 speakCard(
                   'days',
@@ -100,39 +102,40 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
                     : `Total workdays logged are ${totalDays}. Daily wage rate is 600 rupees.`
                 )
               }
-              className="p-1.5 rounded-lg border border-[#232b28] bg-[#f0fdf4] hover:bg-[#dcfce7] text-[#15803d] text-xs font-bold cursor-pointer"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border-2 border-[#232B28] bg-[#F4EDE0] hover:bg-[#E8C547] text-[#1B4332] cursor-pointer shadow-[2px_2px_0px_#232B28] transition-colors"
               title="Listen to days worked"
               aria-label="Listen to days worked"
             >
-              <Volume2 className={`w-3.5 h-3.5 ${activeSpeechCard === 'days' ? 'text-red-500 animate-bounce' : ''}`} />
+              <Volume2 className={`w-4 h-4 ${activeSpeechCard === 'days' ? 'text-[#CB382D]' : ''}`} />
             </button>
           </div>
 
-          <div className="text-3xl sm:text-4xl font-black text-[#232b28] my-1 font-mono tabular-nums tracking-tight">
-            {String(totalDays).padStart(3, '0')} Days
+          <div className="font-display text-3xl sm:text-4xl font-black text-[#19231F] my-1 tabular-nums tracking-tight">
+            {String(totalDays).padStart(3, '0')} <span className="text-xl font-bold text-[#526057]">Days</span>
           </div>
 
-          <div className="text-xs text-[#55694a] font-bold leading-relaxed">
+          <div className="text-xs text-[#526057] font-medium leading-relaxed">
             {t.tab2Desc}
           </div>
 
-          <div className="mt-3 pt-2 border-t-2 border-dashed border-[#232b28]/20 text-xs font-black text-[#38a169] flex items-center justify-between">
+          <div className="mt-3 pt-2.5 border-t border-dashed border-[#D8CCB9] text-xs font-bold text-[#1B4332] flex items-center justify-between">
             <span>{t.tab2Foot}</span>
           </div>
         </div>
 
         {/* Metric 3: Total Money Earned */}
-        <div className="comic-card p-4 sm:p-5 flex flex-col justify-between group bg-[#fffef9]">
-          <div className="flex items-center justify-between gap-2 border-b-2 border-[#232b28]/15 pb-2 mb-2">
+        <div className="metric-card p-4 sm:p-5 flex flex-col justify-between group">
+          <div className="flex items-center justify-between gap-2 border-b border-[#D8CCB9] pb-2.5 mb-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-[#d97706] text-white border-2 border-[#232b28] shadow-[1px_1px_0px_#232b28]">
-                <Banknote className="w-4 h-4" />
+              <div className="p-2 rounded-xl bg-[#826020] text-[#FFFFFF] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28]">
+                <Banknote className="w-4 h-4 text-[#E8C547]" />
               </div>
-              <span className="text-xs font-black uppercase text-[#232b28] tracking-wider">
+              <span className="micro-label text-[#19231F]">
                 {t.tab3Title}
               </span>
             </div>
             <button
+              type="button"
               onClick={() =>
                 speakCard(
                   'money',
@@ -141,25 +144,27 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
                     : `Total money earned is ${totalCapital} rupees. Legally protected against wage cuts.`
                 )
               }
-              className="p-1.5 rounded-lg border border-[#232b28] bg-[#fffbeb] hover:bg-[#fef3c7] text-[#b45309] text-xs font-bold cursor-pointer"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border-2 border-[#232B28] bg-[#F4EDE0] hover:bg-[#E8C547] text-[#826020] cursor-pointer shadow-[2px_2px_0px_#232B28] transition-colors"
               title="Listen to total money earned"
               aria-label="Listen to total money"
             >
-              <Volume2 className={`w-3.5 h-3.5 ${activeSpeechCard === 'money' ? 'text-red-500 animate-bounce' : ''}`} />
+              <Volume2 className={`w-4 h-4 ${activeSpeechCard === 'money' ? 'text-[#CB382D]' : ''}`} />
             </button>
           </div>
 
-          <div className="text-3xl sm:text-4xl font-black text-[#232b28] my-1 font-mono tabular-nums tracking-tight text-[#1b4332]">
-            ₹{totalCapital.toLocaleString('en-IN')}
+          <div className="flex items-baseline gap-2 my-1">
+            <span className="font-mono text-3xl sm:text-4xl font-black text-[#1B4332] tabular-nums tracking-tight bg-[#E8C547]/35 px-2 py-0.5 rounded-lg border border-[#826020]/30">
+              ₹{totalCapital.toLocaleString('en-IN')}
+            </span>
           </div>
 
-          <div className="text-xs text-[#55694a] font-bold leading-relaxed">
+          <div className="text-xs text-[#526057] font-medium leading-relaxed">
             {t.tab3Desc}
           </div>
 
-          <div className="mt-3 pt-2 border-t-2 border-dashed border-[#232b28]/20 text-xs font-black text-[#d97706] flex items-center justify-between">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#1b4332]" />
+          <div className="mt-3 pt-2.5 border-t border-dashed border-[#D8CCB9] text-xs font-bold text-[#826020] flex items-center justify-between">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#1B4332]" />
               <span>{t.tab3Foot}</span>
             </span>
           </div>

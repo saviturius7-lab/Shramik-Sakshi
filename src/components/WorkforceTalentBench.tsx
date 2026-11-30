@@ -22,6 +22,8 @@ import {
   Unlock,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { DocumentHeaderMeta } from './DocumentHeaderMeta';
+import { Illustration } from './illustrations/Illustration';
 
 interface WorkforceTalentBenchProps {
   logs: WorkLog[];
@@ -136,20 +138,37 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
   };
 
   return (
-    <section className="civic-card p-4 sm:p-6 bg-[#fffdfa] space-y-5">
+    <section className="dossier-card doc-unfold p-4 sm:p-6 space-y-5 overflow-hidden">
+      <div className="roof-scallops-pink -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-4" />
+
+      {/* Document Header Metadata */}
+      <DocumentHeaderMeta
+        recordNo={`BENCH-${String(credentials.length).padStart(3, '0')}`}
+        issued="CREDENTIAL DESK"
+        status={`${totals.verifiedPool} VERIFIED`}
+        reference="SHRAMIK PASSPORT"
+        accentTone="pink"
+      />
+
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#1c2421]/15 pb-4">
-        <div>
-          <div className="text-xs font-mono font-bold text-[#8c6721] uppercase tracking-wider mb-1">
-            Verified Labor Supply &amp; Portable Skill Credentials · Shramik Credit Passport
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#D8CCB9] pb-4">
+        <div className="flex items-start gap-3">
+          <span className="section-numeral text-[#E8638B]/40 select-none hidden sm:inline-block" aria-hidden="true">
+            06
+          </span>
+          <Illustration name="filing-cabinet" className="w-12 h-12 shrink-0 hidden sm:inline-flex" />
+          <div>
+            <div className="micro-label text-[#826020] mb-1">
+              Verified Labor Supply &amp; Portable Skill Credentials · Shramik Credit Passport
+            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-black text-[#19231F] flex items-center gap-2 tracking-tight">
+              <Award className="w-5 h-5 text-[#E8638B] shrink-0" />
+              <span>Verified Workforce Bench &amp; Skill Credentials</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-[#526057] mt-1 font-medium">
+              Discover workers backed by tamper-evident Section 63 BSA attendance history, inspect portable skill credentials, and dispatch verified site deployment offers.
+            </p>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#19231f] flex items-center gap-2 tracking-tight">
-            <Award className="w-5 h-5 text-[#8c6721] shrink-0" />
-            <span>Verified Workforce Bench &amp; Skill Credentials</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-[#3d4a44] mt-1 font-medium">
-            Discover workers backed by tamper-evident Section 63 BSA attendance history, inspect portable skill credentials, and dispatch verified site deployment offers.
-          </p>
         </div>
 
         {!canRecruit && onSwitchRole && (
@@ -166,65 +185,65 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 bg-[#fcfbf7]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3d4a44]">
+        <div className="metric-card p-3.5">
+          <div className="micro-label text-[#526057]">
             Verified Talent Pool
           </div>
-          <div className="text-2xl font-black text-[#1b4332] font-mono tabular-nums mt-1">
+          <div className="text-2xl font-black text-[#1B4332] font-mono tabular-nums mt-1">
             {totals.verifiedPool} / {credentials.length}
           </div>
-          <div className="text-[11px] text-[#3d4a44] font-medium mt-1">
+          <div className="text-[11px] text-[#526057] font-medium mt-1">
             Workers with GPS-sealed days
           </div>
         </div>
 
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 bg-[#fcfbf7]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3d4a44]">
+        <div className="metric-card p-3.5">
+          <div className="micro-label text-[#526057]">
             Micro-Credit Capacity
           </div>
-          <div className="text-2xl font-black text-[#8c6721] font-mono tabular-nums mt-1">
+          <div className="inline-block text-2xl font-black text-[#826020] font-mono tabular-nums mt-1 bg-[#E8C547]/35 px-2 py-0.5 rounded border border-[#826020]/30">
             ₹{totals.totalCreditCapacity.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-[#3d4a44] font-medium mt-1">
+          <div className="text-[11px] text-[#526057] font-medium mt-1">
             Underwritten by verified days
           </div>
         </div>
 
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 bg-[#fcfbf7]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3d4a44]">
+        <div className="metric-card p-3.5">
+          <div className="micro-label text-[#526057]">
             Insurance Pre-Qualified
           </div>
-          <div className="text-2xl font-black text-[#1e7587] font-mono tabular-nums mt-1">
+          <div className="text-2xl font-black text-[#1E7587] font-mono tabular-nums mt-1">
             {totals.insuranceReady} Workers
           </div>
-          <div className="text-[11px] text-[#3d4a44] font-medium mt-1">
+          <div className="text-[11px] text-[#526057] font-medium mt-1">
             Zero disputes &amp; ≤25m GPS
           </div>
         </div>
 
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 bg-[#fcfbf7]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3d4a44]">
+        <div className="metric-card p-3.5">
+          <div className="micro-label text-[#526057]">
             Active Site Offers
           </div>
-          <div className="text-2xl font-black text-[#19231f] font-mono tabular-nums mt-1">
+          <div className="text-2xl font-black text-[#19231F] font-mono tabular-nums mt-1">
             {offers.length} ({totals.pendingOffers} Open)
           </div>
-          <div className="text-[11px] text-[#3d4a44] font-medium mt-1">
+          <div className="text-[11px] text-[#526057] font-medium mt-1">
             Direct EPC-to-worker contracts
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-[#f7f3e8] border border-[#1c2421]/20 rounded-md p-3">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-[#F4EDE0] border-2 border-[#232B28] rounded-xl p-3">
         <div className="md:col-span-5 relative">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#3d4a44]" />
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#526057]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search name, phone, trade, or hub..."
-            className="w-full pl-8 pr-3 py-2 bg-white border border-[#1c2421]/30 rounded text-xs font-semibold text-[#19231f] focus:outline-none focus:border-[#1b4332]"
+            className="min-h-[44px] w-full pl-8 pr-3 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg text-xs font-semibold text-[#19231F]"
           />
         </div>
 
@@ -232,7 +251,7 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
           <select
             value={tradeFilter}
             onChange={(e) => setTradeFilter(e.target.value)}
-            className="w-full px-3 py-2 bg-white border border-[#1c2421]/30 rounded text-xs font-bold text-[#19231f] focus:outline-none cursor-pointer"
+            className="min-h-[44px] w-full px-3 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg text-xs font-bold text-[#19231F] cursor-pointer"
           >
             <option value="ALL">All Skilled Trades</option>
             {availableTrades.map((trade) => (
@@ -247,7 +266,7 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
           <select
             value={minVerifiedDays}
             onChange={(e) => setMinVerifiedDays(Number(e.target.value))}
-            className="w-full px-3 py-2 bg-white border border-[#1c2421]/30 rounded text-xs font-bold text-[#19231f] focus:outline-none cursor-pointer"
+            className="min-h-[44px] w-full px-3 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg text-xs font-bold text-[#19231F] cursor-pointer"
           >
             <option value={0}>Any Experience Level</option>
             <option value={1}>1+ Verified Days</option>
@@ -258,10 +277,10 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
       </div>
 
       {/* Verified Workers Table */}
-      <div className="overflow-x-auto border border-[#1c2421]/25 rounded-md">
+      <div className="overflow-x-auto border-2 border-[#232B28] rounded-xl bg-[#FFFDF8]">
         <table className="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
-            <tr className="bg-[#1b4332] text-white text-[11px] uppercase tracking-wider font-mono">
+            <tr className="bg-[#E8638B] text-[#19231F] micro-label border-b-2 border-[#232B28]">
               <th className="p-3">Worker &amp; Trade</th>
               <th className="p-3">Credential Tier</th>
               <th className="p-3 text-right">Verified Work</th>
@@ -269,27 +288,46 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
               <th className="p-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#1c2421]/15 bg-white">
+          <tbody>
             {filteredCredentials.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-xs text-[#3d4a44] font-semibold">
-                  No verified workers match your selected trade or experience criteria.
+                <td colSpan={5} className="p-8 text-center bg-[#FFFDF8]">
+                  <div className="flex flex-col items-center gap-2.5 max-w-sm mx-auto">
+                    <Illustration name="cottage" className="w-16 h-16" />
+                    <div className="font-display text-base font-black text-[#19231F]">
+                      No Matching Workers Found
+                    </div>
+                    <p className="text-xs text-[#526057] font-medium">
+                      No verified workers match your selected trade or experience criteria.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setTradeFilter('ALL');
+                        setMinVerifiedDays(0);
+                      }}
+                      className="civic-btn-secondary px-3.5 py-2 text-xs font-bold cursor-pointer"
+                    >
+                      Reset Workforce Filters
+                    </button>
+                  </div>
                 </td>
               </tr>
             ) : (
               filteredCredentials.map((cred) => (
-                <tr key={cred.phoneNumber} className="hover:bg-[#fcfbf7] transition-colors align-top">
+                <tr key={cred.phoneNumber} className="odd:bg-[#FFFDF8] even:bg-[#F4EDE0] border-b border-[#D8CCB9] last:border-b-0 hover:bg-[#E9DFCF]/60 transition-colors align-top">
                   <td className="p-3">
-                    <div className="font-black text-[#19231f]">
+                    <div className="font-bold text-[#19231F]">
                       {cred.name}{' '}
                       {cred.aadhaarLastFour && (
-                        <span className="font-mono text-[11px] font-semibold text-[#3d4a44]">
+                        <span className="doc-ref-num font-semibold text-[#526057]">
                           (UIDAI •••• {cred.aadhaarLastFour})
                         </span>
                       )}
                     </div>
-                    <div className="text-xs font-bold text-[#1e7587] mt-0.5">{cred.trade}</div>
-                    <div className="text-[11px] text-[#3d4a44] mt-0.5 flex items-center gap-1 font-medium">
+                    <div className="text-xs font-bold text-[#1E7587] mt-0.5">{cred.trade}</div>
+                    <div className="text-[11px] text-[#526057] mt-0.5 flex items-center gap-1 font-medium">
                       <MapPin className="w-3 h-3 shrink-0" />
                       <span>
                         {cred.worksite} · <span className="font-mono">{cred.phoneNumber}</span>
@@ -301,39 +339,39 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                     <div
                       className={`font-black text-xs ${
                         cred.tier === 'Master Artisan'
-                          ? 'text-[#1b4332]'
+                          ? 'text-[#1B4332]'
                           : cred.tier === 'Verified Skilled'
-                          ? 'text-[#1e7587]'
+                          ? 'text-[#1E7587]'
                           : cred.tier === 'Certified Active'
-                          ? 'text-[#8c6721]'
-                          : 'text-[#3d4a44]'
+                          ? 'text-[#826020]'
+                          : 'text-[#526057]'
                       }`}
                     >
                       {cred.tier}
                     </div>
-                    <div className="text-[11px] font-mono text-[#3d4a44] mt-0.5">
+                    <div className="doc-ref-num text-[#526057] mt-0.5">
                       {cred.credentialHash}
                     </div>
-                    <div className="text-[11px] text-[#3d4a44] mt-0.5">
+                    <div className="text-[11px] text-[#526057] mt-0.5 font-medium">
                       {cred.insuranceEligible ? 'Insurance Eligible' : `BOCW ${cred.bocwDaysProgressPct}% of 90d`}
                     </div>
                   </td>
 
                   <td className="p-3 text-right font-mono tabular-nums">
-                    <div className="font-black text-[#19231f]">
+                    <div className="font-black text-[#19231F]">
                       {cred.verifiedDays} days ({cred.totalLoggedHours}h)
                     </div>
-                    <div className="text-[11px] text-[#1b4332] font-bold">
+                    <div className="text-[11px] text-[#1B4332] font-bold">
                       {cred.verifiedRatioPct}% verified ·{' '}
                       {cred.avgGpsAccuracyM !== null ? `±${cred.avgGpsAccuracyM}m GPS` : 'No GPS yet'}
                     </div>
                   </td>
 
                   <td className="p-3 text-right font-mono tabular-nums">
-                    <div className="font-black text-[#8c6721]">
+                    <div className="inline-block font-black text-[#19231F] bg-[#E8C547]/45 border border-[#826020]/40 px-2 py-0.5 rounded">
                       ₹{cred.microCreditLimitINR.toLocaleString('en-IN')}
                     </div>
-                    <div className="text-[11px] text-[#3d4a44]">
+                    <div className="text-[11px] text-[#526057] mt-0.5">
                       Rate ₹{cred.dailyWage}/day
                     </div>
                   </td>
@@ -343,9 +381,9 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                       <button
                         type="button"
                         onClick={() => setPassportWorker(cred)}
-                        className="px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421]/40 bg-white hover:bg-[#f4ede0] text-[#19231f] cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+                        className="civic-btn-secondary px-2.5 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
                       >
-                        <QrCode className="w-3.5 h-3.5 text-[#1b4332]" />
+                        <QrCode className="w-3.5 h-3.5 text-[#1B4332]" />
                         <span>Passport</span>
                       </button>
 
@@ -353,9 +391,9 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectWorkerPassbook(cred.phoneNumber)}
-                          className="px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421]/40 bg-[#f7f3e8] hover:bg-[#ede5cf] text-[#19231f] cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+                          className="px-2.5 py-1.5 min-h-[44px] text-xs font-bold rounded-[10px] border-2 border-[#232B28] bg-[#F4EDE0] hover:bg-[#E9DFCF] shadow-[2px_2px_0px_#232B28] text-[#19231F] cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
                         >
-                          <UserCheck className="w-3.5 h-3.5 text-[#1e7587]" />
+                          <UserCheck className="w-3.5 h-3.5 text-[#1E7587]" />
                           <span>Passbook</span>
                         </button>
                       )}
@@ -384,40 +422,40 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
       </div>
 
       {/* Site Deployment Offers Ledger */}
-      <div className="border border-[#1c2421]/25 rounded-md bg-[#fcfbf7] p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2 border-b border-[#1c2421]/15 pb-2">
-          <h3 className="text-sm font-black text-[#19231f] flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-[#1b4332]" />
+      <div className="border-2 border-[#232B28] rounded-xl bg-[#F4EDE0] shadow-[3px_3px_0px_#232B28] p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D8CCB9] pb-2">
+          <h3 className="font-display text-sm font-black text-[#19231F] flex items-center gap-2">
+            <Briefcase className="w-4 h-4 text-[#1B4332]" />
             <span>Direct Site Deployment Offers ({offers.length})</span>
           </h3>
-          <span className="text-xs text-[#3d4a44] font-semibold">
+          <span className="text-xs text-[#526057] font-semibold">
             Zero-middleman contractor hiring backed by Skill Passports
           </span>
         </div>
 
         {offers.length === 0 ? (
-          <div className="text-xs text-[#3d4a44] py-4 text-center font-medium">
+          <div className="text-xs text-[#526057] py-4 text-center font-medium">
             No active deployment offers yet. Click &ldquo;Send Offer&rdquo; next to any verified worker above.
           </div>
         ) : (
-          <div className="divide-y divide-[#1c2421]/15">
+          <div className="divide-y divide-[#D8CCB9]">
             {offers.map((offer) => (
               <div
                 key={offer.id}
                 className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <div className="min-w-0">
-                  <div className="font-black text-[#19231f]">
+                  <div className="font-black text-[#19231F]">
                     {offer.workerName} · {offer.trade}
                   </div>
-                  <div className="text-[#3d4a44] font-medium mt-0.5">
-                    Offered by <strong className="text-[#19231f]">{offer.employerName}</strong> at{' '}
+                  <div className="text-[#526057] font-medium mt-0.5">
+                    Offered by <strong className="text-[#19231F]">{offer.employerName}</strong> at{' '}
                     {offer.projectSite} · Start {offer.startDate} ({offer.durationDays} days)
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-mono font-black text-[#1b4332] tabular-nums">
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  <span className="font-mono font-black text-[#1B4332] bg-[#FFFDF8] border border-[#D8CCB9] px-2 py-0.5 rounded tabular-nums">
                     ₹{offer.offeredDailyWage}/day
                   </span>
 
@@ -426,23 +464,25 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                       <button
                         type="button"
                         onClick={() => onRespondOffer(offer.id, 'accepted')}
-                        className="px-2.5 py-1 text-[11px] font-bold rounded bg-[#1b4332] text-white cursor-pointer whitespace-nowrap"
+                        className="civic-btn-primary px-3 py-1.5 text-[11px] font-bold cursor-pointer whitespace-nowrap"
                       >
                         Accept
                       </button>
                       <button
                         type="button"
                         onClick={() => onRespondOffer(offer.id, 'declined')}
-                        className="px-2.5 py-1 text-[11px] font-bold rounded border border-[#9b2226] text-[#9b2226] bg-white cursor-pointer whitespace-nowrap"
+                        className="civic-btn-danger px-3 py-1.5 text-[11px] font-bold cursor-pointer whitespace-nowrap"
                       >
                         Decline
                       </button>
                     </>
                   ) : (
                     <span
-                      className={`text-[11px] font-black uppercase ${
-                        offer.status === 'accepted' ? 'text-[#1b4332]' : 'text-[#9b2226]'
-                      }`}
+                      className={
+                        offer.status === 'accepted'
+                          ? 'rubber-stamp-verified'
+                          : 'rubber-stamp-disputed'
+                      }
                     >
                       {offer.status}
                     </span>
@@ -456,49 +496,49 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
 
       {/* Verifiable Skill & Credit Passport Modal */}
       {passportWorker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c2421]/70 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white max-w-lg w-full p-5 sm:p-6 rounded-md border-2 border-[#1c2421] shadow-2xl relative my-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#19231F]/70 backdrop-blur-xs overflow-y-auto">
+          <div className="dossier-card doc-unfold max-w-lg w-full p-5 sm:p-6 relative my-auto">
             <button
               type="button"
               onClick={() => setPassportWorker(null)}
-              className="absolute top-3.5 right-3.5 p-1 rounded border border-[#1c2421]/30 hover:bg-[#f4ede0] cursor-pointer"
+              className="civic-btn-secondary absolute top-3.5 right-3.5 p-2 cursor-pointer"
               aria-label="Close passport modal"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="border-b border-[#1c2421]/20 pb-3 mb-4">
-              <div className="text-[11px] font-mono font-bold text-[#1b4332] uppercase tracking-wider">
+            <div className="border-b border-[#D8CCB9] pb-3 mb-4 pr-12">
+              <div className="micro-label text-[#1B4332]">
                 Verifiable Shramik Skill &amp; Credit Credential
               </div>
-              <h3 className="text-xl font-black text-[#19231f] mt-0.5">{passportWorker.name}</h3>
-              <div className="text-xs font-bold text-[#3d4a44]">
-                {passportWorker.trade} · {passportWorker.workerId} · {passportWorker.phoneNumber}
+              <h3 className="font-display text-xl font-black text-[#19231F] mt-0.5">{passportWorker.name}</h3>
+              <div className="text-xs font-bold text-[#526057]">
+                {passportWorker.trade} · {passportWorker.workerId} · <span className="font-mono">{passportWorker.phoneNumber}</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 mb-4">
-              <div className="col-span-2 space-y-2 text-xs">
-                <div className="p-2.5 bg-[#fcfbf7] border border-[#1c2421]/20 rounded">
-                  <div className="text-[11px] text-[#3d4a44] font-bold">Credential Tier</div>
-                  <div className="text-sm font-black text-[#1b4332]">{passportWorker.tier}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <div className="sm:col-span-2 space-y-2 text-xs">
+                <div className="p-2.5 bg-[#F4EDE0] border border-[#D8CCB9] rounded-lg">
+                  <div className="micro-label text-[#526057]">Credential Tier</div>
+                  <div className="text-sm font-black text-[#1B4332]">{passportWorker.tier}</div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 font-mono tabular-nums">
-                  <div className="p-2 bg-[#fcfbf7] border border-[#1c2421]/20 rounded">
-                    <div className="text-[10px] text-[#3d4a44] font-sans font-bold">Verified Days</div>
-                    <div className="font-black text-[#19231f]">{passportWorker.verifiedDays} d</div>
+                  <div className="p-2 bg-[#FFFFFF] border border-[#D8CCB9] rounded-lg">
+                    <div className="micro-label text-[#526057]">Verified Days</div>
+                    <div className="font-black text-[#19231F]">{passportWorker.verifiedDays} d</div>
                   </div>
-                  <div className="p-2 bg-[#fcfbf7] border border-[#1c2421]/20 rounded">
-                    <div className="text-[10px] text-[#3d4a44] font-sans font-bold">Verified Rate</div>
-                    <div className="font-black text-[#1b4332]">{passportWorker.verifiedRatioPct}%</div>
+                  <div className="p-2 bg-[#FFFFFF] border border-[#D8CCB9] rounded-lg">
+                    <div className="micro-label text-[#526057]">Verified Rate</div>
+                    <div className="font-black text-[#1B4332]">{passportWorker.verifiedRatioPct}%</div>
                   </div>
-                  <div className="p-2 bg-[#fcfbf7] border border-[#1c2421]/20 rounded">
-                    <div className="text-[10px] text-[#3d4a44] font-sans font-bold">Peer Witnesses</div>
-                    <div className="font-black text-[#19231f]">{passportWorker.peerCorroboratedCount}</div>
+                  <div className="p-2 bg-[#FFFFFF] border border-[#D8CCB9] rounded-lg">
+                    <div className="micro-label text-[#526057]">Peer Witnesses</div>
+                    <div className="font-black text-[#19231F]">{passportWorker.peerCorroboratedCount}</div>
                   </div>
-                  <div className="p-2 bg-[#fcfbf7] border border-[#1c2421]/20 rounded">
-                    <div className="text-[10px] text-[#3d4a44] font-sans font-bold">Avg GNSS Fix</div>
-                    <div className="font-black text-[#1e7587]">
+                  <div className="p-2 bg-[#FFFFFF] border border-[#D8CCB9] rounded-lg">
+                    <div className="micro-label text-[#526057]">Avg GNSS Fix</div>
+                    <div className="font-black text-[#1E7587]">
                       {passportWorker.avgGpsAccuracyM !== null
                         ? `±${passportWorker.avgGpsAccuracyM}m`
                         : 'N/A'}
@@ -507,7 +547,7 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-col items-center justify-center p-2 border border-[#1c2421]/25 rounded bg-[#fcfbf7]">
+              <div className="flex flex-col items-center justify-center p-2.5 border-2 border-[#232B28] rounded-xl bg-[#FFFFFF]">
                 <QRCodeSVG
                   value={JSON.stringify({
                     doc: 'SHRAMIK_SKILL_PASSPORT_V1',
@@ -521,25 +561,25 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                   size={104}
                   level="M"
                 />
-                <span className="text-[9px] font-mono text-[#3d4a44] mt-1.5 text-center">
+                <span className="text-[9px] font-mono text-[#526057] mt-1.5 text-center">
                   {passportWorker.credentialHash}
                 </span>
               </div>
             </div>
 
-            <div className="p-3 bg-[#f7f3e8] border border-[#8c6721]/40 rounded text-xs space-y-1 mb-4">
-              <div className="font-black text-[#8c6721] flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4" />
+            <div className="p-3 bg-[#E8C547]/25 border-2 border-[#826020] rounded-xl text-xs space-y-1 mb-4">
+              <div className="font-black text-[#19231F] flex items-center gap-1.5">
+                <CreditCard className="w-4 h-4 text-[#826020]" />
                 <span>
                   Micro-Credit Pre-Qualification: ₹
                   {passportWorker.microCreditLimitINR.toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="text-[#3d4a44] font-medium">
+              <div className="text-[#526057] font-medium">
                 Computed deterministically from {passportWorker.verifiedDays} verified shifts × ₹
                 {passportWorker.dailyWage} daily rate with {passportWorker.disputedCount} disputes.
               </div>
-              <div className="text-[#1b4332] font-bold flex items-center gap-1 pt-1">
+              <div className="text-[#1B4332] font-bold flex items-center gap-1 pt-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>
                   BOCW 90-Day Welfare Threshold Progress: {passportWorker.bocwDaysProgressPct}% (
@@ -563,28 +603,28 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
 
       {/* Send Site Deployment Offer Modal */}
       {recruitTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c2421]/70 backdrop-blur-xs overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#19231F]/70 backdrop-blur-xs overflow-y-auto">
           <form
             onSubmit={handleDispatchOffer}
-            className="bg-white max-w-md w-full p-5 sm:p-6 rounded-md border-2 border-[#1c2421] shadow-2xl relative my-auto space-y-4"
+            className="dossier-card doc-unfold max-w-md w-full p-5 sm:p-6 relative my-auto space-y-4"
           >
             <button
               type="button"
               onClick={() => setRecruitTarget(null)}
-              className="absolute top-3.5 right-3.5 p-1 rounded border border-[#1c2421]/30 hover:bg-[#f4ede0] cursor-pointer"
+              className="civic-btn-secondary absolute top-3.5 right-3.5 p-2 cursor-pointer"
               aria-label="Close offer modal"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div>
-              <div className="text-[11px] font-mono font-bold text-[#1b4332] uppercase tracking-wider">
+            <div className="pr-12 border-b border-[#D8CCB9] pb-3">
+              <div className="micro-label text-[#1B4332]">
                 Direct Site Deployment Offer
               </div>
-              <h3 className="text-lg font-black text-[#19231f] mt-0.5">
+              <h3 className="font-display text-lg font-black text-[#19231F] mt-0.5">
                 Recruit {recruitTarget.name}
               </h3>
-              <p className="text-xs text-[#3d4a44] font-semibold">
+              <p className="text-xs text-[#526057] font-semibold">
                 {recruitTarget.trade} · {recruitTarget.verifiedDays} verified days ·{' '}
                 {recruitTarget.tier}
               </p>
@@ -592,7 +632,7 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-[#19231f] mb-1">
+                <label className="block font-bold text-[#19231F] mb-1">
                   Principal Employer / EPC Company
                 </label>
                 <input
@@ -600,24 +640,24 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                   required
                   value={employerName}
                   onChange={(e) => setEmployerName(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#1c2421]/40 rounded font-semibold text-[#19231f]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg font-semibold text-[#19231F]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#19231f] mb-1">Project Worksite</label>
+                <label className="block font-bold text-[#19231F] mb-1">Project Worksite</label>
                 <input
                   type="text"
                   required
                   value={projectSite}
                   onChange={(e) => setProjectSite(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#1c2421]/40 rounded font-semibold text-[#19231f]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg font-semibold text-[#19231F]"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
-                  <label className="block font-bold text-[#19231f] mb-1">Daily Wage (₹)</label>
+                  <label className="block font-bold text-[#19231F] mb-1">Daily Wage (₹)</label>
                   <input
                     type="number"
                     min={200}
@@ -625,11 +665,11 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                     required
                     value={offeredWage}
                     onChange={(e) => setOfferedWage(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 border border-[#1c2421]/40 rounded font-mono font-bold text-[#19231f]"
+                    className="w-full min-h-[44px] px-2.5 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg font-mono font-bold text-[#19231F]"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#19231f] mb-1">Duration (Days)</label>
+                  <label className="block font-bold text-[#19231F] mb-1">Duration (Days)</label>
                   <input
                     type="number"
                     min={1}
@@ -637,23 +677,23 @@ export const WorkforceTalentBench: React.FC<WorkforceTalentBenchProps> = ({
                     required
                     value={durationDays}
                     onChange={(e) => setDurationDays(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 border border-[#1c2421]/40 rounded font-mono font-bold text-[#19231f]"
+                    className="w-full min-h-[44px] px-2.5 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg font-mono font-bold text-[#19231F]"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#19231f] mb-1">Start Date</label>
+                  <label className="block font-bold text-[#19231F] mb-1">Start Date</label>
                   <input
                     type="date"
                     required
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-2 py-2 border border-[#1c2421]/40 rounded font-mono font-bold text-[#19231f]"
+                    className="w-full min-h-[44px] px-2 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg font-mono font-bold text-[#19231F]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1c2421]/15">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#D8CCB9]">
               <button
                 type="button"
                 onClick={() => setRecruitTarget(null)}

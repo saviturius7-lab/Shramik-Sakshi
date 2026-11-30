@@ -1,13 +1,16 @@
-import type { WorkLog, WorkerSummary, RegisteredLabour } from '../types.ts';
+import type { WorkLog, WorkerSummary, RegisteredLabour, UserRole } from '../types.ts';
 import { INITIAL_WORK_LOGS } from '../data/initialLogs.ts';
 import { runPreAiBot } from './preAiBot.ts';
 import { fetchWithAuth } from './auth.ts';
+import { hashUserPin, saveActiveSignedInAccount } from './offlineAuth.ts';
+import { getOrCreateDeviceNodeId, recordLocalReplicaEvent } from './replicaEngine.ts';
 
 const STORAGE_KEY = 'shramik_sakshi_work_logs_v1';
 const LABOURERS_STORAGE_KEY = 'shramik_sakshi_registered_labourers_v1';
 const DB_NAME = 'ShramikSakshiOfflineDB';
 const STORE_NAME = 'pending_sync_queue';
 const PENDING_BACKUP_KEY = 'shramik_offline_pending_backup';
+const PENDING_REGISTRATIONS_KEY = 'shramik_offline_pending_registrations_v1';
 
 export type NetworkSyncStatus = 'online' | 'offline' | 'syncing' | 'synced';
 
@@ -134,12 +137,78 @@ function notifySyncListeners(partial: Partial<SyncState>) {
   });
 }
 
+export function getPendingOfflineRegistrations(): RegisteredLabour[] {
+  if (typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(PENDING_REGISTRATIONS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePendingOfflineRegistration(worker: RegisteredLabour): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const queue = getPendingOfflineRegistrations();
+    const idx = queue.findIndex((w) => w.phoneNumber === worker.phoneNumber);
+    if (idx !== -1) {
+      queue[idx] = worker;
+    } else {
+      queue.push(worker);
+    }
+    localStorage.setItem(PENDING_REGISTRATIONS_KEY, JSON.stringify(queue));
+  } catch {}
+}
+
+export function clearSyncedOfflineRegistration(phoneNumber: string): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const queue = getPendingOfflineRegistrations().filter((w) => w.phoneNumber !== phoneNumber);
+    localStorage.setItem(PENDING_REGISTRATIONS_KEY, JSON.stringify(queue));
+  } catch {}
+}
+
+export async function syncOfflineRegistrations(): Promise<{ syncedCount: number }> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return { syncedCount: 0 };
+  }
+  const pendingRegs = getPendingOfflineRegistrations();
+  if (pendingRegs.length === 0) return { syncedCount: 0 };
+
+  let syncedCount = 0;
+  for (const reg of pendingRegs) {
+    try {
+      const res = await fetchWithAuth('/api/workers/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reg),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const syncedWorker: RegisteredLabour = {
+          ...(data.worker || reg),
+          syncState: 'synced',
+        };
+        saveStoredLabourer(syncedWorker);
+        clearSyncedOfflineRegistration(reg.phoneNumber);
+        syncedCount++;
+      }
+    } catch {
+      // Keep in queue until next online window
+    }
+  }
+  return { syncedCount };
+}
+
 export function subscribeToSyncState(listener: SyncStateListener): () => void {
   syncListeners.add(listener);
   listener(currentSyncState);
   // Also refresh pending count immediately
   getPendingOfflineSubmissions().then((pending) => {
-    notifySyncListeners({ pendingCount: pending.length });
+    const pendingRegs = getPendingOfflineRegistrations();
+    notifySyncListeners({ pendingCount: pending.length + pendingRegs.length });
   });
   return () => {
     syncListeners.delete(listener);
@@ -149,19 +218,28 @@ export function subscribeToSyncState(listener: SyncStateListener): () => void {
 export async function drainOfflineSyncQueue(userRole: string = 'worker'): Promise<{ syncedCount: number }> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     const pending = await getPendingOfflineSubmissions();
-    notifySyncListeners({ status: 'offline', pendingCount: pending.length });
+    const pendingRegs = getPendingOfflineRegistrations();
+    notifySyncListeners({ status: 'offline', pendingCount: pending.length + pendingRegs.length });
     return { syncedCount: 0 };
   }
 
+  const regSync = await syncOfflineRegistrations();
   const pending = await getPendingOfflineSubmissions();
-  if (pending.length === 0) {
-    notifySyncListeners({ status: 'online', pendingCount: 0 });
-    return { syncedCount: 0 };
+  const pendingRegsAfter = getPendingOfflineRegistrations();
+  if (pending.length === 0 && pendingRegsAfter.length === 0) {
+    notifySyncListeners({
+      status: regSync.syncedCount > 0 ? 'synced' : 'online',
+      pendingCount: 0,
+      ...(regSync.syncedCount > 0
+        ? { lastSyncedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }
+        : {}),
+    });
+    return { syncedCount: regSync.syncedCount };
   }
 
-  notifySyncListeners({ status: 'syncing', pendingCount: pending.length });
+  notifySyncListeners({ status: 'syncing', pendingCount: pending.length + pendingRegsAfter.length });
 
-  let syncedCount = 0;
+  let syncedCount = regSync.syncedCount;
   for (const item of pending) {
     try {
       const res = await fetchWithAuth('/api/dispatch', {
@@ -196,9 +274,11 @@ export async function drainOfflineSyncQueue(userRole: string = 'worker'): Promis
   }
 
   const remaining = await getPendingOfflineSubmissions();
+  const remainingRegs = getPendingOfflineRegistrations();
+  const totalRemaining = remaining.length + remainingRegs.length;
   notifySyncListeners({
-    status: remaining.length === 0 ? 'synced' : 'online',
-    pendingCount: remaining.length,
+    status: totalRemaining === 0 ? 'synced' : 'online',
+    pendingCount: totalRemaining,
     lastSyncedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
   });
 
@@ -214,7 +294,8 @@ export function initOfflineSyncEngine(userRole: string = 'worker'): () => void {
 
   const handleOffline = async () => {
     const pending = await getPendingOfflineSubmissions();
-    notifySyncListeners({ status: 'offline', pendingCount: pending.length });
+    const pendingRegs = getPendingOfflineRegistrations();
+    notifySyncListeners({ status: 'offline', pendingCount: pending.length + pendingRegs.length });
   };
 
   window.addEventListener('online', handleOnline);
@@ -224,7 +305,8 @@ export function initOfflineSyncEngine(userRole: string = 'worker'): () => void {
   const interval = setInterval(() => {
     if (navigator.onLine) {
       getPendingOfflineSubmissions().then((pending) => {
-        if (pending.length > 0) {
+        const pendingRegs = getPendingOfflineRegistrations();
+        if (pending.length > 0 || pendingRegs.length > 0) {
           drainOfflineSyncQueue(userRole);
         } else {
           notifySyncListeners({ pendingCount: 0 });
@@ -390,12 +472,18 @@ export async function registerLabourerInApp(labourData: {
   emergencyContact?: string;
   aadhaarLastFour?: string;
   notes?: string;
+  pin?: string;
+  role?: UserRole;
 }): Promise<RegisteredLabour> {
   const cleanPhone = labourData.phoneNumber.startsWith('+')
     ? labourData.phoneNumber.trim()
     : `+${labourData.phoneNumber.replace(/\D/g, '')}`;
 
+  const nowIso = new Date().toISOString();
+  const nodeId = getOrCreateDeviceNodeId();
   const registrationId = `SHR-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+  const pinHash = labourData.pin?.trim() ? await hashUserPin(labourData.pin.trim()) : undefined;
+
   const newRecord: RegisteredLabour = {
     id: registrationId,
     name: labourData.name.trim(),
@@ -405,28 +493,84 @@ export async function registerLabourerInApp(labourData: {
     worksite: labourData.worksite || 'Peenya Industrial Area, Bengaluru',
     emergencyContact: labourData.emergencyContact,
     aadhaarLastFour: labourData.aadhaarLastFour,
-    registeredAt: new Date().toISOString(),
+    registeredAt: nowIso,
+    updatedAt: nowIso,
     notes: labourData.notes,
+    pinHash,
+    originNodeId: nodeId,
+    syncState: 'pending_upload',
   };
 
-  try {
-    const res = await fetchWithAuth('/api/workers/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newRecord),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.worker) {
-        saveStoredLabourer(data.worker);
-        return data.worker;
+  // Persist locally immediately so worker can sign in & work offline right away
+  const updatedWorkers = saveStoredLabourer(newRecord);
+  savePendingOfflineRegistration(newRecord);
+
+  // Sign user in locally right away
+  saveActiveSignedInAccount({
+    uid: `user-${cleanPhone}`,
+    name: newRecord.name,
+    phoneNumber: newRecord.phoneNumber,
+    role: labourData.role === 'employer' ? 'employer' : 'worker',
+    trade: newRecord.trade,
+    worksite: newRecord.worksite,
+    signedInAt: nowIso,
+    offlineSignedIn: typeof navigator !== 'undefined' ? !navigator.onLine : false,
+    syncState: 'pending_upload',
+    originNodeId: nodeId,
+  });
+
+  // Record in local canonical replica event log (and broadcast to local tabs)
+  await recordLocalReplicaEvent(
+    'WORKER_REGISTERED',
+    {
+      worker: { ...newRecord },
+    },
+    cleanPhone,
+    labourData.role === 'employer' ? 'employer' : 'worker',
+    { workers: updatedWorkers }
+  ).catch(() => {});
+
+  // If online, attempt immediate server + mesh broadcast
+  if (typeof navigator === 'undefined' || navigator.onLine) {
+    try {
+      const res = await fetchWithAuth('/api/workers/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newRecord),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.worker) {
+          const syncedWorker: RegisteredLabour = { ...data.worker, syncState: 'synced' };
+          saveStoredLabourer(syncedWorker);
+          clearSyncedOfflineRegistration(syncedWorker.phoneNumber);
+          saveActiveSignedInAccount({
+            uid: `user-${syncedWorker.phoneNumber}`,
+            name: syncedWorker.name,
+            phoneNumber: syncedWorker.phoneNumber,
+            role: labourData.role === 'employer' ? 'employer' : 'worker',
+            trade: syncedWorker.trade,
+            worksite: syncedWorker.worksite,
+            signedInAt: nowIso,
+            offlineSignedIn: false,
+            syncState: 'synced',
+            originNodeId: nodeId,
+          });
+          return syncedWorker;
+        }
       }
+    } catch {
+      // Remain queued in local offline queue & replica log
     }
-  } catch {
-    // Offline mode: save locally
   }
 
-  saveStoredLabourer(newRecord);
+  const pending = await getPendingOfflineSubmissions();
+  const pendingRegs = getPendingOfflineRegistrations();
+  notifySyncListeners({
+    status: typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'online',
+    pendingCount: pending.length + pendingRegs.length,
+  });
+
   return newRecord;
 }
 

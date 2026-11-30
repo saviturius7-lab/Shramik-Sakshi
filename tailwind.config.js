@@ -121,10 +121,11 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', '"Noto Sans"', '"Noto Sans Devanagari"', '"Noto Sans Kannada"', '"Noto Sans Telugu"', '"Noto Sans Tamil"', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
-        display: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Fredoka', 'Inter', '"Noto Sans Devanagari"', '"Noto Sans Kannada"', '"Noto Sans Telugu"', '"Noto Sans Tamil"', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
+        annotation: ['Quicksand', 'Inter', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
         serif: ['Inter', 'system-ui', 'sans-serif'],
-        typewriter: ['"Courier Prime"', 'Courier', 'monospace'],
-        mono: ['"Courier Prime"', 'monospace'],
+        typewriter: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
         indic: ['"Noto Sans Kannada"', '"Noto Sans Telugu"', '"Noto Sans Tamil"', '"Noto Sans Malayalam"', '"Noto Sans Devanagari"', 'sans-serif'],
       }
     },

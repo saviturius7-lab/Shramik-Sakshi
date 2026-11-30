@@ -6,6 +6,8 @@ import { Download, MapPin, FileText, Calendar, Printer, ShieldCheck, X, Volume2,
 import { QRCodeSVG } from 'qrcode.react';
 import { useLanguage } from '../context/LanguageContext';
 import { speakText, stopSpeaking } from '../utils/speech';
+import { DocumentHeaderMeta } from './DocumentHeaderMeta';
+import { Illustration } from './illustrations/Illustration';
 
 interface WorkerProfileProps {
   selectedWorker: string;
@@ -15,6 +17,8 @@ interface WorkerProfileProps {
   offers?: SiteDeploymentOffer[];
   onRespondOffer?: (offerId: string, status: 'accepted' | 'declined') => Promise<void>;
   onOpenReceipt: (log: WorkLog) => void;
+  onSelectWorker?: (phone: string) => void;
+  onOpenRegisterLabour?: () => void;
 }
 
 export const WorkerProfile: React.FC<WorkerProfileProps> = ({
@@ -25,6 +29,8 @@ export const WorkerProfile: React.FC<WorkerProfileProps> = ({
   offers = [],
   onRespondOffer,
   onOpenReceipt,
+  onSelectWorker,
+  onOpenRegisterLabour,
 }) => {
   const { language, t } = useLanguage();
   const [showPrintModal, setShowPrintModal] = useState(false);
@@ -43,14 +49,57 @@ export const WorkerProfile: React.FC<WorkerProfileProps> = ({
   }, [offers, selectedWorker]);
 
   if (selectedWorker === 'All Workers') {
+    const sampleWorkerPhone =
+      (workers && workers[0]?.phoneNumber) ||
+      allLogs[0]?.phone_number ||
+      '+919876543210';
     return (
-      <div className="comic-card p-4 sm:p-5 mb-6 text-sm text-[#19231f] flex items-center gap-3 bg-[#fffef9]">
-        <span className="bg-[#1b4332] text-white text-xs font-black shrink-0 px-2.5 py-1 rounded-lg">
-          👉 TIP
-        </span>
-        <span className="font-bold text-[#3d4a44]">
-          {t.workerProfileNotice}
-        </span>
+      <div className="dossier-card doc-unfold p-5 sm:p-6 mb-6 overflow-hidden">
+        <div className="roof-scallops-gold -mx-5 sm:-mx-6 -mt-5 sm:-mt-6 mb-4" />
+        <DocumentHeaderMeta
+          recordNo="DOSSIER-02"
+          issued="PERSONNEL ARCHIVE"
+          status="SELECT WORKER"
+          reference="SHRAMIK PASSBOOK"
+          accentTone="brass"
+        />
+        <div className="flex flex-col sm:flex-row items-center gap-5 py-2">
+          <div className="flex items-center gap-2 shrink-0">
+            <Illustration name="cottage" className="w-20 h-20" />
+            <Illustration name="filing-cabinet" className="w-16 h-16" />
+          </div>
+          <div className="flex-1 text-center sm:text-left">
+            <span className="micro-label text-[#826020] block mb-1">
+              PERSONNEL DOSSIER DIRECTORY
+            </span>
+            <h3 className="font-display text-lg sm:text-xl font-black text-[#19231F]">
+              Select a Worker to Open Their Passbook
+            </h3>
+            <p className="text-xs sm:text-sm text-[#526057] font-medium mt-1">
+              {t.workerProfileNotice}
+            </p>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mt-3.5">
+              {onSelectWorker && (
+                <button
+                  type="button"
+                  onClick={() => onSelectWorker(sampleWorkerPhone)}
+                  className="civic-btn-brass px-4 py-2 text-xs font-extrabold cursor-pointer"
+                >
+                  Open Worker {sampleWorkerPhone}
+                </button>
+              )}
+              {onOpenRegisterLabour && (
+                <button
+                  type="button"
+                  onClick={onOpenRegisterLabour}
+                  className="civic-btn-secondary px-4 py-2 text-xs font-bold cursor-pointer"
+                >
+                  + Register New Worker
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -114,104 +163,122 @@ export const WorkerProfile: React.FC<WorkerProfileProps> = ({
   });
 
   return (
-    <div className="comic-card p-4 sm:p-6 mb-6 overflow-hidden bg-[#fffdfa]">
-      {/* Scalloped Pink Roof */}
-      <div className="roof-scallops-pink -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-4" />
+    <div className="dossier-card doc-unfold p-4 sm:p-6 mb-6 overflow-hidden">
+      {/* Scalloped Gold Roof */}
+      <div className="roof-scallops-gold -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-4" />
+
+      {/* Archival Dossier Header Metadata */}
+      <DocumentHeaderMeta
+        recordNo={workerCredential?.workerId || `PASS-${selectedWorker.slice(-4)}`}
+        issued={formatISTDateTime().slice(0, 10)}
+        status={summary.outstandingAmount > 0 ? 'BALANCE DUE' : 'SETTLED'}
+        reference="SEC 65B / FORM V"
+        accentTone="brass"
+      />
 
       {/* Passbook Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-2 border-[#232b28]/15 pb-3.5 mb-5">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="bg-[#1b4332] text-white text-xs font-black px-2.5 py-1 rounded-lg tracking-wide flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#c29437]" />
-              <span>{t.individualDossierBadge}</span>
-            </span>
-            <span className="rubber-stamp-verified text-[11px]">
-              ✓ VERIFIED WORKER PASSBOOK
-            </span>
-            <span className="bg-[#ede8d8] text-[#1b4332] text-xs font-black px-2 py-0.5 rounded-lg border border-[#1b4332]/30 inline-flex items-center gap-1">
-              ✓ STATUTORY MUSTER ROLL RECORD
-            </span>
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#D8CCB9] pb-4 mb-5">
+        <div className="flex items-start gap-3">
+          <span className="section-numeral text-[#826020]/25 select-none hidden sm:inline-block" aria-hidden="true">
+            02
+          </span>
+          <Illustration name="filing-cabinet" className="w-12 h-12 shrink-0 hidden sm:inline-flex" />
+          <div>
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              <span className="bg-[#826020] text-[#FFFFFF] micro-label px-2.5 py-1 rounded-lg flex items-center gap-1.5 border border-[#232B28]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#E8C547]" />
+                <span>{t.individualDossierBadge}</span>
+              </span>
+              <span className="rubber-stamp-verified">
+                ✓ VERIFIED PASSBOOK
+              </span>
+              <span className="rubber-stamp-sec65b">
+                SEC 65B ADMISSIBLE
+              </span>
+            </div>
 
-          <h2 className="text-xl sm:text-2xl font-black text-[#19231f] flex flex-wrap items-center gap-2 tracking-tight">
-            <span>{t.laborerDossierTitle}</span>
-            <span className="bg-[#f4ede0] px-3 py-1 rounded-xl border-2 border-[#1c2421] text-[#1b4332] font-mono font-black text-lg sm:text-xl">
-              {selectedWorker}
-            </span>
-          </h2>
-          <p className="text-xs sm:text-sm text-[#3d4a44] mt-1 font-bold">
-            Official passbook under Government Minimum Wage &amp; Labour Protection Acts.
-          </p>
+            <h2 className="font-display text-xl sm:text-2xl font-black text-[#19231F] flex flex-wrap items-center gap-2 tracking-tight">
+              <span>{t.laborerDossierTitle}</span>
+              <span className="bg-[#F4EDE0] px-3 py-1 rounded-xl border-2 border-[#232B28] text-[#1B4332] font-mono font-black text-lg sm:text-xl shadow-[2px_2px_0px_#232B28]">
+                {selectedWorker}
+              </span>
+            </h2>
+            <p className="text-xs sm:text-sm text-[#526057] mt-1 font-medium">
+              Official personnel dossier under Government Minimum Wage &amp; Labour Protection Acts.
+            </p>
+          </div>
         </div>
 
         {/* Header Actions: Voice Read-Aloud + Print Passbook */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap shrink-0">
           <button
+            type="button"
             onClick={handleSpeakSummary}
-            className={`px-3 py-2 text-xs font-black rounded-xl border-2 border-[#232b28] flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_#232b28] active:scale-95 transition-all ${
-              isSpeakingSummary ? 'bg-[#ef4444] text-white animate-pulse' : 'bg-[#fef3c7] hover:bg-[#fde68a] text-[#19231f]'
+            className={`min-h-[44px] px-3 py-2 text-xs font-bold rounded-xl border-2 border-[#232B28] flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_#232B28] transition-all ${
+              isSpeakingSummary ? 'bg-[#E84A36] text-[#FFFFFF] animate-pulse' : 'bg-[#F4EDE0] hover:bg-[#E8C547] text-[#19231F]'
             }`}
             title="Listen to total money and days"
             aria-label="Listen to summary"
           >
-            <Volume2 className="w-4 h-4 text-[#1b4332]" />
-            <span>{isSpeakingSummary ? 'Stop (रोकें)' : '🔊 Listen (हिसाब सुनें)'}</span>
+            <Volume2 className={`w-4 h-4 ${isSpeakingSummary ? 'text-[#FFFFFF]' : 'text-[#1B4332]'}`} />
+            <span>{isSpeakingSummary ? 'Stop (रोकें)' : 'Listen (हिसाब सुनें)'}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setShowPrintModal(true)}
-            className="civic-btn-primary px-3 py-2 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+            className="civic-btn-primary px-3 py-2 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
             title="Print 1-Page Passbook (₹2 CSC Printout)"
           >
-            <Printer className="w-4 h-4 text-white" />
+            <Printer className="w-4 h-4 text-[#E8C547]" />
             <span>Print Passbook (₹2 CSC)</span>
           </button>
 
           <button
+            type="button"
             onClick={handleDownloadAudit}
-            className="civic-btn-secondary px-3 py-2 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+            className="civic-btn-secondary px-3 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-[#1b4332]" />
+            <Download className="w-4 h-4 text-[#1B4332]" />
             <span>Download .txt</span>
           </button>
         </div>
       </div>
 
-      {/* 4 Simple Ledger Metric Blocks */}
+      {/* 4 Financial Statement Metric Blocks */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-        <div className="comic-inset rounded-xl p-3.5 bg-white">
-          <span className="text-xs font-black text-[#55694a] block uppercase tracking-wider">
-            📅 Total Days Worked
+        <div className="metric-card p-3.5">
+          <span className="micro-label text-[#526057] block">
+            Total Days Worked
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-[#19231f] mt-1 block font-mono">
+          <span className="text-2xl sm:text-3xl font-black text-[#19231F] mt-1 block font-mono tabular-nums">
             {summary.totalDays} Days
           </span>
         </div>
 
-        <div className="comic-inset rounded-xl p-3.5 bg-[#f0fdf4]">
-          <span className="text-xs font-black text-[#15803d] block uppercase tracking-wider">
-            💰 Total Money Earned
+        <div className="metric-card p-3.5 bg-[#FFFFFF]">
+          <span className="micro-label text-[#1B4332] block">
+            Total Money Earned
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-[#15803d] mt-1 block font-mono">
+          <span className="inline-block text-2xl sm:text-3xl font-black text-[#1B4332] mt-1 font-mono tabular-nums bg-[#E8C547]/40 px-2 py-0.5 rounded border border-[#826020]/30">
             ₹{summary.totalEarnings.toLocaleString('en-IN')}
           </span>
         </div>
 
-        <div className="comic-inset rounded-xl p-3.5 bg-white">
-          <span className="text-xs font-black text-[#55694a] block uppercase tracking-wider">
-            💵 Wages Paid Out
+        <div className="metric-card p-3.5">
+          <span className="micro-label text-[#526057] block">
+            Wages Paid Out
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-[#19231f] mt-1 block font-mono">
+          <span className="text-2xl sm:text-3xl font-black text-[#19231F] mt-1 block font-mono tabular-nums">
             ₹{summary.totalPaid.toLocaleString('en-IN')}
           </span>
         </div>
 
-        <div className="comic-inset rounded-xl p-3.5 bg-[#fffbeb]">
-          <span className="text-xs font-black text-[#b45309] block uppercase tracking-wider">
-            ⏳ Balance To Collect
+        <div className="metric-card p-3.5">
+          <span className="micro-label text-[#826020] block">
+            Balance To Collect
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-[#b45309] mt-1 block font-mono">
+          <span className="inline-block text-2xl sm:text-3xl font-black text-[#826020] mt-1 font-mono tabular-nums bg-[#E8C547]/30 px-2 py-0.5 rounded border border-[#826020]/30">
             ₹{summary.outstandingAmount.toLocaleString('en-IN')}
           </span>
         </div>
@@ -219,15 +286,15 @@ export const WorkerProfile: React.FC<WorkerProfileProps> = ({
 
       {/* Pivot 3: Portable Skill Credential & Micro-Credit Strip */}
       {workerCredential && (
-        <div className="border border-[#1c2421]/25 rounded-md p-3.5 sm:p-4 bg-[#fcfbf7] mb-5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1c2421]/15 pb-2.5">
+        <div className="border-2 border-[#232B28] rounded-xl p-3.5 sm:p-4 bg-[#F4EDE0] mb-5 space-y-3 shadow-[2px_2px_0px_#232B28]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D8CCB9] pb-2.5">
             <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#8c6721] shrink-0" />
-              <span className="text-xs font-black uppercase tracking-wider text-[#19231f]">
+              <Award className="w-4 h-4 text-[#826020] shrink-0" />
+              <span className="micro-label text-[#19231F]">
                 Verifiable Skill &amp; Micro-Credit Passport
               </span>
             </div>
-            <span className="font-mono text-xs font-bold text-[#1b4332]">
+            <span className="doc-ref-num font-bold text-[#1B4332]">
               {workerCredential.tier} · {workerCredential.credentialHash}
             </span>
           </div>
@@ -360,46 +427,56 @@ export const WorkerProfile: React.FC<WorkerProfileProps> = ({
 
       {/* Workday Muster Log Entries */}
       <div>
-        <h4 className="text-xs font-black text-[#19231f] uppercase mb-2 tracking-wider">
+        <h4 className="micro-label text-[#19231F] mb-2">
           Certified Attendance Slips (Section 65B Admissible)
         </h4>
-        <div className="space-y-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin">
-          {sortedLogs.slice().reverse().map((log, index) => (
-            <div
-              key={log.id}
-              className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 rounded bg-white border border-[#1c2421]/25 text-xs gap-2 hover:border-[#1b4332] transition-colors"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="font-mono font-bold text-[#1b4332] text-xs bg-[#e8f5e9] px-2 py-0.5 rounded border border-[#1b4332]/30 shrink-0">
-                  #{sortedLogs.length - index}
-                </span>
-                <div className="min-w-0">
-                  <div className="font-bold text-[#19231f] font-mono">
-                    {formatISTDateTime(log.created_at)}
-                  </div>
-                  <div className="text-[11px] text-[#3d4a44] flex items-center gap-1 truncate font-medium">
-                    <MapPin className="w-3 h-3 text-[#1b4332] shrink-0" />
-                    <span className="truncate">
-                      {log.location_name || (log.latitude && log.longitude ? `${log.latitude.toFixed(6)}°, ${log.longitude.toFixed(6)}°` : 'Work Site')}
-                    </span>
+        <div className="border-2 border-[#232B28] rounded-xl overflow-hidden max-h-64 overflow-y-auto scrollbar-thin">
+          {sortedLogs.length === 0 ? (
+            <div className="p-6 text-center bg-[#FFFDF8] flex flex-col items-center gap-2">
+              <Illustration name="clipboard-pencil" className="w-12 h-12" />
+              <p className="text-xs font-bold text-[#526057]">
+                No muster slips logged yet for {selectedWorker}.
+              </p>
+            </div>
+          ) : (
+            sortedLogs.slice().reverse().map((log, index) => (
+              <div
+                key={log.id}
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 odd:bg-[#FFFDF8] even:bg-[#F4EDE0] border-b border-[#D8CCB9] last:border-b-0 text-xs gap-2 transition-colors"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="doc-ref-num font-bold text-[#1B4332] bg-[#E8F5E9] px-2 py-0.5 rounded border border-[#1B4332] shrink-0">
+                    #{sortedLogs.length - index}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#19231F] doc-ref-num">
+                      {formatISTDateTime(log.created_at)}
+                    </div>
+                    <div className="text-[11px] text-[#526057] flex items-center gap-1 truncate font-medium">
+                      <MapPin className="w-3 h-3 text-[#1B4332] shrink-0" />
+                      <span className="truncate">
+                        {log.location_name || (log.latitude && log.longitude ? `${log.latitude.toFixed(6)}°, ${log.longitude.toFixed(6)}°` : 'Work Site')}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-[#1c2421]/15">
-                <span className="font-black text-sm text-[#1b4332] font-mono">
-                  ₹{log.estimated_wage.toFixed(2)}
-                </span>
-                <button
-                  onClick={() => onOpenReceipt(log)}
-                  className="civic-btn-secondary px-2.5 py-1 text-xs font-bold flex items-center gap-1 cursor-pointer"
-                >
-                  <FileText className="w-3.5 h-3.5 text-[#1b4332]" />
-                  <span>Verify Slip</span>
-                </button>
+                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-[#D8CCB9]">
+                  <span className="font-black text-sm text-[#1B4332] font-mono tabular-nums">
+                    ₹{(log.actual_wage_earned ?? log.estimated_wage).toFixed(2)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenReceipt(log)}
+                    className="civic-btn-secondary px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-[#1B4332]" />
+                    <span>Verify Slip</span>
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
@@ -432,7 +509,7 @@ export const WorkerProfile: React.FC<WorkerProfileProps> = ({
             </div>
 
             {/* Worker Identification & Photograph Grid */}
-            <div className="grid grid-cols-4 gap-4 p-3 bg-[#fbf8ef] border border-[#1c2421] rounded mb-4">
+            <div className="grid grid-cols-4 gap-4 p-3 bg-[#F4EDE0] border border-[#232B28] rounded mb-4">
               <div className="col-span-3 space-y-1.5 text-xs">
                 <div className="flex">
                   <span className="w-32 font-bold text-[#3d4a44]">Worker Mobile:</span>

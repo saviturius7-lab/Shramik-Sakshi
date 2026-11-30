@@ -51,6 +51,8 @@ import {
   searchPlaces,
 } from '../utils/geolocation';
 import { CourtEvidenceCertificateModal } from './CourtEvidenceCertificateModal';
+import { DocumentHeaderMeta } from './DocumentHeaderMeta';
+import { Illustration } from './illustrations/Illustration';
 
 export interface SelectedMapPinPayload {
   lat: number;
@@ -211,9 +213,22 @@ export const LiveMap: React.FC<LiveMapProps> = ({
   const [showGeofences, setShowGeofences] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const { apiKey: gmapsApiKey, markAuthFailed } = useGoogleMapsKey();
+  const {
+    apiKey: gmapsApiKey,
+    authFailed: gmapsAuthFailed,
+    errorMessage: gmapsErrorMessage,
+    keySource: gmapsKeySource,
+    markAuthFailed,
+  } = useGoogleMapsKey();
+  const [gmapsNoticeDismissed, setGmapsNoticeDismissed] = useState(false);
   const isGoogleMapsActive = Boolean(gmapsApiKey);
   const isVectorWebGLActive = !isGoogleMapsActive && !webglUnavailable;
+
+  useEffect(() => {
+    if (gmapsErrorMessage) {
+      setGmapsNoticeDismissed(false);
+    }
+  }, [gmapsErrorMessage]);
 
   // Interactive Local GPS Permission & Locate State
   const [permissionDiag, setPermissionDiag] = useState<GeolocationPermissionDiagnostic | null>(null);
@@ -457,9 +472,9 @@ export const LiveMap: React.FC<LiveMapProps> = ({
     KNOWN_HUBS.forEach((hub) => {
       const boundary = L.circle([hub.lat, hub.lng], {
         radius: hub.radiusM,
-        color: '#1e7587',
-        fillColor: '#1e7587',
-        fillOpacity: 0.05,
+        color: '#1E7587',
+        fillColor: '#1E7587',
+        fillOpacity: 0.06,
         weight: 1.5,
         dashArray: '6, 6',
         interactive: true,
@@ -475,7 +490,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
       });
       geofenceLayer.addLayer(boundary);
     });
-  }, [showGeofences, isGoogleMapsActive]);
+  }, [showGeofences, isGoogleMapsActive, isVectorWebGLActive]);
 
   // Build work-log pins cleanly WITHOUT clearing on hover/active click!
   useEffect(() => {
@@ -500,17 +515,17 @@ export const LiveMap: React.FC<LiveMapProps> = ({
 
       const pinBg =
         category === 'disputed'
-          ? '#9b2226'
+          ? '#CB382D'
           : category === 'verified'
-          ? '#1b4332'
-          : '#b45309';
+          ? '#1B4332'
+          : '#826020';
 
       const ringColor =
         category === 'disputed'
-          ? '#ef4444'
-          : isHardware
-          ? '#10b981'
-          : '#d97706';
+          ? '#E84A36'
+          : category === 'verified'
+          ? '#10B981'
+          : '#E8C547';
 
       const circle = L.circle([rawLat, rawLng], {
         radius: Math.max(accuracyMeters, 8),
@@ -592,7 +607,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
       const score = log.evidence_confidence_score || (accuracyMeters <= 5 ? 98 : 88);
 
       const popupContent = `
-        <div style="font-family: 'Inter', system-ui, sans-serif; min-width: 235px; padding: 6px 4px; background: #fffef9; color: #232b28;">
+        <div style="font-family: 'Inter', system-ui, sans-serif; min-width: 235px; padding: 6px 4px; background: #FFFDF8; color: #232B28;">
           <div style="border-bottom: 1.5px solid #232b28; padding-bottom: 5px; margin-bottom: 6px;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
               <span style="font-size: 10px; color: ${isHardware ? '#059669' : '#b45309'}; font-weight: 900; text-transform: uppercase;">
@@ -669,7 +684,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
         easeLinearity: 0.25,
       });
     }
-  }, [positionedLogs, selectedWorker, isGoogleMapsActive]);
+  }, [positionedLogs, selectedWorker, isGoogleMapsActive, isVectorWebGLActive]);
 
   // Lightweight in-place highlight when hovering/selecting without rebuilding markers or moving camera
   useEffect(() => {
@@ -765,21 +780,21 @@ export const LiveMap: React.FC<LiveMapProps> = ({
             [siteLat, siteLng],
           ],
           {
-            color: '#2563eb',
+            color: '#1D4ED8',
             weight: 2.5,
             dashArray: '6, 6',
-            opacity: 0.85,
+            opacity: 0.9,
           }
         );
         line.bindTooltip(`Distance to site: ${formatDistance(distM)}`, {
           permanent: true,
           direction: 'center',
-          className: 'bg-white px-2 py-0.5 border border-[#2563eb] rounded text-[11px] font-bold',
+          className: 'bg-[#FFFDF8] px-2 py-0.5 border border-[#1D4ED8] rounded text-[11px] font-bold',
         });
         measureLayer.addLayer(line);
       }
     }
-  }, [droppedPin, activeSite, isGoogleMapsActive]);
+  }, [droppedPin, activeSite, isGoogleMapsActive, isVectorWebGLActive]);
 
   const handleToggleMapType = (type: MapLayerStyle) => {
     const map = mapInstanceRef.current;
@@ -946,79 +961,105 @@ export const LiveMap: React.FC<LiveMapProps> = ({
 
   return (
     <div
-      className={`civic-card p-4 sm:p-6 mb-6 overflow-hidden bg-[#fffdfa] ${
+      className={`dossier-card doc-unfold mb-6 overflow-hidden ${
         isExpanded ? 'fixed inset-3 z-50 flex flex-col mb-0 shadow-2xl' : ''
       }`}
     >
+      <div className="roof-scallops" aria-hidden="true" />
+      <div className={`p-4 sm:p-6 ${isExpanded ? 'flex flex-col flex-1 min-h-0' : ''}`}>
+        <DocumentHeaderMeta
+          recordNo={`GIS-${positionedLogs.length}`}
+          issued="SURVEY FIELD SHEET"
+          status={
+            isGoogleMapsActive
+              ? 'GOOGLE MAPS'
+              : isVectorWebGLActive
+              ? '3D VECTOR GIS'
+              : 'WGS-84 GIS'
+          }
+          reference="WGS-84 / SEC 63 BSA"
+          accentTone="teal"
+        />
+
       {/* Header and Controls */}
-      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 border-b border-[#1c2421]/15 pb-3.5 mb-3">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1e7587] mb-1 flex-wrap">
-            <span className="uppercase tracking-wider">{t.surveyPlotBadge}</span>
-            <span className="text-[#1c2421]/30">·</span>
-            <span className="text-[#1b4332] tabular-nums">
-              {positionedLogs.length} / {validLocations.length} {t.plottedStationsCount}
-            </span>
-            <span className="text-[#1c2421]/30">·</span>
-            <span className="inline-flex items-center gap-1 text-[#0369a1]">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              {isGoogleMapsActive
-                ? 'Google Maps Platform (GMap)'
-                : isVectorWebGLActive
-                ? '3D WebGL Vector GIS & OSRM Routing'
-                : 'WGS-84 Interactive GIS'}
-            </span>
-            {permissionDiag && (
-              <>
-                <span className="text-[#1c2421]/30">·</span>
-                <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${
-                    permissionDiag.status === 'granted'
-                      ? 'bg-[#ecfdf5] text-[#047857] border-[#10b981]/50'
-                      : permissionDiag.status === 'prompt'
-                      ? 'bg-[#eff6ff] text-[#1d4ed8] border-[#3b82f6]/40'
-                      : 'bg-[#fef2f2] text-[#b91c1c] border-[#ef4444]/40'
-                  }`}
-                >
-                  {permissionDiag.status === 'granted' ? (
-                    <Unlock className="w-3 h-3" />
-                  ) : (
-                    <Lock className="w-3 h-3" />
-                  )}
-                  <span>
-                    {permissionDiag.status === 'granted'
-                      ? 'GPS Permission Granted'
-                      : permissionDiag.status === 'prompt'
-                      ? 'GPS Permission Ready'
-                      : permissionDiag.status === 'iframe_blocked'
-                      ? 'Preview Frame Blocks GPS (Network Fallback Active)'
-                      : permissionDiag.status === 'native_denied'
-                      ? 'Android GPS Off'
-                      : permissionDiag.status === 'native_coarse'
-                      ? 'Coarse GPS Only'
-                      : 'Location Blocked'}
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 border-b border-[#D8CCB9] pb-3.5 mb-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <span className="section-numeral text-[#1E7587]/25 select-none hidden sm:block" aria-hidden="true">
+            04
+          </span>
+          <Illustration name="compass-map" className="w-12 h-12 shrink-0 hidden xs:block" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1E7587] mb-1 flex-wrap">
+              <span className="micro-label text-[#1E7587]">{t.surveyPlotBadge}</span>
+              <span className="text-[#D8CCB9]">·</span>
+              <span className="text-[#1B4332] tabular-nums">
+                {positionedLogs.length} / {validLocations.length} {t.plottedStationsCount}
+              </span>
+              <span className="text-[#D8CCB9]">·</span>
+              <span className="inline-flex items-center gap-1 text-[#172B63]">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                {isGoogleMapsActive
+                  ? `Google Maps Platform (${gmapsKeySource === 'env' ? 'Env Key' : 'Server Key'})`
+                  : isVectorWebGLActive
+                  ? gmapsAuthFailed
+                    ? '3D WebGL Vector GIS (Fallback)'
+                    : '3D WebGL Vector GIS & OSRM Routing'
+                  : gmapsAuthFailed
+                  ? 'WGS-84 Interactive GIS (Fallback)'
+                  : 'WGS-84 Interactive GIS'}
+              </span>
+              {permissionDiag && (
+                <>
+                  <span className="text-[#D8CCB9]">·</span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${
+                      permissionDiag.status === 'granted'
+                        ? 'bg-[#E8F5E9] text-[#1B4332] border-[#1B4332]/40'
+                        : permissionDiag.status === 'prompt'
+                        ? 'bg-[#E5EAF5] text-[#172B63] border-[#172B63]/35'
+                        : 'bg-[#FCE5DF] text-[#CB382D] border-[#CB382D]/40'
+                    }`}
+                  >
+                    {permissionDiag.status === 'granted' ? (
+                      <Unlock className="w-3 h-3" />
+                    ) : (
+                      <Lock className="w-3 h-3" />
+                    )}
+                    <span>
+                      {permissionDiag.status === 'granted'
+                        ? 'GPS Permission Granted'
+                        : permissionDiag.status === 'prompt'
+                        ? 'GPS Permission Ready'
+                        : permissionDiag.status === 'iframe_blocked'
+                        ? 'Preview Frame Blocks GPS (Network Fallback Active)'
+                        : permissionDiag.status === 'native_denied'
+                        ? 'Android GPS Off'
+                        : permissionDiag.status === 'native_coarse'
+                        ? 'Coarse GPS Only'
+                        : 'Location Blocked'}
+                    </span>
                   </span>
-                </span>
-              </>
-            )}
+                </>
+              )}
+            </div>
+            <h3 className="font-display text-lg sm:text-xl font-black text-[#1E7587] flex items-center gap-2">
+              <Compass className="w-5 h-5 text-[#1E7587] shrink-0" />
+              <span>{t.mapChartTitle}</span>
+            </h3>
           </div>
-          <h3 className="text-lg sm:text-xl font-black text-[#19231f] flex items-center gap-2">
-            <Compass className="w-5 h-5 text-[#1e7587] shrink-0" />
-            <span>{t.mapChartTitle}</span>
-          </h3>
         </div>
 
         {/* Map Type Switcher & Interactive Feature Controls */}
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           {isGoogleMapsActive ? (
-            <div className="flex items-center bg-[#f4ede0] p-1 rounded border border-[#1c2421]/40">
+            <div className="flex items-center bg-[#F4EDE0] p-1 rounded-lg border-2 border-[#232B28]">
               {(['roadmap', 'satellite', 'hybrid', 'terrain'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setGmapTypeId(mode)}
-                  className={`px-2 py-1 text-xs font-bold rounded capitalize transition-colors cursor-pointer whitespace-nowrap ${
-                    gmapTypeId === mode ? 'bg-[#1b4332] text-white' : 'text-[#19231f] hover:bg-white/70'
+                  className={`min-h-[36px] px-2.5 py-1 text-xs font-bold rounded capitalize transition-colors cursor-pointer whitespace-nowrap ${
+                    gmapTypeId === mode ? 'bg-[#172B63] text-white' : 'text-[#19231F] hover:bg-[#FFFDF8]'
                   }`}
                 >
                   {mode}
@@ -1026,7 +1067,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               ))}
             </div>
           ) : isVectorWebGLActive ? (
-            <div className="flex items-center bg-[#f4ede0] p-1 rounded border border-[#1c2421]/40">
+            <div className="flex items-center bg-[#F4EDE0] p-1 rounded-lg border-2 border-[#232B28]">
               {(
                 [
                   { id: 'vector3d', label: '3D Streets' },
@@ -1039,8 +1080,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
                   key={s.id}
                   type="button"
                   onClick={() => setVectorStyle(s.id)}
-                  className={`px-2.5 py-1 text-xs font-bold rounded transition-colors cursor-pointer whitespace-nowrap ${
-                    vectorStyle === s.id ? 'bg-[#1b4332] text-white' : 'text-[#19231f] hover:bg-white/70'
+                  className={`min-h-[36px] px-2.5 py-1 text-xs font-bold rounded transition-colors cursor-pointer whitespace-nowrap ${
+                    vectorStyle === s.id ? 'bg-[#172B63] text-white' : 'text-[#19231F] hover:bg-[#FFFDF8]'
                   }`}
                 >
                   {s.label}
@@ -1048,12 +1089,12 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               ))}
             </div>
           ) : (
-            <div className="flex items-center bg-[#f4ede0] p-1 rounded border border-[#1c2421]/40">
+            <div className="flex items-center bg-[#F4EDE0] p-1 rounded-lg border-2 border-[#232B28]">
               <button
                 type="button"
                 onClick={() => handleToggleMapType('voyager')}
-                className={`px-2.5 py-1 text-xs font-bold rounded transition-colors cursor-pointer whitespace-nowrap ${
-                  mapType === 'voyager' ? 'bg-[#1b4332] text-white' : 'text-[#19231f] hover:bg-white/70'
+                className={`min-h-[36px] px-2.5 py-1 text-xs font-bold rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  mapType === 'voyager' ? 'bg-[#172B63] text-white' : 'text-[#19231F] hover:bg-[#FFFDF8]'
                 }`}
               >
                 Clean GIS
@@ -1061,8 +1102,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               <button
                 type="button"
                 onClick={() => handleToggleMapType('street')}
-                className={`px-2.5 py-1 text-xs font-bold rounded transition-colors cursor-pointer whitespace-nowrap ${
-                  mapType === 'street' ? 'bg-[#1b4332] text-white' : 'text-[#19231f] hover:bg-white/70'
+                className={`min-h-[36px] px-2.5 py-1 text-xs font-bold rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  mapType === 'street' ? 'bg-[#172B63] text-white' : 'text-[#19231F] hover:bg-[#FFFDF8]'
                 }`}
               >
                 Street
@@ -1070,8 +1111,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               <button
                 type="button"
                 onClick={() => handleToggleMapType('satellite')}
-                className={`px-2.5 py-1 text-xs font-bold rounded transition-colors cursor-pointer whitespace-nowrap ${
-                  mapType === 'satellite' ? 'bg-[#1b4332] text-white' : 'text-[#19231f] hover:bg-white/70'
+                className={`min-h-[36px] px-2.5 py-1 text-xs font-bold rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  mapType === 'satellite' ? 'bg-[#172B63] text-white' : 'text-[#19231F] hover:bg-[#FFFDF8]'
                 }`}
               >
                 Satellite HD
@@ -1080,12 +1121,12 @@ export const LiveMap: React.FC<LiveMapProps> = ({
           )}
 
           {/* Road Route & Travel Mode Control (Always Available across GMap + 3D Vector GIS) */}
-          <div className="flex items-center gap-1 bg-[#eff6ff] p-1 rounded border border-[#2563eb]/40">
+          <div className="flex items-center gap-1 bg-[#E5EAF5] p-1 rounded-lg border-2 border-[#172B63]">
             <button
               type="button"
               onClick={() => setRouteEnabled((v) => !v)}
-              className={`px-2 py-1 text-xs font-bold rounded flex items-center gap-1 cursor-pointer ${
-                routeEnabled ? 'bg-[#1d4ed8] text-white' : 'text-[#1e40af]'
+              className={`min-h-[36px] px-2.5 py-1 text-xs font-bold rounded flex items-center gap-1 cursor-pointer ${
+                routeEnabled ? 'bg-[#1D4ED8] text-white' : 'text-[#172B63]'
               }`}
               title="Compute live road route & turn-by-turn directions between your pin and selected site"
             >
@@ -1097,7 +1138,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
                 aria-label="Travel mode"
                 value={travelMode}
                 onChange={(e) => setTravelMode(e.target.value as GoogleMapTravelMode)}
-                className="bg-white border border-[#2563eb]/30 rounded px-1.5 py-0.5 text-[11px] font-bold text-[#1e40af] cursor-pointer"
+                className="min-h-[36px] bg-[#FFFDF8] border border-[#172B63]/40 rounded px-1.5 py-0.5 text-[11px] font-bold text-[#172B63] cursor-pointer"
               >
                 <option value="DRIVING">Drive</option>
                 <option value="TWO_WHEELER">2-Wheeler</option>
@@ -1111,8 +1152,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               <button
                 type="button"
                 onClick={() => setIs3DMode((v) => !v)}
-                className={`px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421] flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                  is3DMode ? 'bg-[#19231f] text-[#fde047]' : 'bg-white text-[#3d4a44]'
+                className={`min-h-[44px] px-2.5 py-1.5 text-xs font-bold rounded-[10px] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28] flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                  is3DMode ? 'bg-[#19231F] text-[#E8C547]' : 'bg-[#FFFDF8] text-[#526057]'
                 }`}
                 title="Tilt camera to view extruded 3D buildings"
               >
@@ -1122,7 +1163,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               <button
                 type="button"
                 onClick={() => setRotateDeltaNonce({ delta: 45, nonce: Date.now() })}
-                className="civic-btn-secondary px-2 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="civic-btn-secondary px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer"
                 title="Rotate map compass +45°"
               >
                 <RotateCw className="w-3.5 h-3.5" />
@@ -1130,8 +1171,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               <button
                 type="button"
                 onClick={() => setHeatmapEnabled((v) => !v)}
-                className={`px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421] flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                  heatmapEnabled ? 'bg-[#9b2226] text-white' : 'bg-white text-[#3d4a44]'
+                className={`min-h-[44px] px-2.5 py-1.5 text-xs font-bold rounded-[10px] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28] flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                  heatmapEnabled ? 'bg-[#CB382D] text-white' : 'bg-[#FFFDF8] text-[#526057]'
                 }`}
                 title="Toggle workforce attendance density heatmap"
               >
@@ -1144,8 +1185,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
                   setCrosshairMode((v) => !v);
                   setMeasureMode(false);
                 }}
-                className={`px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421] flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                  crosshairMode ? 'bg-[#1b4332] text-white' : 'bg-white text-[#3d4a44]'
+                className={`min-h-[44px] px-2.5 py-1.5 text-xs font-bold rounded-[10px] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28] flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                  crosshairMode ? 'bg-[#1B4332] text-white' : 'bg-[#FFFDF8] text-[#526057]'
                 }`}
                 title="Precision center crosshair lock (drag map under center target)"
               >
@@ -1158,8 +1199,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
                   setMeasureMode((v) => !v);
                   setCrosshairMode(false);
                 }}
-                className={`px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421] flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                  measureMode ? 'bg-[#b45309] text-white' : 'bg-white text-[#3d4a44]'
+                className={`min-h-[44px] px-2.5 py-1.5 text-xs font-bold rounded-[10px] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28] flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                  measureMode ? 'bg-[#826020] text-white' : 'bg-[#FFFDF8] text-[#526057]'
                 }`}
                 title="Click multiple points on the map to measure road/corridor span"
               >
@@ -1172,8 +1213,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
           <button
             type="button"
             onClick={() => setDropPinMode((v) => !v)}
-            className={`px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421] flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              dropPinMode ? 'bg-[#fef2f2] text-[#9b2226]' : 'bg-white text-[#3d4a44]'
+            className={`min-h-[44px] px-2.5 py-1.5 text-xs font-bold rounded-[10px] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28] flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              dropPinMode ? 'bg-[#FCE5DF] text-[#CB382D]' : 'bg-[#FFFDF8] text-[#526057]'
             }`}
             title="Click anywhere on the map to drop and inspect a custom pin"
           >
@@ -1184,8 +1225,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({
           <button
             type="button"
             onClick={() => setShowGeofences((v) => !v)}
-            className={`px-2.5 py-1.5 text-xs font-bold rounded border border-[#1c2421] flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              showGeofences ? 'bg-[#e0f2fe] text-[#0369a1]' : 'bg-white text-[#3d4a44]'
+            className={`min-h-[44px] px-2.5 py-1.5 text-xs font-bold rounded-[10px] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28] flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              showGeofences ? 'bg-[#1E7587] text-white' : 'bg-[#FFFDF8] text-[#526057]'
             }`}
             title="Toggle authorized worksite geofence boundaries"
           >
@@ -1199,7 +1240,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
             className="civic-btn-secondary px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
             title="Smoothly zoom to frame all worker pins"
           >
-            <LocateFixed className="w-3.5 h-3.5 text-[#1b4332]" />
+            <LocateFixed className="w-3.5 h-3.5 text-[#1B4332]" />
             <span>Fit All</span>
           </button>
 
@@ -1223,7 +1264,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
           <button
             type="button"
             onClick={handleToggleExpand}
-            className="civic-btn-secondary p-1.5 text-xs font-bold cursor-pointer"
+            className="civic-btn-secondary p-2 text-xs font-bold cursor-pointer"
             title={isExpanded ? 'Exit full view' : 'Expand map workspace'}
             aria-label={isExpanded ? 'Minimize map' : 'Expand map'}
           >
@@ -1242,7 +1283,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               value={placeQuery}
               onChange={(e) => setPlaceQuery(e.target.value)}
               placeholder="Search any city, highway, industrial area or site in India (e.g. Peenya, Pune MIDC, Delhi)..."
-              className="w-full pl-9 pr-8 py-2 bg-[#fcfbf7] border-2 border-[#1c2421]/40 rounded-lg text-xs sm:text-sm font-semibold text-[#19231f] focus:outline-none focus:border-[#1b4332]"
+              className="w-full min-h-[44px] pl-9 pr-8 py-2 bg-[#FFFDF8] border-2 border-[#232B28] rounded-lg text-xs sm:text-sm font-semibold text-[#19231F] focus:outline-none"
             />
             {placeQuery && (
               <button
@@ -1251,7 +1292,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
                   setPlaceQuery('');
                   setPlaceResults([]);
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#3d4a44] hover:text-[#19231f] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#526057] hover:text-[#19231F] cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -1282,7 +1323,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               mapInstanceRef.current?.flyTo([hub.lat, hub.lng], 14, { animate: true, duration: 0.75 });
             }
           }}
-          className="px-3 py-2 bg-[#f4ede0] border-2 border-[#1c2421]/40 rounded-lg text-xs font-bold text-[#19231f] cursor-pointer md:max-w-[260px]"
+          className="min-h-[44px] px-3 py-2 bg-[#F4EDE0] border-2 border-[#232B28] rounded-lg text-xs font-bold text-[#19231F] cursor-pointer md:max-w-[260px]"
         >
           <option value="" disabled>
             🏭 Quick Jump to Industrial Zone...
@@ -1347,8 +1388,9 @@ export const LiveMap: React.FC<LiveMapProps> = ({
         </button>
       </div>
 
-      {/* Location Permission / Status Diagnostic Banner */}
+      {/* Location Permission / Google Maps Fallback / Status Diagnostic Banner */}
       {(locateStatus ||
+        (gmapsAuthFailed && gmapsErrorMessage && !gmapsNoticeDismissed) ||
         permissionDiag?.status === 'iframe_blocked' ||
         permissionDiag?.status === 'denied' ||
         permissionDiag?.status === 'native_denied' ||
@@ -1356,7 +1398,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
         tileNotice) && (
         <div
           className={`mb-3 px-3.5 py-2.5 rounded-lg border text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-            permissionDiag?.status === 'granted' && !tileNotice
+            permissionDiag?.status === 'granted' && !tileNotice && !(gmapsAuthFailed && gmapsErrorMessage && !gmapsNoticeDismissed)
               ? 'bg-[#ecfdf5] border-[#059669]/50 text-[#065f46]'
               : 'bg-[#fffbeb] border-[#d97706] text-[#92400e]'
           }`}
@@ -1364,7 +1406,10 @@ export const LiveMap: React.FC<LiveMapProps> = ({
           <div className="flex items-start sm:items-center gap-2 min-w-0">
             <Navigation className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
             <span className="leading-snug">
-              {tileNotice || locateStatus || permissionDiag?.summary}
+              {tileNotice ||
+                locateStatus ||
+                (gmapsAuthFailed && gmapsErrorMessage && !gmapsNoticeDismissed ? gmapsErrorMessage : null) ||
+                permissionDiag?.summary}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -1394,6 +1439,15 @@ export const LiveMap: React.FC<LiveMapProps> = ({
               <button
                 type="button"
                 onClick={() => setLocateStatus(null)}
+                className="text-[11px] underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            )}
+            {!locateStatus && gmapsAuthFailed && gmapsErrorMessage && !gmapsNoticeDismissed && (
+              <button
+                type="button"
+                onClick={() => setGmapsNoticeDismissed(true)}
                 className="text-[11px] underline cursor-pointer"
               >
                 Dismiss
@@ -1483,16 +1537,16 @@ export const LiveMap: React.FC<LiveMapProps> = ({
       {/* Split Fluid Layout: Interactive Pin Directory + Map Viewport */}
       <div className={`grid grid-cols-1 lg:grid-cols-12 gap-4 ${isExpanded ? 'flex-1 min-h-0' : ''}`}>
         {/* Left Pin Directory */}
-        <div className="lg:col-span-4 flex flex-col border border-[#1c2421]/25 rounded-md bg-[#fcfbf7] overflow-hidden">
-          <div className="p-2.5 border-b border-[#1c2421]/15 space-y-2 bg-[#f7f3e8]">
+        <div className="lg:col-span-4 flex flex-col border-2 border-[#232B28] rounded-xl bg-[#F4EDE0] overflow-hidden">
+          <div className="p-2.5 border-b border-[#D8CCB9] space-y-2 bg-[#E9DFCF]">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#3d4a44]" />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#526057]" />
               <input
                 type="text"
                 value={pinSearch}
                 onChange={(e) => setPinSearch(e.target.value)}
                 placeholder="Filter worker, slip #, worksite..."
-                className="w-full pl-8 pr-2.5 py-1.5 bg-white border border-[#1c2421]/30 rounded text-xs font-semibold text-[#19231f] focus:outline-none focus:border-[#1b4332]"
+                className="w-full min-h-[40px] pl-8 pr-2.5 py-1.5 bg-[#FFFDF8] border border-[#232B28]/50 rounded-lg text-xs font-semibold text-[#19231F] focus:outline-none"
               />
             </div>
             <div className="flex items-center gap-1 overflow-x-auto">
@@ -1501,10 +1555,10 @@ export const LiveMap: React.FC<LiveMapProps> = ({
                   key={f}
                   type="button"
                   onClick={() => setStatusFilter(f)}
-                  className={`px-2 py-1 text-[11px] font-bold rounded capitalize cursor-pointer whitespace-nowrap transition-colors ${
+                  className={`min-h-[34px] px-2.5 py-1 text-[11px] font-bold rounded-lg capitalize cursor-pointer whitespace-nowrap transition-colors border ${
                     statusFilter === f
-                      ? 'bg-[#1b4332] text-white'
-                      : 'bg-white text-[#3d4a44] border border-[#1c2421]/20 hover:bg-[#ede8d8]'
+                      ? 'bg-[#172B63] text-white border-[#232B28]'
+                      : 'bg-[#FFFDF8] text-[#526057] border-[#D8CCB9] hover:bg-[#F4EDE0]'
                   }`}
                 >
                   {f}
@@ -1513,10 +1567,21 @@ export const LiveMap: React.FC<LiveMapProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-[#1c2421]/10 max-h-[360px] lg:max-h-[430px]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#D8CCB9] max-h-[360px] lg:max-h-[430px] bg-[#FFFDF8]">
             {positionedLogs.length === 0 ? (
-              <div className="p-6 text-center text-xs text-[#3d4a44] font-medium">
-                No geotagged muster pins match this filter.
+              <div className="p-6 text-center text-xs text-[#526057] font-medium space-y-2">
+                <Illustration name="compass-map" className="w-12 h-12 mx-auto" />
+                <div className="font-bold text-[#19231F]">No geotagged muster pins match this filter.</div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter('all');
+                    setPinSearch('');
+                  }}
+                  className="civic-btn-secondary px-3 py-1.5 text-xs font-bold cursor-pointer"
+                >
+                  Reset Map Filters
+                </button>
               </div>
             ) : (
               positionedLogs.map((item) => {
@@ -1531,37 +1596,37 @@ export const LiveMap: React.FC<LiveMapProps> = ({
                     onMouseLeave={() => setHoveredLogId(null)}
                     onClick={() => handleFlyToPin(item)}
                     className={`w-full text-left p-2.5 transition-colors cursor-pointer flex items-start justify-between gap-2 ${
-                      selected ? 'bg-[#e8f5e9]' : 'hover:bg-[#f4ede0]/60'
+                      selected ? 'bg-[#E8F5E9]' : 'odd:bg-[#FFFDF8] even:bg-[#F4EDE0]/60 hover:bg-[#E9DFCF]/70'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-[#19231f] truncate flex items-center gap-1.5">
+                      <div className="text-xs font-extrabold text-[#19231F] truncate flex items-center gap-1.5">
                         <MapPin
                           className={`w-3.5 h-3.5 shrink-0 ${
                             cat === 'disputed'
-                              ? 'text-[#9b2226]'
+                              ? 'text-[#CB382D]'
                               : cat === 'verified'
-                              ? 'text-[#1b4332]'
-                              : 'text-[#b45309]'
+                              ? 'text-[#1B4332]'
+                              : 'text-[#826020]'
                           }`}
                         />
                         <span className="truncate">{log.location_name || 'Work Site'}</span>
                       </div>
-                      <div className="text-[11px] text-[#3d4a44] font-mono mt-0.5 truncate">
+                      <div className="text-[11px] text-[#526057] font-mono mt-0.5 truncate">
                         {log.worker_name ? `${log.worker_name} · ` : ''}
                         {log.phone_number}
                       </div>
-                      <div className="text-[10px] font-mono text-[#1e7587] mt-0.5 tabular-nums">
+                      <div className="text-[10px] font-mono text-[#1E7587] mt-0.5 tabular-nums">
                         {rawLat.toFixed(5)}°, {rawLng.toFixed(5)}° · ±{Math.round(log.gps_accuracy_meters || 8)}m
                       </div>
                     </div>
                     <span
                       className={`text-[10px] font-bold uppercase shrink-0 mt-0.5 ${
                         cat === 'disputed'
-                          ? 'text-[#9b2226]'
+                          ? 'text-[#CB382D]'
                           : cat === 'verified'
-                          ? 'text-[#1b4332]'
-                          : 'text-[#8c6721]'
+                          ? 'text-[#1B4332]'
+                          : 'text-[#826020]'
                       }`}
                     >
                       {cat}
@@ -1652,32 +1717,46 @@ export const LiveMap: React.FC<LiveMapProps> = ({
           )}
 
           {/* Compact Map Legend */}
-          <div className={`pointer-events-none absolute ${isGoogleMapsActive || isVectorWebGLActive ? 'bottom-16' : 'top-3'} left-3 z-[400] bg-[#fffdfa]/92 border border-[#1c2421]/40 px-2.5 py-1.5 rounded text-[11px] font-bold text-[#19231f] shadow-sm space-y-1`}>
-            <div className="flex items-center gap-1.5 text-[#1b4332]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#1b4332] inline-block" />
+          <div className={`pointer-events-none absolute ${isGoogleMapsActive || isVectorWebGLActive ? 'bottom-16' : 'top-3'} left-3 z-[400] bg-[#FFFDF8] border-2 border-[#232B28] shadow-[2px_2px_0px_#232B28] px-3 py-2 rounded-lg text-[11px] font-bold text-[#19231F] space-y-1`}>
+            <div className="micro-label text-[#1E7587] border-b border-[#D8CCB9] pb-1 mb-1">
+              Surveyor Field Legend
+            </div>
+            <div className="flex items-center gap-1.5 text-[#1B4332]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#1B4332] ring-2 ring-[#10B981]/60 inline-block shrink-0" />
               <span>Verified Hardware GNSS</span>
             </div>
-            <div className="flex items-center gap-1.5 text-[#b45309]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#b45309] inline-block" />
-              <span>Pending Supervisor Review</span>
+            <div className="flex items-center gap-1.5 text-[#826020]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#826020] ring-2 ring-[#E8C547]/70 inline-block shrink-0" />
+              <span>Pending Review</span>
             </div>
-            <div className="flex items-center gap-1.5 text-[#9b2226]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#9b2226] inline-block" />
+            <div className="flex items-center gap-1.5 text-[#CB382D]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#CB382D] ring-2 ring-[#E84A36]/60 inline-block shrink-0" />
               <span>Disputed / Flagged Pin</span>
             </div>
+            <div className="flex items-center gap-1.5 text-[#172B63]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] inline-block shrink-0" />
+              <span>Live GPS</span>
+              <span className="text-[#D8CCB9]">·</span>
+              <span className="w-3 h-0.5 bg-[#1D4ED8] inline-block shrink-0" />
+              <span>Route</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[#1E7587]">
+              <span className="w-3 h-3 rounded-full border-2 border-dashed border-[#1E7587] inline-block shrink-0" />
+              <span>Geofence Perimeter</span>
+            </div>
             {dropPinMode && (
-              <div className="pt-1 border-t border-[#1c2421]/15 text-[10px] text-[#1e40af]">
-                Click anywhere on map to drop pin &amp; route
+              <div className="pt-1 border-t border-[#D8CCB9] text-[10px] text-[#172B63]">
+                Tap map to drop pin &amp; route
               </div>
             )}
           </div>
 
           {/* Selection Footer Strip */}
-          <div className="bg-[#faf5e8] border-t border-[#1c2421]/25 p-3 px-4 text-xs flex flex-wrap items-center justify-between gap-3 text-[#19231f]">
-            <div className="flex flex-wrap items-center gap-2 font-bold text-[#3d4a44]">
+          <div className="bg-[#F4EDE0] border-t border-[#D8CCB9] p-3 px-4 text-xs flex flex-wrap items-center justify-between gap-3 text-[#19231F]">
+            <div className="flex flex-wrap items-center gap-2 font-bold text-[#526057]">
               <span>{t.surveyScaleLabel}</span>
-              <span className="text-[#1c2421]/30">·</span>
-              <span className="text-[#1b4332]">{t.gpsProtocolActive} (Sec 63 BSA)</span>
+              <span className="text-[#D8CCB9]">·</span>
+              <span className="text-[#1B4332]">{t.gpsProtocolActive} (Sec 63 BSA)</span>
             </div>
 
             {activeSite ? (
@@ -1754,6 +1833,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({
           onClose={() => setCourtExhibitLog(null)}
         />
       )}
+      </div>
     </div>
   );
 };

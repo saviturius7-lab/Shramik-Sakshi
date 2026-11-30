@@ -25,6 +25,441 @@ interface ShockwaveRipple {
   opacity: number;
 }
 
+const BOID_SPRITE_SHEET_SRC = '/assets/aistudio/image_65d9a9be.png';
+const HOUSES_SPRITE_SHEET_SRC = '/assets/aistudio/image_b3ee8191.png';
+const WINDMILL_SPRITE_SRC = '/assets/aistudio/image_243d9e86.png';
+const SPRITE_FRAME_COUNT = 9;
+const SPRITE_CANVAS_SIZE = 280;
+
+interface WindmillParts {
+  towerCanvas: HTMLCanvasElement;
+  bladeCanvas: HTMLCanvasElement;
+  hubCanvas: HTMLCanvasElement;
+  towerHeightRatio: number;
+  bladeLengthRatio: number;
+  hubSizeRatio: number;
+}
+
+function extractHouseSprites(img: HTMLImageElement): HTMLCanvasElement[] {
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  if (!srcW || !srcH) return [];
+
+  const srcCanvas = document.createElement('canvas');
+  srcCanvas.width = srcW;
+  srcCanvas.height = srcH;
+  const srcCtx = srcCanvas.getContext('2d');
+  if (!srcCtx) return [];
+  srcCtx.drawImage(img, 0, 0, srcW, srcH);
+
+  const sx = srcW / 474;
+  const sy = srcH / 474;
+
+  // Measured exact row & col bands around the 3x3 houses grid
+  const rowBounds: Array<[number, number]> = [
+    [Math.round(20 * sy), Math.round(156 * sy)],
+    [Math.round(182 * sy), Math.round(304 * sy)],
+    [Math.round(316 * sy), Math.round(448 * sy)],
+  ];
+  const colBounds: Array<[number, number]> = [
+    [Math.round(10 * sx), Math.round(143 * sx)],
+    [Math.round(144 * sx), Math.round(299 * sx)],
+    [Math.round(305 * sx), Math.round(457 * sx)],
+  ];
+
+  // Sample exact slate exterior bg from corner (0,0)
+  const corner = srcCtx.getImageData(2, 2, 1, 1).data;
+  const bgR = corner[0];
+  const bgG = corner[1];
+  const bgB = corner[2];
+
+  const isExteriorOrCastShadow = (r: number, g: number, b: number) => {
+    const distBg = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+    // Cast left shadow on sheet is (90, 116, 165)
+    const distShadow = Math.abs(r - 90) + Math.abs(g - 116) + Math.abs(b - 165);
+    return distBg <= 52 || distShadow <= 44;
+  };
+
+  const houses: HTMLCanvasElement[] = [];
+
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const [y0, y1] = rowBounds[r];
+      const [x0, x1] = colBounds[c];
+      const cw = x1 - x0;
+      const ch = y1 - y0;
+      if (cw <= 0 || ch <= 0) continue;
+
+      const cellImage = srcCtx.getImageData(x0, y0, cw, ch);
+      const data = cellImage.data;
+      const visited = new Uint8Array(cw * ch);
+      const queue = new Int32Array(cw * ch);
+      let head = 0;
+      let tail = 0;
+
+      const enqueue = (lx: number, ly: number) => {
+        if (lx < 0 || lx >= cw || ly < 0 || ly >= ch) return;
+        const idx = ly * cw + lx;
+        if (visited[idx]) return;
+        const k = idx * 4;
+        if (data[k + 3] < 16 || isExteriorOrCastShadow(data[k], data[k + 1], data[k + 2])) {
+          visited[idx] = 1;
+          queue[tail++] = idx;
+        }
+      };
+
+      for (let lx = 0; lx < cw; lx++) {
+        enqueue(lx, 0);
+        enqueue(lx, ch - 1);
+      }
+      for (let ly = 0; ly < ch; ly++) {
+        enqueue(0, ly);
+        enqueue(cw - 1, ly);
+      }
+
+      while (head < tail) {
+        const idx = queue[head++];
+        data[idx * 4 + 3] = 0;
+        const lx = idx % cw;
+        const ly = (idx / cw) | 0;
+        if (lx > 0) enqueue(lx - 1, ly);
+        if (lx + 1 < cw) enqueue(lx + 1, ly);
+        if (ly > 0) enqueue(lx, ly - 1);
+        if (ly + 1 < ch) enqueue(lx, ly + 1);
+      }
+
+      // Compute tight non-transparent bounding box
+      let minX = cw;
+      let maxX = -1;
+      let minY = ch;
+      let maxY = -1;
+      for (let ly = 0; ly < ch; ly++) {
+        for (let lx = 0; lx < cw; lx++) {
+          if (data[(ly * cw + lx) * 4 + 3] > 0) {
+            if (lx < minX) minX = lx;
+            if (lx > maxX) maxX = lx;
+            if (ly < minY) minY = ly;
+            if (ly > maxY) maxY = ly;
+          }
+        }
+      }
+
+      if (maxX < minX || maxY < minY) continue;
+
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = cw;
+      tempCanvas.height = ch;
+      const tempCtx = tempCanvas.getContext('2d');
+      if (!tempCtx) continue;
+      tempCtx.putImageData(cellImage, 0, 0);
+
+      const tightW = maxX - minX + 1;
+      const tightH = maxY - minY + 1;
+      const trimmed = document.createElement('canvas');
+      trimmed.width = tightW;
+      trimmed.height = tightH;
+      const trimCtx = trimmed.getContext('2d');
+      if (!trimCtx) continue;
+      trimCtx.imageSmoothingEnabled = false;
+      trimCtx.drawImage(tempCanvas, minX, minY, tightW, tightH, 0, 0, tightW, tightH);
+      houses.push(trimmed);
+    }
+  }
+
+  return houses;
+}
+
+function extractWindmillParts(img: HTMLImageElement): WindmillParts | null {
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  if (!srcW || !srcH) return null;
+
+  const srcCanvas = document.createElement('canvas');
+  srcCanvas.width = srcW;
+  srcCanvas.height = srcH;
+  const srcCtx = srcCanvas.getContext('2d');
+  if (!srcCtx) return null;
+  srcCtx.drawImage(img, 0, 0, srcW, srcH);
+
+  // Sample uniform grey background inside outer frame (around 5%, 5%)
+  const sampleX = Math.max(10, Math.round(srcW * 0.05));
+  const sampleY = Math.max(10, Math.round(srcH * 0.05));
+  const bgPx = srcCtx.getImageData(sampleX, sampleY, 1, 1).data;
+  const bgR = bgPx[0];
+  const bgG = bgPx[1];
+  const bgB = bgPx[2];
+
+  const fullImgData = srcCtx.getImageData(0, 0, srcW, srcH);
+  const data = fullImgData.data;
+  const visited = new Uint8Array(srcW * srcH);
+  const queue = new Int32Array(srcW * srcH);
+  let head = 0;
+  let tail = 0;
+
+  const pad = Math.max(6, Math.round(srcW * 0.01));
+  const isGreyBg = (r: number, g: number, b: number) =>
+    Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB) <= 44;
+
+  const enqueue = (x: number, y: number) => {
+    if (x < pad || x >= srcW - pad || y < pad || y >= srcH - pad) return;
+    const idx = y * srcW + x;
+    if (visited[idx]) return;
+    const k = idx * 4;
+    if (isGreyBg(data[k], data[k + 1], data[k + 2])) {
+      visited[idx] = 1;
+      queue[tail++] = idx;
+    }
+  };
+
+  // Seed flood fill inside all 4 inner edges
+  enqueue(sampleX, sampleY);
+  enqueue(srcW - sampleX, sampleY);
+  enqueue(sampleX, srcH - sampleY);
+  enqueue(srcW - sampleX, srcH - sampleY);
+
+  while (head < tail) {
+    const idx = queue[head++];
+    data[idx * 4 + 3] = 0;
+    const x = idx % srcW;
+    const y = (idx / srcW) | 0;
+    enqueue(x - 1, y);
+    enqueue(x + 1, y);
+    enqueue(x, y - 1);
+    enqueue(x, y + 1);
+  }
+
+  // Clear outer thin frame border completely
+  for (let y = 0; y < srcH; y++) {
+    for (let x = 0; x < srcW; x++) {
+      if (x < pad || x >= srcW - pad || y < pad || y >= srcH - pad) {
+        data[(y * srcW + x) * 4 + 3] = 0;
+      }
+    }
+  }
+
+  const keyedCanvas = document.createElement('canvas');
+  keyedCanvas.width = srcW;
+  keyedCanvas.height = srcH;
+  const keyedCtx = keyedCanvas.getContext('2d');
+  if (!keyedCtx) return null;
+  keyedCtx.putImageData(fullImgData, 0, 0);
+
+  const sx = srcW / 980;
+  const sy = srcH / 980;
+
+  // 1. Tower Mast Canvas (cleanly isolated from bottom-right diagonal blade above y=410)
+  const mastX0 = Math.round(470 * sx);
+  const mastX1 = Math.round(564 * sx);
+  const mastY0 = Math.round(325 * sy);
+  const mastY1 = Math.round(850 * sy);
+  const mastW = mastX1 - mastX0;
+  const mastH = mastY1 - mastY0;
+
+  const towerCanvas = document.createElement('canvas');
+  towerCanvas.width = mastW;
+  towerCanvas.height = mastH;
+  const towerCtx = towerCanvas.getContext('2d');
+  if (!towerCtx) return null;
+  towerCtx.imageSmoothingEnabled = false;
+  towerCtx.drawImage(keyedCanvas, mastX0, mastY0, mastW, mastH, 0, 0, mastW, mastH);
+
+  // Trim away the small top-right overlapping diagonal blade segment (x > 543 in original above y=410)
+  const towerData = towerCtx.getImageData(0, 0, mastW, mastH);
+  const clipRelY = Math.round(85 * sy);
+  const clipRelX = Math.round(74 * sx); // ~544 - 470
+  for (let ly = 0; ly < clipRelY; ly++) {
+    for (let lx = clipRelX; lx < mastW; lx++) {
+      towerData.data[(ly * mastW + lx) * 4 + 3] = 0;
+    }
+  }
+  towerCtx.putImageData(towerData, 0, 0);
+
+  // 2. Single Horizontal Pixel-Art Blade (left blade at x=277..506, y=280..338 pointing horizontally from hub)
+  const bX0 = Math.round(277 * sx);
+  const bX1 = Math.round(506 * sx);
+  const bY0 = Math.round(280 * sy);
+  const bY1 = Math.round(338 * sy);
+  const bladeW = bX1 - bX0;
+  const bladeH = bY1 - bY0;
+
+  const bladeCanvas = document.createElement('canvas');
+  bladeCanvas.width = bladeW;
+  bladeCanvas.height = bladeH;
+  const bladeCtx = bladeCanvas.getContext('2d');
+  if (!bladeCtx) return null;
+  bladeCtx.imageSmoothingEnabled = false;
+  bladeCtx.drawImage(keyedCanvas, bX0, bY0, bladeW, bladeH, 0, 0, bladeW, bladeH);
+
+  // 3. Circular Hub Cap centered at (524, 309)
+  const hubCx = Math.round(524 * sx);
+  const hubCy = Math.round(309 * sy);
+  const hubRadius = Math.round(26 * sx);
+  const hubSize = hubRadius * 2;
+
+  const hubCanvas = document.createElement('canvas');
+  hubCanvas.width = hubSize;
+  hubCanvas.height = hubSize;
+  const hubCtx = hubCanvas.getContext('2d');
+  if (!hubCtx) return null;
+  hubCtx.imageSmoothingEnabled = false;
+  hubCtx.beginPath();
+  hubCtx.arc(hubRadius, hubRadius, hubRadius - 1, 0, Math.PI * 2);
+  hubCtx.clip();
+  hubCtx.drawImage(
+    keyedCanvas,
+    hubCx - hubRadius,
+    hubCy - hubRadius,
+    hubSize,
+    hubSize,
+    0,
+    0,
+    hubSize,
+    hubSize
+  );
+
+  return {
+    towerCanvas,
+    bladeCanvas,
+    hubCanvas,
+    towerHeightRatio: mastH / (mastH + Math.round(16 * sy)),
+    bladeLengthRatio: bladeW / mastH,
+    hubSizeRatio: hubSize / mastH,
+  };
+}
+
+function extractBoidSpriteFrames(img: HTMLImageElement): HTMLCanvasElement[] {
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  if (!srcW || !srcH) return [];
+
+  const srcCanvas = document.createElement('canvas');
+  srcCanvas.width = srcW;
+  srcCanvas.height = srcH;
+  const srcCtx = srcCanvas.getContext('2d');
+  if (!srcCtx) return [];
+
+  srcCtx.drawImage(img, 0, 0, srcW, srcH);
+
+  // Split 3x3 sprite grid proportionally (exact clean gaps at ~37%/66.7% height and ~33.4%/65.8% width)
+  const rowSplits: Array<[number, number]> = [
+    [0, Math.round(srcH * (303 / 820))],
+    [Math.round(srcH * (303 / 820)), Math.round(srcH * (547 / 820))],
+    [Math.round(srcH * (547 / 820)), srcH],
+  ];
+  const colSplits: Array<[number, number]> = [
+    [0, Math.round(srcW * (274 / 820))],
+    [Math.round(srcW * (274 / 820)), Math.round(srcW * (540 / 820))],
+    [Math.round(srcW * (540 / 820)), srcW],
+  ];
+
+  const isCheckerBg = (r: number, g: number, b: number) =>
+    Math.min(r, g, b) >= 210 && Math.max(r, g, b) - Math.min(r, g, b) <= 24;
+
+  const frames: HTMLCanvasElement[] = [];
+
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const [y0, y1] = rowSplits[r];
+      const [x0, x1] = colSplits[c];
+      const cw = x1 - x0;
+      const ch = y1 - y0;
+
+      const cellImage = srcCtx.getImageData(x0, y0, cw, ch);
+      const data = cellImage.data;
+      const bgMask = new Uint8Array(cw * ch);
+
+      let cheekSumX = 0;
+      let cheekSumY = 0;
+      let cheekCount = 0;
+      let minLx = cw;
+      let maxLx = 0;
+      let minLy = ch;
+      let maxLy = 0;
+
+      // Key out neutral checkerboard gray/white background (including enclosed feather gaps)
+      for (let ly = 0; ly < ch; ly++) {
+        for (let lx = 0; lx < cw; lx++) {
+          const pIdx = ly * cw + lx;
+          const k = pIdx * 4;
+          const R = data[k];
+          const G = data[k + 1];
+          const B = data[k + 2];
+          if (data[k + 3] < 16 || isCheckerBg(R, G, B)) {
+            bgMask[pIdx] = 1;
+            data[k + 3] = 0;
+          } else {
+            if (lx < minLx) minLx = lx;
+            if (lx > maxLx) maxLx = lx;
+            if (ly < minLy) minLy = ly;
+            if (ly > maxLy) maxLy = ly;
+            // Light blue cheek patch gives a consistent anatomical torso/head anchor across all 9 flap poses
+            if (B > 180 && R > 110 && R < 185 && B - R > 45) {
+              cheekSumX += lx;
+              cheekSumY += ly;
+              cheekCount++;
+            }
+          }
+        }
+      }
+
+      // Soften 1px anti-aliased fringe adjacent to removed checkerboard
+      for (let ly = 1; ly < ch - 1; ly++) {
+        for (let lx = 1; lx < cw - 1; lx++) {
+          const pIdx = ly * cw + lx;
+          if (bgMask[pIdx]) continue;
+          const hasBgNeighbor =
+            bgMask[pIdx - 1] || bgMask[pIdx + 1] || bgMask[pIdx - cw] || bgMask[pIdx + cw];
+          if (!hasBgNeighbor) continue;
+          const k = pIdx * 4;
+          const R = data[k];
+          const G = data[k + 1];
+          const B = data[k + 2];
+          if (Math.min(R, G, B) >= 175 && Math.max(R, G, B) - Math.min(R, G, B) <= 36) {
+            const avg = (R + G + B) / 3;
+            data[k + 3] = Math.max(0, Math.min(255, Math.round((230 - avg) * 4)));
+          }
+        }
+      }
+
+      const cellCanvas = document.createElement('canvas');
+      cellCanvas.width = cw;
+      cellCanvas.height = ch;
+      const cellCtx = cellCanvas.getContext('2d');
+      if (!cellCtx) continue;
+      cellCtx.putImageData(cellImage, 0, 0);
+
+      // Normalize onto fixed 280x280 canvas anchored around bird torso center for rock-steady wing cycles
+      const anchorX =
+        cheekCount > 0 ? cheekSumX / cheekCount - 48 * (srcW / 820) : (minLx + maxLx) / 2;
+      const anchorY =
+        cheekCount > 0 ? cheekSumY / cheekCount + 6 * (srcH / 820) : (minLy + maxLy) / 2;
+
+      const frameCanvas = document.createElement('canvas');
+      frameCanvas.width = SPRITE_CANVAS_SIZE;
+      frameCanvas.height = SPRITE_CANVAS_SIZE;
+      const frameCtx = frameCanvas.getContext('2d');
+      if (!frameCtx) continue;
+
+      const normScale = 820 / srcW;
+      frameCtx.drawImage(
+        cellCanvas,
+        0,
+        0,
+        cw,
+        ch,
+        SPRITE_CANVAS_SIZE / 2 - anchorX * normScale,
+        SPRITE_CANVAS_SIZE / 2 - anchorY * normScale,
+        cw * normScale,
+        ch * normScale
+      );
+
+      frames.push(frameCanvas);
+    }
+  }
+
+  return frames;
+}
+
 // --------------------------------------------------------------------------------
 // 2D VECTOR UTILITY FOR CRAIG REYNOLDS FLOCKING
 // --------------------------------------------------------------------------------
@@ -115,28 +550,28 @@ class FlockBoid {
   subFlockId: number;
 
   constructor(width: number, height: number, subFlockId: number = 0) {
-    // Distribute birds across the sky zone (upper 50% of viewport)
+    // Distribute birds across 3 calm horizontal wind streams in the upper sky
     const initX = Math.random() * width;
-    const initY = height * 0.06 + Math.random() * (height * 0.42);
+    const streamCenterY = height * (0.12 + subFlockId * 0.11);
+    const initY = streamCenterY + (Math.random() - 0.5) * (height * 0.06);
     this.pos = new Vec2(initX, initY);
 
-    // Initial velocity: gentle eastward/southeast drift with natural variation
-    const initialAngle = -0.15 + (Math.random() - 0.5) * 0.7;
-    const initialSpeed = 1.8 + Math.random() * 1.4;
+    // Initial velocity: steady, cohesive eastward glide
+    const initialAngle = (Math.random() - 0.5) * 0.14;
+    this.zDepth = 0.45 + Math.random() * 0.55;
+    this.size = (3.8 + Math.random() * 1.4) * this.zDepth;
+    this.maxSpeed = (1.35 + Math.random() * 0.35) * (0.78 + this.zDepth * 0.25);
+    this.maxForce = 0.022 + Math.random() * 0.008;
+
+    const initialSpeed = this.maxSpeed * (0.85 + Math.random() * 0.15);
     this.vel = new Vec2(Math.cos(initialAngle) * initialSpeed, Math.sin(initialAngle) * initialSpeed);
     this.acc = new Vec2(0, 0);
 
-    // Depth layer for parallax depth perception
-    this.zDepth = 0.45 + Math.random() * 0.55;
-    this.size = (7 + Math.random() * 4) * this.zDepth;
-    this.maxSpeed = (2.2 + Math.random() * 1.6) * (0.7 + this.zDepth * 0.3);
-    this.maxForce = 0.07 + Math.random() * 0.04;
-
     this.wingPhase = Math.random() * Math.PI * 2;
-    this.wingSpeed = 0.16;
+    this.wingSpeed = 0.11 + Math.random() * 0.04;
     this.prevHeading = this.vel.heading();
     this.bankAngle = 0;
-    this.isGliding = false;
+    this.isGliding = Math.random() < 0.25;
     this.subFlockId = subFlockId;
   }
 
@@ -145,9 +580,9 @@ class FlockBoid {
   }
 
   // Craig Reynolds Steering Rule 1: Separation
-  // Steer to avoid crowding local flockmates
+  // Maintain smooth comfortable spacing without erratic bouncing
   separate(boids: FlockBoid[]): Vec2 {
-    const desiredSeparation = 32 * this.zDepth;
+    const desiredSeparation = 38 * this.zDepth;
     const steer = new Vec2(0, 0);
     let count = 0;
 
@@ -156,10 +591,9 @@ class FlockBoid {
       if (other === this) continue;
       const d = this.pos.dist(other.pos);
       if (d > 0 && d < desiredSeparation) {
-        // Calculate vector pointing away from neighbor, weighted inversely by distance
         const diff = this.pos.clone().sub(other.pos);
         diff.normalize();
-        diff.div(d); // Closer neighbors push harder
+        diff.div(d);
         steer.add(diff);
         count++;
       }
@@ -171,24 +605,23 @@ class FlockBoid {
         steer.normalize();
         steer.mult(this.maxSpeed);
         steer.sub(this.vel);
-        steer.limit(this.maxForce * 1.5);
+        steer.limit(this.maxForce * 1.2);
       }
     }
     return steer;
   }
 
   // Craig Reynolds Steering Rule 2: Alignment
-  // Steer towards the average heading/velocity of local flockmates
+  // Strongly match local flockmates for graceful, unified motion
   align(boids: FlockBoid[]): Vec2 {
-    const neighborDist = 80 * this.zDepth;
+    const neighborDist = 140 * this.zDepth;
     const sum = new Vec2(0, 0);
     let count = 0;
 
     for (let i = 0; i < boids.length; i++) {
       const other = boids[i];
       if (other === this) continue;
-      // Slight preference for own sub-flock
-      const sameSubFlockBonus = other.subFlockId === this.subFlockId ? 1.2 : 0.8;
+      const sameSubFlockBonus = other.subFlockId === this.subFlockId ? 1.35 : 0.7;
       const d = this.pos.dist(other.pos);
       if (d > 0 && d < neighborDist * sameSubFlockBonus) {
         sum.add(other.vel);
@@ -208,16 +641,16 @@ class FlockBoid {
   }
 
   // Craig Reynolds Steering Rule 3: Cohesion
-  // Steer towards the average position (center of mass) of local flockmates
+  // Gently cohere toward stream neighbors
   cohere(boids: FlockBoid[]): Vec2 {
-    const neighborDist = 110 * this.zDepth;
+    const neighborDist = 170 * this.zDepth;
     const sum = new Vec2(0, 0);
     let count = 0;
 
     for (let i = 0; i < boids.length; i++) {
       const other = boids[i];
       if (other === this) continue;
-      const sameSubFlockBonus = other.subFlockId === this.subFlockId ? 1.25 : 0.75;
+      const sameSubFlockBonus = other.subFlockId === this.subFlockId ? 1.35 : 0.65;
       const d = this.pos.dist(other.pos);
       if (d > 0 && d < neighborDist * sameSubFlockBonus) {
         sum.add(other.pos);
@@ -242,42 +675,47 @@ class FlockBoid {
     return steer;
   }
 
-  // Sky Boundaries: Gentle soft containment within upper sky zone
-  containSky(width: number, height: number): Vec2 {
-    const steer = new Vec2(0, 0);
-    const topMargin = height * 0.04;
-    const horizonLimit = height * 0.52; // Maintain altitude above green rolling hills
+  // Smooth Wind-Stream Guidance & Soft Sky Containment
+  containSky(width: number, height: number, timeSec: number): Vec2 {
+    const topMargin = height * 0.06;
+    const horizonLimit = height * 0.48;
+    const baseStreamY = height * (0.12 + this.subFlockId * 0.11);
+    const waveY =
+      Math.sin(this.pos.x * 0.0022 + timeSec * 0.45 + this.subFlockId * 1.9) *
+      (height * 0.035);
+    const targetY = Math.max(topMargin, Math.min(horizonLimit, baseStreamY + waveY));
+
+    const desiredVy = (targetY - this.pos.y) * 0.02;
+    const desired = new Vec2(this.maxSpeed * 0.96, desiredVy);
+    desired.normalize().mult(this.maxSpeed);
+
+    const steer = desired.sub(this.vel);
+    steer.limit(this.maxForce * 0.85);
 
     if (this.pos.y < topMargin) {
-      steer.y = (topMargin - this.pos.y) * 0.04;
+      steer.y += (topMargin - this.pos.y) * 0.012;
     } else if (this.pos.y > horizonLimit) {
-      steer.y = (horizonLimit - this.pos.y) * 0.05;
+      steer.y += (horizonLimit - this.pos.y) * 0.015;
     }
 
-    // Natural eastward cruising bias
-    if (this.vel.x < 0.6) {
-      steer.x += 0.04;
-    }
-
+    void width;
     return steer;
   }
 
-  // Pointer Evasion / Gentle Curiosity
+  // Gentle Pointer Parting (avoids startling/chaotic scatter)
   reactToPointer(pointerX: number, pointerY: number, hasPointer: boolean): Vec2 {
     if (!hasPointer) return new Vec2(0, 0);
 
     const pointerPos = new Vec2(pointerX, pointerY);
     const d = this.pos.dist(pointerPos);
-    const avoidDist = 140;
+    const avoidDist = 105;
 
-    // Startle & evade pointer if cursor gets too close
     if (d > 0 && d < avoidDist) {
       const diff = this.pos.clone().sub(pointerPos);
       diff.normalize();
-      // Strong repulsion inversely proportional to distance
-      diff.mult(this.maxSpeed * 1.8);
+      diff.mult(this.maxSpeed * 1.2);
       const steer = diff.sub(this.vel);
-      steer.limit(this.maxForce * 2.8);
+      steer.limit(this.maxForce * 1.5);
       return steer;
     }
     return new Vec2(0, 0);
@@ -289,16 +727,15 @@ class FlockBoid {
     for (let i = 0; i < ripples.length; i++) {
       const rip = ripples[i];
       const d = this.pos.dist(new Vec2(rip.x, rip.y));
-      // Bird affected near the wavefront
       const waveBand = Math.abs(d - rip.radius);
       if (waveBand < 45 && rip.opacity > 0.1) {
         const diff = this.pos.clone().sub(new Vec2(rip.x, rip.y));
         diff.normalize();
-        diff.mult(rip.strength * this.maxSpeed * 2.2);
+        diff.mult(rip.strength * this.maxSpeed * 1.4);
         steer.add(diff);
       }
     }
-    return steer.limit(this.maxForce * 3.5);
+    return steer.limit(this.maxForce * 1.8);
   }
 
   // Update physical kinematics, flapping & banking
@@ -309,184 +746,132 @@ class FlockBoid {
     pointerX: number,
     pointerY: number,
     hasPointer: boolean,
-    ripples: ShockwaveRipple[]
+    ripples: ShockwaveRipple[],
+    timeSec: number = 0
   ) {
-    // 1. Calculate Reynolds Flocking Forces
+    // 1. Calculate Reynolds Flocking Forces (tuned for smooth, non-haphazard flow)
     const sep = this.separate(boids);
     const ali = this.align(boids);
     const coh = this.cohere(boids);
-    const skyBound = this.containSky(width, height);
+    const skyStream = this.containSky(width, height, timeSec);
     const evade = this.reactToPointer(pointerX, pointerY, hasPointer);
     const rippleImpulse = this.reactToRipples(ripples);
 
-    // Weights: authentic avian balance
-    sep.mult(1.75);
-    ali.mult(1.15);
+    sep.mult(1.15);
+    ali.mult(1.7);
     coh.mult(0.95);
-    skyBound.mult(1.3);
-    evade.mult(2.4);
+    skyStream.mult(1.25);
+    evade.mult(0.95);
 
     this.applyForce(sep);
     this.applyForce(ali);
     this.applyForce(coh);
-    this.applyForce(skyBound);
+    this.applyForce(skyStream);
     this.applyForce(evade);
     this.applyForce(rippleImpulse);
 
-    // 2. Natural Wandering / Wind Fluctuation
-    const windNoise = new Vec2(
-      Math.sin(this.wingPhase * 0.4) * 0.02,
-      Math.cos(this.wingPhase * 0.3) * 0.025
-    );
-    this.applyForce(windNoise);
-
-    // 3. Integrate Velocity & Position
+    // 2. Integrate Velocity & Position smoothly
     this.vel.add(this.acc);
     this.vel.limit(this.maxSpeed);
     this.pos.add(this.vel);
-    this.acc.mult(0); // Reset acceleration
+    this.acc.mult(0);
 
-    // 4. Wrap horizontally around world bounds
-    if (this.pos.x > width + 60) {
-      this.pos.x = -60;
-      this.pos.y = height * 0.08 + Math.random() * (height * 0.38);
-    } else if (this.pos.x < -60) {
-      this.pos.x = width + 60;
-      this.pos.y = height * 0.08 + Math.random() * (height * 0.38);
+    // 3. Wrap horizontally around world bounds while keeping sub-flock altitude continuity
+    const streamCenterY = height * (0.12 + this.subFlockId * 0.11);
+    if (this.pos.x > width + 50) {
+      this.pos.x = -50;
+      this.pos.y = streamCenterY + (Math.random() - 0.5) * 32;
+      this.vel.y *= 0.35;
+    } else if (this.pos.x < -50) {
+      this.pos.x = width + 50;
+      this.pos.y = streamCenterY + (Math.random() - 0.5) * 32;
+      this.vel.y *= 0.35;
     }
 
-    // 5. Dynamic Banking (Roll Angle) Calculation based on Angular Steering
+    // 4. Gentle Banking (Roll Angle) Calculation
     const currentHeading = this.vel.heading();
     let dHeading = currentHeading - this.prevHeading;
-    // Normalize angle delta between -PI and PI
     while (dHeading > Math.PI) dHeading -= Math.PI * 2;
     while (dHeading < -Math.PI) dHeading += Math.PI * 2;
 
-    // Smoothly tilt bird into turn (up to 32 degrees)
-    const targetBank = Math.max(-0.55, Math.min(0.55, dHeading * 9.0));
-    this.bankAngle += (targetBank - this.bankAngle) * 0.14;
+    const targetBank = Math.max(-0.35, Math.min(0.35, dHeading * 5.0));
+    this.bankAngle += (targetBank - this.bankAngle) * 0.08;
     this.prevHeading = currentHeading;
 
-    // 6. Wing Flap Kinematics: Fast flapping during turns & bursts, graceful glides during steady flight
+    // 5. Calm Wing Flap & Glide Rhythm
     const speedRatio = this.vel.mag() / this.maxSpeed;
-    const isTurning = Math.abs(dHeading) > 0.015 || evade.mag() > 0.1;
+    const isTurning = Math.abs(dHeading) > 0.02 || evade.mag() > 0.08;
 
-    if (isTurning || speedRatio > 0.88 || Math.random() < 0.02) {
+    if (isTurning || Math.random() < 0.008) {
       this.isGliding = false;
-      this.wingSpeed = 0.22 + speedRatio * 0.12;
-    } else if (Math.random() < 0.015) {
-      // Periodic glide mode
+      this.wingSpeed = 0.12 + speedRatio * 0.04;
+    } else if (!this.isGliding && Math.random() < 0.012) {
       this.isGliding = true;
     }
 
     if (!this.isGliding) {
       this.wingPhase += this.wingSpeed;
     } else {
-      // In glide mode, wings gently breathe in open crescent
-      this.wingPhase = Math.PI * 0.15 + Math.sin(Date.now() * 0.003) * 0.08;
+      this.wingPhase = Math.PI * 0.15 + Math.sin(timeSec * 2.5) * 0.05;
     }
   }
 
-  // Draw Authentic Avian Swallow Silhouette with Articulated Flapping Wings & Scissor Tail
-  draw(ctx: CanvasRenderingContext2D) {
+  // Draw Animated 9-Frame Pasted Bird Sprite Model (falls back to minimal silhouette only if asset fails)
+  draw(ctx: CanvasRenderingContext2D, spriteFrames: HTMLCanvasElement[] | null, spriteFailed: boolean) {
+    if ((!spriteFrames || spriteFrames.length < SPRITE_FRAME_COUNT) && !spriteFailed) {
+      return;
+    }
+
     ctx.save();
     ctx.translate(this.pos.x, this.pos.y);
 
     const heading = this.vel.heading();
     ctx.rotate(heading);
 
-    // Apply roll bank transformation
-    ctx.scale(1, Math.cos(this.bankAngle));
+    // Keep bird upright when steering leftward and apply smooth aerodynamic bank tilt
+    const uprightFlip = Math.cos(heading) < 0 ? -1 : 1;
+    ctx.scale(1, uprightFlip * Math.cos(this.bankAngle));
 
+    if (spriteFrames && spriteFrames.length === SPRITE_FRAME_COUNT) {
+      const normalizedPhase =
+        ((this.wingPhase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const frameIndex = this.isGliding
+        ? 3 // Row 1 Col 0 gliding pose
+        : Math.floor((normalizedPhase / (Math.PI * 2)) * SPRITE_FRAME_COUNT) %
+          SPRITE_FRAME_COUNT;
+
+      const drawSize = this.size * 6.2;
+      ctx.globalAlpha = 0.84 + this.zDepth * 0.16;
+      ctx.drawImage(
+        spriteFrames[frameIndex],
+        -drawSize / 2,
+        -drawSize / 2,
+        drawSize,
+        drawSize
+      );
+      ctx.restore();
+      return;
+    }
+
+    // Minimal fallback only if sprite asset fails to load
     const s = this.size;
     const flap = Math.sin(this.wingPhase);
-    // Dynamic wing flap deflection: upstroke fold vs downstroke sweep
     const wingDip = flap * (s * 0.75);
-
-    // Color: Hand-inked charcoal / deep slate-black matching tactile civic ledger
     const alpha = 0.72 + this.zDepth * 0.28;
-    ctx.fillStyle = `rgba(28, 36, 33, ${alpha})`;
-    ctx.strokeStyle = `rgba(28, 36, 33, ${alpha})`;
-    ctx.lineWidth = Math.max(1.2, 1.8 * this.zDepth);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // 1. Sleek Aerodynamic Body (Fuselage)
+    ctx.fillStyle = `rgba(38, 65, 148, ${alpha})`;
     ctx.beginPath();
-    // Beak tip
-    ctx.moveTo(s * 1.3, 0);
-    // Right flank to shoulder
-    ctx.quadraticCurveTo(s * 0.6, s * 0.22, 0, s * 0.25);
-    // Waist to rump
-    ctx.quadraticCurveTo(-s * 0.7, s * 0.18, -s * 1.1, 0);
-    // Left rump to waist
-    ctx.quadraticCurveTo(-s * 0.7, -s * 0.18, 0, -s * 0.25);
-    // Shoulder to beak
-    ctx.quadraticCurveTo(s * 0.6, -s * 0.22, s * 1.3, 0);
+    ctx.moveTo(s * 1.2, 0);
+    ctx.quadraticCurveTo(0, s * 0.25, -s * 1.1, 0);
+    ctx.quadraticCurveTo(0, -s * 0.25, s * 1.2, 0);
     ctx.closePath();
     ctx.fill();
-
-    // 2. Swallow Scissor Fork Tail
     ctx.beginPath();
-    ctx.moveTo(-s * 0.9, 0);
-    // Left outer streamer
-    ctx.lineTo(-s * 2.1, -s * 0.45);
-    // Inner tail fork notch
-    ctx.lineTo(-s * 1.3, 0);
-    // Right outer streamer
-    ctx.lineTo(-s * 2.1, s * 0.45);
+    ctx.moveTo(s * 0.3, 0);
+    ctx.lineTo(-s * 0.6, -s * 1.8 - wingDip);
+    ctx.lineTo(-s * 0.2, 0);
+    ctx.lineTo(-s * 0.6, s * 1.8 + wingDip);
     ctx.closePath();
     ctx.fill();
-
-    // 3. Articulated Swept-back Wings with Primary Feathers
-    // Left Wing (Port)
-    ctx.beginPath();
-    ctx.moveTo(s * 0.35, -s * 0.1);
-    // Elbow curve
-    ctx.bezierCurveTo(
-      s * 0.1,
-      -s * 0.9 - wingDip * 0.4,
-      -s * 0.3,
-      -s * 1.5 - wingDip * 0.8,
-      -s * 0.7,
-      -s * 2.2 - wingDip
-    );
-    // Trailing feather edge
-    ctx.bezierCurveTo(
-      -s * 0.5,
-      -s * 1.4 - wingDip * 0.7,
-      -s * 0.1,
-      -s * 0.8 - wingDip * 0.3,
-      -s * 0.2,
-      -s * 0.1
-    );
-    ctx.closePath();
-    ctx.fill();
-
-    // Right Wing (Starboard)
-    ctx.beginPath();
-    ctx.moveTo(s * 0.35, s * 0.1);
-    // Elbow curve
-    ctx.bezierCurveTo(
-      s * 0.1,
-      s * 0.9 + wingDip * 0.4,
-      -s * 0.3,
-      s * 1.5 + wingDip * 0.8,
-      -s * 0.7,
-      s * 2.2 + wingDip
-    );
-    // Trailing feather edge
-    ctx.bezierCurveTo(
-      -s * 0.5,
-      s * 1.4 + wingDip * 0.7,
-      -s * 0.1,
-      s * 0.8 + wingDip * 0.3,
-      -s * 0.2,
-      s * 0.1
-    );
-    ctx.closePath();
-    ctx.fill();
-
     ctx.restore();
   }
 }
@@ -522,9 +907,15 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
+    let animId = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
+
+    const motionQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let prefersReducedMotion = Boolean(motionQuery?.matches);
 
     const handleResize = () => {
       if (!canvas) return;
@@ -534,6 +925,7 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
     window.addEventListener('resize', handleResize);
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (prefersReducedMotion) return;
       mouseRef.current.targetX = e.clientX;
       mouseRef.current.targetY = e.clientY;
       mouseRef.current.hasPointer = true;
@@ -543,8 +935,72 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
       mouseRef.current.hasPointer = false;
     };
 
+    const handleEnvCelebration = () => {
+      if (prefersReducedMotion) return;
+      ripplesRef.current.push({
+        x: width * (0.35 + Math.random() * 0.3),
+        y: height * (0.22 + Math.random() * 0.18),
+        radius: 12,
+        maxRadius: Math.min(width, height) * 0.38,
+        strength: 1.2,
+        opacity: 0.75,
+      });
+    };
+
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerleave', handlePointerLeave);
+    window.addEventListener('shramik-env-celebration', handleEnvCelebration);
+
+    let spriteFrames: HTMLCanvasElement[] | null = null;
+    let spriteFailed = false;
+    let houseSprites: HTMLCanvasElement[] | null = null;
+    let windmillParts: WindmillParts | null = null;
+    let isDisposed = false;
+
+    const spriteSheetImg = new Image();
+    spriteSheetImg.onload = () => {
+      if (isDisposed) return;
+      const extracted = extractBoidSpriteFrames(spriteSheetImg);
+      if (extracted.length === SPRITE_FRAME_COUNT) {
+        spriteFrames = extracted;
+        if (prefersReducedMotion) {
+          render();
+        }
+      } else {
+        spriteFailed = true;
+      }
+    };
+    spriteSheetImg.onerror = () => {
+      if (isDisposed) return;
+      spriteFailed = true;
+    };
+    spriteSheetImg.src = BOID_SPRITE_SHEET_SRC;
+
+    const housesSheetImg = new Image();
+    housesSheetImg.onload = () => {
+      if (isDisposed) return;
+      const extracted = extractHouseSprites(housesSheetImg);
+      if (extracted.length > 0) {
+        houseSprites = extracted;
+        if (prefersReducedMotion) {
+          render();
+        }
+      }
+    };
+    housesSheetImg.src = HOUSES_SPRITE_SHEET_SRC;
+
+    const windmillImg = new Image();
+    windmillImg.onload = () => {
+      if (isDisposed) return;
+      const parts = extractWindmillParts(windmillImg);
+      if (parts) {
+        windmillParts = parts;
+        if (prefersReducedMotion) {
+          render();
+        }
+      }
+    };
+    windmillImg.src = WINDMILL_SPRITE_SRC;
 
     // --------------------------------------------------------------------------------
     // 1. INITIALIZE CRAIG REYNOLDS BOIDS FLOCK (38 Birds in 3 Organic Sub-flocks)
@@ -615,15 +1071,34 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
     ];
 
     // Grass marks on fields (pre-computed coordinates for performance)
-    const grassMarks: Array<{ xRatio: number; yOffset: number; len: number; angle: number }> = [];
+    const grassMarks: Array<{ xRatio: number; yOffset: number; len: number; angle: number; phase: number }> = [];
     for (let i = 0; i < 160; i++) {
       grassMarks.push({
         xRatio: Math.random(),
         yOffset: 25 + Math.random() * 340,
         len: 7 + Math.random() * 8,
         angle: -0.22 + Math.random() * 0.44,
+        phase: Math.random() * Math.PI * 2,
       });
     }
+
+    // Cached offscreen grain pattern (opacity 0.03)
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 96;
+    grainCanvas.height = 96;
+    const gCtx = grainCanvas.getContext('2d');
+    if (gCtx) {
+      for (let gx = 0; gx < 96; gx += 2) {
+        for (let gy = 0; gy < 96; gy += 2) {
+          const n = ((gx * 73 + gy * 139) % 29) / 29;
+          if (n > 0.6) {
+            gCtx.fillStyle = n > 0.82 ? 'rgba(35, 43, 40, 0.035)' : 'rgba(255, 253, 248, 0.03)';
+            gCtx.fillRect(gx, gy, 2, 2);
+          }
+        }
+      }
+    }
+    const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
 
     // --------------------------------------------------------------------------------
     // RENDER FUNCTIONS
@@ -703,10 +1178,146 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
       ctx.restore();
     };
 
+    // Helper to draw pixel-art spinning wind turbine using image_243d9e86.png
+    const drawPixelWindmill = (
+      wmX: number,
+      wmBaseY: number,
+      towerHeight: number,
+      angleRad: number
+    ) => {
+      if (windmillParts) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        const { towerCanvas, bladeCanvas, hubCanvas, bladeLengthRatio, hubSizeRatio } = windmillParts;
+        const towerW = towerHeight * (towerCanvas.width / towerCanvas.height);
+
+        // Soft ground shadow oval
+        ctx.fillStyle = 'rgba(35, 43, 40, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(wmX, wmBaseY, towerW * 0.85, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mast anchored cleanly at wmBaseY
+        ctx.drawImage(towerCanvas, wmX - towerW / 2, wmBaseY - towerHeight, towerW, towerHeight);
+
+        // Rotating 3-blade rotor centered at hub near top of mast
+        const hubX = wmX + towerW * 0.05;
+        const hubY = wmBaseY - towerHeight + towerHeight * 0.03;
+        const bladeLen = towerHeight * bladeLengthRatio;
+        const bladeH = bladeLen * (bladeCanvas.height / bladeCanvas.width);
+
+        ctx.save();
+        ctx.translate(hubX, hubY);
+        ctx.rotate(angleRad);
+        for (let b = 0; b < 3; b++) {
+          ctx.rotate((Math.PI * 2) / 3);
+          ctx.drawImage(bladeCanvas, -bladeLen, -bladeH / 2, bladeLen, bladeH);
+        }
+        ctx.restore();
+
+        // Hub cap
+        const hubDraw = towerHeight * hubSizeRatio;
+        ctx.drawImage(hubCanvas, hubX - hubDraw / 2, hubY - hubDraw / 2, hubDraw, hubDraw);
+
+        ctx.restore();
+        return;
+      }
+
+      // Minimal geometric fallback only while sprite asset loads
+      ctx.save();
+      ctx.strokeStyle = '#232B28';
+      ctx.lineWidth = 1.8;
+      ctx.fillStyle = '#F4EDE0';
+      ctx.beginPath();
+      ctx.moveTo(wmX - 8, wmBaseY);
+      ctx.lineTo(wmX - 4, wmBaseY - towerHeight * 0.85);
+      ctx.lineTo(wmX + 4, wmBaseY - towerHeight * 0.85);
+      ctx.lineTo(wmX + 8, wmBaseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Helper to draw pixel-art house sprite anchored cleanly on groundY
+    const drawPixelHouseSprite = (
+      hx: number,
+      groundY: number,
+      targetHeight: number,
+      variantIndex: number
+    ) => {
+      if (!houseSprites || houseSprites.length === 0) return false;
+      const sprite = houseSprites[variantIndex % houseSprites.length];
+      const drawH = targetHeight;
+      const drawW = drawH * (sprite.width / sprite.height);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = 'rgba(35, 43, 40, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(hx, groundY + 1, drawW * 0.44, Math.max(3, drawH * 0.07), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.drawImage(sprite, hx - drawW / 2, groundY - drawH, drawW, drawH);
+      ctx.restore();
+      return true;
+    };
+
+    // Draw Distant Pixel-Art Windmills, Village Houses & Trees on Ridge
+    const drawDistantLandscape = (horizonY: number, parallaxX: number, timeSec: number) => {
+      ctx.save();
+      ctx.strokeStyle = '#232B28';
+      ctx.lineWidth = 1.8;
+      ctx.lineJoin = 'round';
+
+      // Distant Pixel-Art Windmills (left ridge & far right hill)
+      const angleMain = prefersReducedMotion ? 0.35 : timeSec * 0.52;
+      const angleDist = prefersReducedMotion ? 1.15 : timeSec * 0.41 + 1.2;
+      drawPixelWindmill(width * 0.2 + parallaxX * 5, horizonY - 2, 74, angleMain);
+      drawPixelWindmill(width * 0.89 + parallaxX * 4, horizonY - 9, 54, angleDist);
+
+      // Small pixel-art village houses along ridge from image_b3ee8191.png
+      const cottages = [
+        { x: width * 0.72 + parallaxX * 6, y: horizonY + 1, h: 42, idx: 5 },
+        { x: width * 0.8 + parallaxX * 6, y: horizonY - 4, h: 36, idx: 4 },
+        { x: width * 0.12 + parallaxX * 5, y: horizonY + 3, h: 38, idx: 0 },
+      ];
+      cottages.forEach((c) => {
+        if (!drawPixelHouseSprite(c.x, c.y, c.h, c.idx)) {
+          const w = 24;
+          const h = 16;
+          ctx.fillStyle = '#F0789A';
+          ctx.fillRect(c.x - w / 2, c.y - h, w, h);
+          ctx.strokeRect(c.x - w / 2, c.y - h, w, h);
+        }
+      });
+
+      // Clustered rounded trees
+      const trees = [
+        { x: width * 0.27 + parallaxX * 7, y: horizonY + 14, r: 14 },
+        { x: width * 0.66 + parallaxX * 7, y: horizonY + 10, r: 13 },
+        { x: width * 0.85 + parallaxX * 8, y: horizonY + 16, r: 15 },
+      ];
+      trees.forEach((tr, idx) => {
+        ctx.fillStyle = '#5C2D38';
+        ctx.fillRect(tr.x - 2.5, tr.y - 6, 5, 11);
+        ctx.strokeRect(tr.x - 2.5, tr.y - 6, 5, 11);
+        ctx.fillStyle = idx % 2 === 0 ? '#7A9632' : '#8CA838';
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y - 11, tr.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    };
+
     // Draw Rolling Green Fields (Endless fields till the horizon)
-    const drawFields = (parallaxX: number, parallaxY: number) => {
+    const drawFields = (parallaxX: number, parallaxY: number, timeSec: number) => {
       const horizonY = height * 0.54 + parallaxY * 8;
       ctx.save();
+
+      drawDistantLandscape(horizonY, parallaxX, timeSec);
 
       // Layer 1: Distant Horizon Ridge
       ctx.fillStyle = '#7a9632';
@@ -809,7 +1420,7 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
         ctx.stroke();
       }
 
-      // Grass marks
+      // Grass marks with gentle low-amplitude wind sway
       ctx.strokeStyle = '#4e621d';
       ctx.lineWidth = 1.8;
       ctx.lineCap = 'round';
@@ -817,11 +1428,14 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
         const gx = gm.xRatio * width + parallaxX * 10;
         const gy = horizonY + gm.yOffset;
         if (gy < height + 20 && gy > horizonY) {
+          const sway = prefersReducedMotion ? 0 : Math.sin(timeSec * 1.4 + gm.phase) * 0.08;
+          const a1 = gm.angle + sway;
+          const a2 = gm.angle + 0.3 + sway * 1.1;
           ctx.beginPath();
           ctx.moveTo(gx, gy);
-          ctx.lineTo(gx + Math.sin(gm.angle) * gm.len, gy - Math.cos(gm.angle) * gm.len);
+          ctx.lineTo(gx + Math.sin(a1) * gm.len, gy - Math.cos(a1) * gm.len);
           ctx.moveTo(gx + 3, gy);
-          ctx.lineTo(gx + 3 + Math.sin(gm.angle + 0.3) * (gm.len * 0.8), gy - Math.cos(gm.angle + 0.3) * (gm.len * 0.8));
+          ctx.lineTo(gx + 3 + Math.sin(a2) * (gm.len * 0.8), gy - Math.cos(a2) * (gm.len * 0.8));
           ctx.stroke();
         }
       });
@@ -830,8 +1444,19 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
       return { houseX, houseY };
     };
 
-    // Draw Country Cottage House (NO CHIMNEY, clean pitched roof as requested)
-    const drawHouse = (hx: number, hy: number) => {
+    // Draw Country Cottage House & Mid-Hill Village using uploaded pixel-art houses sheet
+    const drawHouse = (hx: number, hy: number, parallaxX: number = 0) => {
+      // Mid-hill companion houses on left & right rolling hills
+      drawPixelHouseSprite(width * 0.31 + parallaxX * 9, hy + 4, 62, 8);
+      drawPixelHouseSprite(width * 0.69 + parallaxX * 9, hy - 8, 56, 7);
+
+      // Foreground Hero House at top of winding country lane (house #2 terracotta roof farmhouse)
+      const groundY = hy + 68;
+      if (drawPixelHouseSprite(hx, groundY, 96, 2)) {
+        return;
+      }
+
+      // Minimal geometric fallback if houses sprite has not finished loading yet
       ctx.save();
       ctx.translate(hx, hy);
 
@@ -987,61 +1612,92 @@ export const BoidsCanvas: React.FC<ArtisticLandscapeProps> = ({
     // --------------------------------------------------------------------------------
     // 60FPS REYNOLDS BOIDS SIMULATION & ANIMATION LOOP
     // --------------------------------------------------------------------------------
-    const render = () => {
-      mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.08;
-      mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.08;
+    const render = (nowMs: number = performance.now()) => {
+      const timeSec = nowMs * 0.001;
+      if (!prefersReducedMotion) {
+        mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.08;
+        mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.08;
+      }
 
-      const pX = (mouseRef.current.x / width - 0.5) * 20;
-      const pY = (mouseRef.current.y / height - 0.5) * 12;
+      const pX = prefersReducedMotion ? 0 : (mouseRef.current.x / width - 0.5) * 20;
+      const pY = prefersReducedMotion ? 0 : (mouseRef.current.y / height - 0.5) * 12;
 
       ctx.clearRect(0, 0, width, height);
 
       // 1. Sky & Golden-Yellow Horizon
       drawSky();
 
-      // 2. Fully White Smooth Clouds
+      // 2. Fully White Smooth Clouds (slow 30-60s cross-viewport cycles)
       clouds.forEach((cloud) => {
-        cloud.x += cloud.speed;
-        cloud.driftY += 0.015;
-        if (cloud.x > width + 300) cloud.x = -300;
+        if (!prefersReducedMotion) {
+          cloud.x += cloud.speed * 0.65;
+          cloud.driftY += 0.008;
+          if (cloud.x > width + 300) cloud.x = -300;
+        }
         drawCloud(cloud, pX);
       });
 
       // 3. Shockwave Ripples
-      drawRipples();
+      if (!prefersReducedMotion) {
+        drawRipples();
+      }
 
-      // 4. Update and Render Craig Reynolds Flying Bird Flock Boids
-      // Sort by depth so distant birds are layered behind foreground birds
+      // 4. Craig Reynolds Flying Bird Flock Boids (9-Frame Sprite Animation)
       const sortedBoids = [...boidsRef.current].sort((a, b) => a.zDepth - b.zDepth);
       sortedBoids.forEach((boid) => {
-        boid.update(
-          boidsRef.current,
-          width,
-          height,
-          mouseRef.current.x,
-          mouseRef.current.y,
-          mouseRef.current.hasPointer,
-          ripplesRef.current
-        );
-        boid.draw(ctx);
+        if (!prefersReducedMotion) {
+          boid.update(
+            boidsRef.current,
+            width,
+            height,
+            mouseRef.current.x,
+            mouseRef.current.y,
+            mouseRef.current.hasPointer,
+            ripplesRef.current,
+            timeSec
+          );
+        }
+        boid.draw(ctx, spriteFrames, spriteFailed);
       });
 
-      // 5. Rolling Green Fields & Winding Path
-      const { houseX, houseY } = drawFields(pX, pY);
+      // 5. Rolling Green Fields, Distant Landscape & Winding Path
+      const { houseX, houseY } = drawFields(pX, pY, timeSec);
 
-      // 6. Cottage House (Clean pitched roof, no chimney)
-      drawHouse(houseX, houseY);
+      // 6. Pixel-Art Foreground & Village Houses
+      drawHouse(houseX, houseY, pX);
 
-      animId = requestAnimationFrame(render);
+      // 7. Subtle Procedural Archival Paper Grain
+      if (grainPattern) {
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      if (!prefersReducedMotion) {
+        animId = requestAnimationFrame(render);
+      }
     };
 
     render();
 
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      if (prefersReducedMotion && animId) {
+        cancelAnimationFrame(animId);
+        render();
+      } else if (!prefersReducedMotion) {
+        animId = requestAnimationFrame(render);
+      }
+    };
+    motionQuery?.addEventListener?.('change', handleMotionChange);
+
     return () => {
-      cancelAnimationFrame(animId);
+      isDisposed = true;
+      if (animId) cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handlePointerLeave);
+      window.removeEventListener('shramik-env-celebration', handleEnvCelebration);
+      motionQuery?.removeEventListener?.('change', handleMotionChange);
     };
   }, [flockSize]);
 

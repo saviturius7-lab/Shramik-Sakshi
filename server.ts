@@ -15,7 +15,8 @@ import {
   auditLogs 
 } from './src/db/schema.ts';
 import { getOrCreateUser, getUserByPhone } from './src/db/users.ts';
-import { requireAuth, requireRole, createAppSessionToken, type AuthRequest } from './src/middleware/auth.ts';
+import { WebSocketServer, WebSocket } from 'ws';
+import { requireAuth, requireRole, createAppSessionToken, verifyAppSessionToken, verifyAdminPasscode, hashPinSalted, verifyPinSalted, type AuthRequest } from './src/middleware/auth.ts';
 import { adminAuth } from './src/lib/firebase-admin.ts';
 import { 
   attendanceSubmissionSchema, 
@@ -28,7 +29,7 @@ import {
   siteOfferActionSchema
 } from './src/services/validators.ts';
 import { desc, eq, and } from 'drizzle-orm';
-import type { WorkLog, RetentionHoldRecord, SiteDeploymentOffer } from './src/types.ts';
+import type { WorkLog, RetentionHoldRecord, SiteDeploymentOffer, ReplicaEvent, ReplicaEventType, UserRole } from './src/types.ts';
 import { DEFAULT_SITE_OFFERS } from './src/data/siteOffers.ts';
 
 import { getCachedWorkLogsSync, atomicWriteWorkLogs, mutateWorkLogsAtomically } from './src/services/atomicStorage.ts';
@@ -37,6 +38,22 @@ import { idempotencyMiddleware } from './src/middleware/idempotency.ts';
 import { createRateLimiter } from './src/middleware/rateLimiter.ts';
 import { ingressBuffer } from './src/services/ingressBuffer.ts';
 import { getMaterializedSummary, warmupSummaries } from './src/services/cqrsMaterializer.ts';
+import { normalizeAndValidateGoogleMapsKey } from './src/utils/googleMapsKey.ts';
+import {
+  appendServerReplicaEvent,
+  getPeerNodesList,
+  markPeerOffline,
+  mergeServerReplicaEvents,
+  readReplicaEventsFile,
+  upsertPeerNode,
+} from './src/services/replicaStore.ts';
+import {
+  mergeDisputesLists,
+  mergeOffersLists,
+  mergeRetentionHolds,
+  mergeWorkersLists,
+  mergeWorkLogLists,
+} from './src/services/replicaMerge.ts';
 
 const app = express();
 
@@ -222,14 +239,18 @@ function isPrivateOrLoopbackIp(ip: string): boolean {
 }
 
 app.get('/api/maps/config', (_req, res) => {
-  const key = (
+  const rawKey = (
     process.env.VITE_GOOGLE_MAPS_API_KEY ||
     process.env.GOOGLE_MAPS_API_KEY ||
     ''
   ).trim();
+  const validKey = normalizeAndValidateGoogleMapsKey(rawKey);
   res.json({
-    configured: Boolean(key),
-    apiKey: key || null,
+    configured: Boolean(validKey),
+    apiKey: validKey,
+    reason: rawKey && !validKey
+      ? 'Configured Google Maps API key is invalid or a placeholder. Switched to interactive GIS map.'
+      : null,
   });
 });
 
@@ -246,11 +267,11 @@ app.get('/api/maps/reverse-geocode', async (req, res) => {
     return res.json(cached);
   }
 
-  const key = (
+  const key = normalizeAndValidateGoogleMapsKey(
     process.env.GOOGLE_MAPS_API_KEY ||
-    process.env.VITE_GOOGLE_MAPS_API_KEY ||
-    ''
-  ).trim();
+      process.env.VITE_GOOGLE_MAPS_API_KEY ||
+      ''
+  );
 
   if (key) {
     try {
@@ -1049,19 +1070,89 @@ async function reconcileStorageOnStartup() {
 }
 
 // --------------------------------------------------------------------------------
+// REAL-TIME MESH WEBSOCKET BROADCAST HUB (/ws/replica)
+// --------------------------------------------------------------------------------
+const wsClients = new Map<WebSocket, { nodeId: string; role: UserRole }>();
+
+function broadcastWsMessage(payload: any, excludeWs?: WebSocket) {
+  const encoded = JSON.stringify(payload);
+  for (const [client] of wsClients.entries()) {
+    if (client !== excludeWs && client.readyState === WebSocket.OPEN) {
+      try {
+        client.send(encoded);
+      } catch {}
+    }
+  }
+}
+
+function broadcastPeerList() {
+  const peerNodes = getPeerNodesList();
+  const connectedPeers = Math.max(1, wsClients.size);
+  broadcastWsMessage({
+    type: 'PEER_LIST',
+    connectedPeers,
+    peerNodes,
+  });
+}
+
+function emitAndBroadcastReplicaEvent(
+  type: ReplicaEventType,
+  payload: any,
+  actorPhone: string | undefined,
+  actorRole: UserRole,
+  originNodeId: string = 'RELAY-NODE',
+  statePatch?: {
+    workers?: any[];
+    logs?: WorkLog[];
+    offers?: SiteDeploymentOffer[];
+    holds?: RetentionHoldRecord[];
+    disputes?: any[];
+  }
+): ReplicaEvent {
+  const event = appendServerReplicaEvent(type, payload, actorPhone, actorRole, originNodeId);
+  broadcastWsMessage({
+    type: 'REPLICA_UPDATE',
+    originNodeId,
+    forceApply: true,
+    snapshot: {
+      lamportClock: event.lamportClock,
+      events: [event],
+      ...(statePatch || {}),
+      connectedPeers: Math.max(1, wsClients.size),
+      peerNodes: getPeerNodesList(),
+      lastConvergedAt: new Date().toISOString(),
+    },
+  });
+  return event;
+}
+
+// --------------------------------------------------------------------------------
 // API ROUTES
 // --------------------------------------------------------------------------------
 
 // 0. Issue / Authenticate Session Token (HMAC-SHA256 Signed, 7-Day Expiry)
 app.post('/api/auth/session', async (req: Request, res: Response) => {
   try {
-    const { role = 'worker', phoneNumber = '+919876543210', name, idToken } = req.body;
+    const { role = 'worker', phoneNumber = '+919876543210', name, idToken, adminPasscode } = req.body;
     const cleanPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber.replace(/\D/g, '')}`;
 
     let verifiedUid = `user-${cleanPhone}`;
     let verifiedEmail = `${cleanPhone.replace(/\D/g, '')}@labor.local`;
     let verifiedName = name || 'Laborer';
-    let verifiedRole = role;
+    let verifiedRole: UserRole = role === 'employer' ? 'employer' : 'worker';
+
+    // Administrator role requires explicit passcode verification or verified Firebase Admin ID token
+    if (role === 'administrator') {
+      if (adminPasscode && verifyAdminPasscode(String(adminPasscode))) {
+        verifiedRole = 'administrator';
+      } else if (req.headers.authorization?.startsWith('Bearer ')) {
+        const existingToken = req.headers.authorization.split('Bearer ')[1].trim();
+        const existingPayload = verifyAppSessionToken(existingToken);
+        if (existingPayload?.role === 'administrator') {
+          verifiedRole = 'administrator';
+        }
+      }
+    }
 
     if (idToken) {
       try {
@@ -1069,8 +1160,10 @@ app.post('/api/auth/session', async (req: Request, res: Response) => {
         verifiedUid = decoded.uid;
         verifiedEmail = decoded.email || verifiedEmail;
         verifiedName = decoded.name || verifiedName;
-        if (decoded.role) verifiedRole = decoded.role as string;
-      } catch (e: any) {
+        if (decoded.role === 'employer' || decoded.role === 'worker' || decoded.role === 'administrator') {
+          verifiedRole = decoded.role as UserRole;
+        }
+      } catch {
         return res.status(401).json({ error: 'Invalid Firebase ID token' });
       }
     }
@@ -1107,6 +1200,126 @@ app.post('/api/auth/session', async (req: Request, res: Response) => {
   } catch (err: any) {
     console.error('[Auth] Session creation failure:', err);
     res.status(500).json({ error: 'Failed to create auth session' });
+  }
+});
+
+// 0a. Password-Locked Admin Access Escalation Endpoint
+app.post('/api/auth/admin-unlock', async (req: Request, res: Response) => {
+  try {
+    const { passcode, phoneNumber = '+919811122233', name = 'Chief Labor Inspector (Admin)', nodeId } = req.body || {};
+    if (!passcode || !verifyAdminPasscode(String(passcode))) {
+      return res.status(403).json({
+        error: 'Incorrect Admin access password. Administrator access denied.',
+      });
+    }
+
+    const cleanPhone = String(phoneNumber).startsWith('+')
+      ? String(phoneNumber).trim()
+      : `+${String(phoneNumber).replace(/\D/g, '') || '919811122233'}`;
+    const uid = `admin-${cleanPhone}`;
+    const email = 'admin@shramik-sakshi.gov.in';
+
+    let dbUser: any = null;
+    if (isPostgresConfigured && db) {
+      try {
+        dbUser = await getOrCreateUser(uid, email, name, 'administrator', cleanPhone);
+      } catch {}
+    }
+
+    const token = createAppSessionToken({
+      uid,
+      email,
+      role: 'administrator',
+      phoneNumber: cleanPhone,
+      name,
+    });
+
+    emitAndBroadcastReplicaEvent(
+      'ADMIN_UNLOCKED',
+      { unlockedBy: cleanPhone, name, mode: 'administrator' },
+      cleanPhone,
+      'administrator',
+      nodeId || 'RELAY-NODE'
+    );
+
+    res.json({
+      success: true,
+      token,
+      user: {
+        uid,
+        email,
+        role: 'administrator',
+        phoneNumber: cleanPhone,
+        name,
+        dbId: dbUser?.id,
+      },
+    });
+  } catch (err: any) {
+    console.error('[Auth] Admin unlock error:', err);
+    res.status(500).json({ error: 'Failed to verify admin clearance' });
+  }
+});
+
+// 0b. Registered Worker / Contractor Sign-In Endpoint (Pairs with Offline Sign-In)
+app.post('/api/auth/login', async (req: Request, res: Response) => {
+  try {
+    const { phoneNumber, pin, aadhaarLastFour, role = 'worker', nodeId } = req.body || {};
+    if (!phoneNumber) {
+      return res.status(400).json({ error: 'Phone number is required to sign in.' });
+    }
+    const cleanPhone = String(phoneNumber).startsWith('+')
+      ? String(phoneNumber).replace(/\s+/g, '')
+      : `+${String(phoneNumber).replace(/\D/g, '')}`;
+
+    const workers = readWorkersFile();
+    const matched = workers.find((w) => w.phoneNumber === cleanPhone);
+    if (!matched) {
+      return res.status(404).json({ error: 'Worker mobile number is not registered yet.' });
+    }
+
+    if (matched.pinHash) {
+      if (!pin || !verifyPinSalted(String(pin).trim(), matched.pinHash)) {
+        return res.status(401).json({ error: 'Incorrect Access PIN for this mobile number.' });
+      }
+    } else if (aadhaarLastFour && matched.aadhaarLastFour && String(aadhaarLastFour).trim() !== matched.aadhaarLastFour) {
+      return res.status(401).json({ error: 'Aadhaar last 4 digits do not match registered record.' });
+    }
+
+    const assignedRole: UserRole = role === 'employer' ? 'employer' : 'worker';
+    const uid = `user-${cleanPhone}`;
+    const email = `${cleanPhone.replace(/\D/g, '')}@labor.local`;
+
+    const token = createAppSessionToken({
+      uid,
+      email,
+      role: assignedRole,
+      phoneNumber: cleanPhone,
+      name: matched.name,
+    });
+
+    emitAndBroadcastReplicaEvent(
+      'SIGN_IN_ATTESTATION',
+      { workerId: matched.id, name: matched.name, phoneNumber: cleanPhone, role: assignedRole },
+      cleanPhone,
+      assignedRole,
+      nodeId || 'RELAY-NODE'
+    );
+
+    res.json({
+      success: true,
+      token,
+      worker: { ...matched, syncState: 'synced' },
+      user: {
+        uid,
+        email,
+        role: assignedRole,
+        phoneNumber: cleanPhone,
+        name: matched.name,
+      },
+    });
+  } catch (err: any) {
+    console.error('[Auth] Login error:', err);
+    res.status(500).json({ error: 'Failed to sign in' });
   }
 });
 
@@ -1314,6 +1527,14 @@ app.post('/api/attendance', requireAuth, async (req: AuthRequest, res) => {
     };
 
     await persistLogUnified(responseLog);
+    emitAndBroadcastReplicaEvent(
+      'ATTENDANCE_PUNCH',
+      { id: responseLog.id, phoneNumber: responseLog.phone_number, locationName: responseLog.location_name },
+      responseLog.phone_number,
+      (req.user?.role as UserRole) || 'worker',
+      'RELAY-NODE',
+      { logs: [responseLog] }
+    );
 
     res.status(201).json({ success: true, log: responseLog });
   } catch (error) {
@@ -1369,6 +1590,14 @@ app.post('/api/attendance/checkout', requireAuth, async (req: AuthRequest, res) 
     if (workPhotoUrl) target.work_photo_url = workPhotoUrl;
 
     await persistLogUnified(target);
+    emitAndBroadcastReplicaEvent(
+      'ATTENDANCE_CHECK_OUT',
+      { id: target.id, phoneNumber: target.phone_number, hoursWorked: target.hours_worked },
+      target.phone_number,
+      (req.user?.role as UserRole) || 'worker',
+      'RELAY-NODE',
+      { logs: [target] }
+    );
     res.json({ success: true, log: target });
   } catch (error) {
     console.error('Error in checkout endpoint:', error);
@@ -1470,6 +1699,15 @@ app.post('/api/logs', requireAuth, async (req: AuthRequest, res) => {
     logs.unshift(responseLog);
     writeWorkLogsFile(logs);
 
+    emitAndBroadcastReplicaEvent(
+      'ATTENDANCE_PUNCH',
+      { logId: responseLog.id, site: responseLog.location_name },
+      cleanPhone,
+      (req.user?.role as UserRole) || 'worker',
+      'RELAY-NODE',
+      { logs: [responseLog] }
+    );
+
     res.json({ success: true, log: responseLog });
   } catch (error) {
     console.error('Error in POST /api/logs:', error);
@@ -1568,10 +1806,24 @@ app.get('/api/workers', requireAuth, (_req: AuthRequest, res: Response) => {
   }
 });
 
-// Register a new labourer in the system
+// Register a new labourer in the system (with optional PBKDF2 PIN hash & real-time mesh broadcast)
 app.post('/api/workers/register', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const { name, phoneNumber, trade, dailyWage, worksite, emergencyContact, aadhaarLastFour, notes } = req.body;
+    const {
+      id: providedId,
+      name,
+      phoneNumber,
+      trade,
+      dailyWage,
+      worksite,
+      emergencyContact,
+      aadhaarLastFour,
+      notes,
+      pin,
+      pinHash,
+      originNodeId,
+      registeredAt,
+    } = req.body;
     if (!name || !phoneNumber) {
       return res.status(400).json({ error: 'Name and Phone Number are required.' });
     }
@@ -1579,9 +1831,18 @@ app.post('/api/workers/register', requireAuth, async (req: AuthRequest, res: Res
     const cleanPhone = phoneNumber.startsWith('+') ? phoneNumber.trim() : `+${phoneNumber.replace(/\D/g, '')}`;
     const workers = readWorkersFile();
 
-    const existingIdx = workers.findIndex(w => w.phoneNumber === cleanPhone);
-    const registrationId = `SHR-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const existingIdx = workers.findIndex((w) => w.phoneNumber === cleanPhone);
+    const registrationId = providedId || `SHR-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const resolvedPinHash =
+      typeof pinHash === 'string' && pinHash.startsWith('pbkdf2_sha256$')
+        ? pinHash
+        : typeof pin === 'string' && pin.trim().length > 0
+        ? hashPinSalted(pin.trim())
+        : existingIdx !== -1
+        ? workers[existingIdx].pinHash
+        : undefined;
 
+    const nowIso = new Date().toISOString();
     const newLabour = {
       id: existingIdx !== -1 ? workers[existingIdx].id : registrationId,
       name: name.trim(),
@@ -1589,10 +1850,14 @@ app.post('/api/workers/register', requireAuth, async (req: AuthRequest, res: Res
       trade: trade || 'Helper (मजदूर / हेल्पर)',
       dailyWage: Number(dailyWage) || 600,
       worksite: worksite || 'Peenya Industrial Area, Bengaluru',
-      emergencyContact: emergencyContact ? emergencyContact.trim() : undefined,
-      aadhaarLastFour: aadhaarLastFour ? aadhaarLastFour.trim() : undefined,
-      registeredAt: existingIdx !== -1 ? workers[existingIdx].registeredAt : new Date().toISOString(),
+      emergencyContact: emergencyContact ? emergencyContact.trim() : existingIdx !== -1 ? workers[existingIdx].emergencyContact : undefined,
+      aadhaarLastFour: aadhaarLastFour ? aadhaarLastFour.trim() : existingIdx !== -1 ? workers[existingIdx].aadhaarLastFour : undefined,
+      registeredAt: existingIdx !== -1 ? workers[existingIdx].registeredAt : registeredAt || nowIso,
+      updatedAt: nowIso,
       notes: notes || undefined,
+      ...(resolvedPinHash ? { pinHash: resolvedPinHash } : {}),
+      originNodeId: originNodeId || 'RELAY-NODE',
+      syncState: 'synced' as const,
     };
 
     if (existingIdx !== -1) {
@@ -1603,7 +1868,6 @@ app.post('/api/workers/register', requireAuth, async (req: AuthRequest, res: Res
 
     writeWorkersFile(workers);
 
-    // Register user profile
     await getOrCreateUser(
       `user-${cleanPhone}`,
       `${cleanPhone.replace(/\D/g, '')}@labor.local`,
@@ -1612,10 +1876,172 @@ app.post('/api/workers/register', requireAuth, async (req: AuthRequest, res: Res
       cleanPhone
     );
 
+    emitAndBroadcastReplicaEvent(
+      'WORKER_REGISTERED',
+      { workerId: newLabour.id, name: newLabour.name, phoneNumber: newLabour.phoneNumber, worksite: newLabour.worksite },
+      cleanPhone,
+      (req.user?.role as UserRole) || 'worker',
+      originNodeId || 'RELAY-NODE',
+      { workers: [newLabour] }
+    );
+
     res.status(201).json({ success: true, worker: newLabour });
   } catch (err: any) {
     console.error('Failed to register labourer:', err);
     res.status(500).json({ error: 'Failed to register labourer' });
+  }
+});
+
+// --------------------------------------------------------------------------------
+// DECENTRALIZED FULL-REPLICA SNAPSHOT & BIDIRECTIONAL CONVERGENCE ENDPOINTS
+// --------------------------------------------------------------------------------
+app.get('/api/replica/snapshot', requireAuth, (_req: AuthRequest, res: Response) => {
+  try {
+    const events = readReplicaEventsFile();
+    const workers = readWorkersFile();
+    const logs = readWorkLogsFile();
+    const offers = readSiteOffersFile();
+    const holds = readComplianceHoldsFile();
+    const disputesList = readDisputesFile();
+    const maxLamport = events.reduce((m, e) => Math.max(m, e.lamportClock || 0), 1);
+
+    res.json({
+      success: true,
+      snapshot: {
+        nodeId: 'MESH-SNAPSHOT',
+        lamportClock: maxLamport,
+        events,
+        workers,
+        logs,
+        offers,
+        holds,
+        disputes: disputesList,
+        connectedPeers: Math.max(1, wsClients.size),
+        peerNodes: getPeerNodesList(),
+        lastConvergedAt: new Date().toISOString(),
+      },
+    });
+  } catch (err: any) {
+    console.error('[Replica] Snapshot error:', err);
+    res.status(500).json({ error: 'Failed to build full replica snapshot' });
+  }
+});
+
+app.post('/api/replica/sync', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const {
+      nodeId = 'REMOTE-NODE',
+      events = [],
+      workers = [],
+      logs = [],
+      offers = [],
+      holds = [],
+      disputes: incomingDisputes = [],
+    } = req.body || {};
+
+    const callerRole = (req.user?.role || 'worker') as UserRole;
+    const isPrivileged = callerRole === 'employer' || callerRole === 'administrator';
+
+    // 1. Merge registered workers (any device can share worker registrations)
+    const incomingWorkersSafe = Array.isArray(workers)
+      ? workers.map((w: any) => ({ ...w, syncState: 'synced' as const }))
+      : [];
+    const mergedWorkers = mergeWorkersLists(readWorkersFile(), incomingWorkersSafe);
+    writeWorkersFile(mergedWorkers);
+
+    // 2. Merge work logs cleanly
+    const incomingLogsArray = Array.isArray(logs) ? logs : [];
+    const mergedLogs = await mutateWorkLogsAtomically((existingLogs) => {
+      // Non-privileged callers cannot forcibly flip status to attendance_acknowledged/disputed for someone else via raw snapshot merge
+      const sanitizedLogs = isPrivileged
+        ? incomingLogsArray
+        : incomingLogsArray.map((l: WorkLog) => {
+            const prev = existingLogs.find((e) => e.id === l.id);
+            if (prev) return prev;
+            return {
+              ...l,
+              verification_status:
+                l.verification_status === 'attendance_acknowledged' || l.verification_status === 'attendance_disputed'
+                  ? 'location_submitted'
+                  : l.verification_status,
+            };
+          });
+      return mergeWorkLogLists(existingLogs, sanitizedLogs);
+    });
+
+    // 3. Merge site offers
+    const mergedOffers = mergeOffersLists(readSiteOffersFile(), Array.isArray(offers) ? offers : []);
+    writeSiteOffersFile(mergedOffers);
+
+    // 4. Merge retention holds (privileged roles only can mutate retention holds on server)
+    const mergedHolds = isPrivileged
+      ? mergeRetentionHolds(readComplianceHoldsFile(), Array.isArray(holds) ? holds : [])
+      : readComplianceHoldsFile();
+    if (isPrivileged) {
+      writeComplianceHoldsFile(mergedHolds);
+    }
+
+    // 5. Merge disputes
+    const mergedDisputes = mergeDisputesLists(
+      readDisputesFile(),
+      Array.isArray(incomingDisputes) ? incomingDisputes : []
+    );
+    writeDisputesFile(mergedDisputes);
+
+    // 6. Merge replica events (filter out privileged-only event types if caller is not privileged)
+    const privilegedTypes = new Set(['RETENTION_HOLD', 'BULK_ACKNOWLEDGE', 'ADMIN_UNLOCKED', 'LEDGER_RESET']);
+    const allowedIncomingEvents = (Array.isArray(events) ? events : []).filter(
+      (ev: ReplicaEvent) => isPrivileged || !privilegedTypes.has(ev.type)
+    );
+    const { merged: mergedEvents, newlyAdded } = mergeServerReplicaEvents(allowedIncomingEvents);
+
+    upsertPeerNode({
+      nodeId: String(nodeId),
+      role: callerRole,
+      online: true,
+      lastSeenAt: new Date().toISOString(),
+      eventCount: mergedEvents.length,
+    });
+
+    const maxLamport = mergedEvents.reduce((m, e) => Math.max(m, e.lamportClock || 0), 1);
+    const snapshot = {
+      nodeId: String(nodeId),
+      lamportClock: maxLamport,
+      events: mergedEvents,
+      workers: mergedWorkers,
+      logs: mergedLogs,
+      offers: mergedOffers,
+      holds: mergedHolds,
+      disputes: mergedDisputes,
+      connectedPeers: Math.max(1, wsClients.size),
+      peerNodes: getPeerNodesList(),
+      lastConvergedAt: new Date().toISOString(),
+    };
+
+    if (newlyAdded.length > 0 || incomingWorkersSafe.length > 0) {
+      broadcastWsMessage({
+        type: 'REPLICA_UPDATE',
+        originNodeId: String(nodeId),
+        snapshot: {
+          lamportClock: maxLamport,
+          events: newlyAdded,
+          workers: incomingWorkersSafe,
+          logs: incomingLogsArray,
+          offers: Array.isArray(offers) ? offers : [],
+          holds: isPrivileged && Array.isArray(holds) ? holds : [],
+          disputes: Array.isArray(incomingDisputes) ? incomingDisputes : [],
+          connectedPeers: Math.max(1, wsClients.size),
+          peerNodes: getPeerNodesList(),
+          lastConvergedAt: snapshot.lastConvergedAt,
+        },
+      });
+    }
+
+    warmupSummaries(mergedLogs);
+    res.json({ success: true, newlyMergedEvents: newlyAdded.length, snapshot });
+  } catch (err: any) {
+    console.error('[Replica] Convergence sync error:', err);
+    res.status(500).json({ error: 'Failed to converge replica snapshot' });
   }
 });
 
@@ -1731,6 +2157,17 @@ app.post('/api/sync/delta', requireAuth, async (req: AuthRequest, res: Response)
     // Warmup CQRS summaries after delta commits
     warmupSummaries(readWorkLogsFile());
 
+    if (processedLogs.length > 0) {
+      emitAndBroadcastReplicaEvent(
+        'ATTENDANCE_PUNCH',
+        { syncedCount: processedLogs.length, via: 'delta-wal' },
+        req.user?.phoneNumber || processedLogs[0]?.phone_number,
+        (req.user?.role as UserRole) || 'worker',
+        'RELAY-NODE',
+        { logs: processedLogs }
+      );
+    }
+
     res.json({
       success: true,
       syncedCount: Object.keys(syncedTokens).length,
@@ -1810,6 +2247,14 @@ app.post('/api/attendance/action', requireAuth, requireRole(['employer', 'admini
     }
 
     res.json({ success: true, updatedRecord: updatedRecord || { id: attendanceId, verificationStatus: newStatus } });
+    emitAndBroadcastReplicaEvent(
+      'ATTENDANCE_ACTION',
+      { attendanceId, action, newStatus },
+      req.user?.phoneNumber,
+      (req.user?.role as UserRole) || 'employer',
+      'RELAY-NODE',
+      updatedRecord?.id ? { logs: [updatedRecord] } : undefined
+    );
   } catch (error) {
     console.error('Failed to update attendance status:', error);
     res.status(500).json({ error: 'Failed to process attendance action' });
@@ -1851,6 +2296,14 @@ app.post('/api/compliance/holds', requireAuth, requireRole(['employer', 'adminis
       holds.unshift(record);
     }
     writeComplianceHoldsFile(holds);
+    emitAndBroadcastReplicaEvent(
+      'RETENTION_HOLD',
+      { siteKey, contractorName, held },
+      req.user?.phoneNumber,
+      (req.user?.role as UserRole) || 'employer',
+      'RELAY-NODE',
+      { holds: [record] }
+    );
     res.json({ success: true, hold: record, holds });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to update retention hold status' });
@@ -1891,6 +2344,18 @@ app.post('/api/compliance/bulk-acknowledge', requireAuth, requireRole(['employer
             .where(eq(attendanceRecords.id, id));
         } catch {}
       }
+    }
+
+    const bulkUpdatedLogs = readWorkLogsFile().filter((l) => idSet.has(l.id) || idSet.has(l.verification_token));
+    if (bulkUpdatedLogs.length > 0) {
+      emitAndBroadcastReplicaEvent(
+        'BULK_ACKNOWLEDGE',
+        { updatedCount, attendanceIds },
+        req.user?.phoneNumber,
+        (req.user?.role as UserRole) || 'employer',
+        'RELAY-NODE',
+        { logs: bulkUpdatedLogs }
+      );
     }
 
     res.json({ success: true, updatedCount });
@@ -1935,6 +2400,14 @@ app.post('/api/recruitment/offers', requireAuth, requireRole(['employer', 'admin
     };
     const updated = [newOffer, ...offers];
     writeSiteOffersFile(updated);
+    emitAndBroadcastReplicaEvent(
+      'OFFER_CREATED',
+      { offerId: newOffer.id, workerPhone: newOffer.workerPhone, projectSite: newOffer.projectSite },
+      req.user?.phoneNumber,
+      (req.user?.role as UserRole) || 'employer',
+      'RELAY-NODE',
+      { offers: [newOffer] }
+    );
     res.status(201).json({ success: true, offer: newOffer, offers: updated });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to dispatch deployment offer' });
@@ -1955,6 +2428,14 @@ app.patch('/api/recruitment/offers/:id', requireAuth, (req: AuthRequest, res: Re
     }
     offers[idx] = { ...offers[idx], status: parseResult.data.status };
     writeSiteOffersFile(offers);
+    emitAndBroadcastReplicaEvent(
+      'OFFER_RESPONDED',
+      { offerId: id, status: parseResult.data.status },
+      req.user?.phoneNumber,
+      (req.user?.role as UserRole) || 'worker',
+      'RELAY-NODE',
+      { offers: [offers[idx]] }
+    );
     res.json({ success: true, offer: offers[idx], offers });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to update deployment offer status' });
@@ -2099,6 +2580,15 @@ app.post('/api/dispatch', requireAuth, async (req: AuthRequest, res) => {
       fileLogs.unshift(createdLog);
       writeWorkLogsFile(fileLogs);
 
+      emitAndBroadcastReplicaEvent(
+        'ATTENDANCE_PUNCH',
+        { logId: createdLog.id, locationName: createdLog.location_name },
+        phone,
+        (req.user?.role as UserRole) || 'worker',
+        'RELAY-NODE',
+        { logs: [createdLog] }
+      );
+
     } else if (botResult.logData && botResult.actionTaken === 'LOG_DISPUTE') {
       const worker = await getOrCreateUser(
         `user-${phone}`,
@@ -2140,7 +2630,7 @@ app.post('/api/dispatch', requireAuth, async (req: AuthRequest, res) => {
       }
 
       const disputesList = readDisputesFile();
-      disputesList.unshift({
+      const createdDispute = {
         id: caseId,
         workerId: worker.id,
         workerPhone: phone,
@@ -2152,8 +2642,18 @@ app.post('/api/dispatch', requireAuth, async (req: AuthRequest, res) => {
         status: 'registered',
         isDemo: false,
         createdAt: new Date().toISOString(),
-      });
+      };
+      disputesList.unshift(createdDispute);
       writeDisputesFile(disputesList);
+
+      emitAndBroadcastReplicaEvent(
+        'DISPUTE_FILED',
+        { caseId, workerPhone: phone },
+        phone,
+        (req.user?.role as UserRole) || 'worker',
+        'RELAY-NODE',
+        { disputes: [createdDispute] }
+      );
     }
 
     res.json({ 
@@ -2234,6 +2734,17 @@ app.patch('/api/disputes/:id', requireAuth, requireRole(['administrator']), asyn
       if (!updatedDispute) updatedDispute = disputesList[idx];
     }
 
+    if (updatedDispute) {
+      emitAndBroadcastReplicaEvent(
+        'DISPUTE_UPDATED',
+        { disputeId: id, status },
+        req.user?.phoneNumber,
+        'administrator',
+        'RELAY-NODE',
+        { disputes: [updatedDispute] }
+      );
+    }
+
     res.json({ success: true, dispute: updatedDispute || { id, status } });
   } catch (error) {
     console.error('Failed to update dispute:', error);
@@ -2307,6 +2818,15 @@ app.post('/api/reset', requireAuth, requireRole(['administrator']), async (req: 
       },
     ];
     writeWorkLogsFile(sampleLogs as any);
+
+    emitAndBroadcastReplicaEvent(
+      'LEDGER_RESET',
+      { resetBy: req.user?.phoneNumber || 'admin' },
+      req.user?.phoneNumber,
+      'administrator',
+      'RELAY-NODE',
+      { logs: sampleLogs as any }
+    );
 
     res.json({ success: true, message: 'Database reset to initial demonstration state by administrator.' });
   } catch (error) {
@@ -2474,6 +2994,47 @@ async function startServer() {
   // Listen on PORT immediately so Cloud Run /healthz and TCP startup probes pass without waiting on cold DB wakeups
   const server = app.listen(PORT, HOST, () => {
     console.log(`[Shramik Sakshi] Server active on http://${HOST}:${PORT} (mode: ${isProduction ? 'production' : 'development'})`);
+  });
+
+  // Attach Real-Time Mesh Replica WebSocket Relay (/ws/replica)
+  const wss = new WebSocketServer({ server, path: '/ws/replica' });
+  wss.on('connection', (ws) => {
+    let boundNodeId = `PEER-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    let boundRole: UserRole = 'worker';
+    wsClients.set(ws, { nodeId: boundNodeId, role: boundRole });
+
+    ws.on('message', (raw) => {
+      try {
+        const msg = JSON.parse(raw.toString());
+        if (msg.type === 'HELLO' || msg.type === 'PING') {
+          if (typeof msg.nodeId === 'string' && msg.nodeId.trim()) {
+            boundNodeId = msg.nodeId.trim().slice(0, 64);
+          }
+          if (msg.role === 'employer' || msg.role === 'administrator' || msg.role === 'worker') {
+            boundRole = msg.role;
+          }
+          wsClients.set(ws, { nodeId: boundNodeId, role: boundRole });
+          upsertPeerNode({
+            nodeId: boundNodeId,
+            role: boundRole,
+            online: true,
+            lastSeenAt: new Date().toISOString(),
+            eventCount: Number(msg.eventCount) || readReplicaEventsFile().length,
+          });
+          broadcastPeerList();
+        }
+      } catch {}
+    });
+
+    ws.on('close', () => {
+      wsClients.delete(ws);
+      markPeerOffline(boundNodeId);
+      broadcastPeerList();
+    });
+
+    ws.on('error', () => {
+      wsClients.delete(ws);
+    });
   });
 
   // Run PostgreSQL seeding & lockstep reconciliation asynchronously in background

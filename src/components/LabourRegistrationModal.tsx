@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, UserPlus, ShieldCheck, CheckCircle2, Phone, Briefcase, IndianRupee, MapPin, AlertCircle, QrCode, Printer, Volume2, VolumeX, Sparkles } from 'lucide-react';
+import { X, UserPlus, CheckCircle2, Briefcase, MapPin, AlertCircle, Printer, Volume2, KeyRound, WifiOff } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { RegisteredLabour } from '../types';
 import { registerLabourerInApp } from '../services/storage';
@@ -50,10 +50,12 @@ export const LabourRegistrationModal: React.FC<LabourRegistrationModalProps> = (
   const [customSite, setCustomSite] = useState('');
   const [emergencyContact, setEmergencyContact] = useState('');
   const [aadhaarLastFour, setAadhaarLastFour] = useState('');
+  const [pin, setPin] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [registeredCard, setRegisteredCard] = useState<RegisteredLabour | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
 
   if (!isOpen) return null;
 
@@ -99,6 +101,11 @@ export const LabourRegistrationModal: React.FC<LabourRegistrationModalProps> = (
       return;
     }
 
+    if (pin.trim() && pin.trim().length < 4) {
+      setErrorMsg('Access PIN must be at least 4 characters/digits (पिन कम से कम 4 अंक का रखें).');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const siteFinal = customSite.trim() ? customSite.trim() : worksite;
@@ -110,6 +117,7 @@ export const LabourRegistrationModal: React.FC<LabourRegistrationModalProps> = (
         worksite: siteFinal,
         emergencyContact: emergencyContact.trim() || undefined,
         aadhaarLastFour: aadhaarLastFour.trim() || undefined,
+        pin: pin.trim() || undefined,
       });
 
       setRegisteredCard(worker);
@@ -124,6 +132,7 @@ export const LabourRegistrationModal: React.FC<LabourRegistrationModalProps> = (
   const handleResetAndClose = () => {
     setName('');
     setPhoneNumber('+91');
+    setPin('');
     setRegisteredCard(null);
     setErrorMsg(null);
     onClose();
@@ -185,11 +194,13 @@ export const LabourRegistrationModal: React.FC<LabourRegistrationModalProps> = (
               <div className="p-4 bg-[#d8f1e9] border-2 border-[#1b4332] rounded-xl flex items-center gap-3">
                 <CheckCircle2 className="w-8 h-8 text-[#1b4332] shrink-0" />
                 <div>
-                  <h3 className="text-base font-black text-[#1b4332]">
-                    🎉 Labour Registered Successfully! (मजदूर पंजीकरण सफल)
+                  <h3 className="text-base font-black text-[#1B4332]">
+                    Labour Registered &amp; Signed In! (मजदूर पंजीकरण सफल)
                   </h3>
                   <p className="text-xs text-[#2b4c3e] font-bold">
-                    Official Shramik Labour Card generated. The worker can now immediately Sign In (ड्यूटी शुरू) and mark attendance in this app.
+                    {registeredCard.syncState === 'pending_upload'
+                      ? 'Offline Mode: Card & encrypted PIN saved locally on this device. They will auto-sync & share across every device once online.'
+                      : 'Official Shramik Labour Card generated & replicated across connected devices. Ready for immediate check-in.'}
                   </p>
                 </div>
               </div>
@@ -245,9 +256,11 @@ export const LabourRegistrationModal: React.FC<LabourRegistrationModalProps> = (
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-dashed border-[#232b28]/20 flex items-center justify-between text-[11px] text-[#55694a] font-bold">
+                <div className="mt-3 pt-2 border-t border-dashed border-[#232b28]/20 flex items-center justify-between text-[11px] text-[#55694a] font-bold flex-wrap gap-2">
                   <span>Enrolled: {new Date(registeredCard.registeredAt).toLocaleDateString()}</span>
-                  <span>Sec 63 BSA &bull; Rule 26 Form V</span>
+                  <span className="font-mono">
+                    {registeredCard.syncState === 'pending_upload' ? 'QUEUED LOCAL REPLICA' : '✓ MESH REPLICATED'} &bull; Sec 63 BSA
+                  </span>
                 </div>
               </div>
 
@@ -283,19 +296,28 @@ export const LabourRegistrationModal: React.FC<LabourRegistrationModalProps> = (
                 </div>
               )}
 
+              {isOffline && (
+                <div className="telegram-card p-3 flex items-center gap-2.5 text-xs font-bold text-[#19231F]">
+                  <WifiOff className="w-4 h-4 text-[#826020] shrink-0" />
+                  <span>
+                    Offline Mode Active: You can register &amp; sign in right now without internet. Your card and encrypted PIN stay saved locally and will automatically sync to every other app once online.
+                  </span>
+                </div>
+              )}
+
               {/* Step 1: Personal Details */}
               <div className="comic-inset rounded-xl p-3.5 space-y-3">
                 <div className="flex items-center justify-between text-xs font-black text-[#232b28]">
                   <span className="flex items-center gap-1.5 uppercase tracking-wide">
                     <UserPlus className="w-4 h-4 text-[#1e7587]" />
-                    1. Worker Identity &amp; Phone (मजदूर का नाम और फोन):
+                    1. Worker Identity, Phone &amp; Offline PIN (नाम, फोन और पिन):
                   </span>
                   <span className="bg-[#fedbe6] px-2 py-0.5 rounded border border-[#232b28] font-mono text-[10px]">
                     Step 1
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-[#232b28] mb-1">
                       Full Name (पूरा नाम) *
@@ -320,6 +342,22 @@ export const LabourRegistrationModal: React.FC<LabourRegistrationModalProps> = (
                       placeholder="+919876543210"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border-2 border-[#232b28] rounded-xl font-mono font-bold text-sm text-[#232b28] focus:outline-none shadow-[2px_2px_0px_#232b28]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#232b28] mb-1 flex items-center gap-1">
+                      <KeyRound className="w-3.5 h-3.5 text-[#826020]" />
+                      <span>Sign-In PIN (4+ digits)</span>
+                    </label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="new-password"
+                      placeholder="e.g. 1234 (for offline login)"
+                      value={pin}
+                      onChange={(e) => setPin(e.target.value)}
                       className="w-full px-3 py-2 bg-white border-2 border-[#232b28] rounded-xl font-mono font-bold text-sm text-[#232b28] focus:outline-none shadow-[2px_2px_0px_#232b28]"
                     />
                   </div>

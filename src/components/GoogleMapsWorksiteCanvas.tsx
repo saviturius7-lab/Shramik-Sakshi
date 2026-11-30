@@ -118,8 +118,8 @@ const WorkerAdvancedPin: React.FC<WorkerAdvancedPinProps> = ({
 }) => {
   const [markerRef, markerInstance] = useAdvancedMarkerRefCallback();
   const cat = getCategory(item.log);
-  const bg = cat === 'disputed' ? '#9b2226' : cat === 'verified' ? '#1b4332' : '#b45309';
-  const border = isSelected ? '#fde047' : '#232b28';
+  const bg = cat === 'disputed' ? '#CB382D' : cat === 'verified' ? '#1B4332' : '#826020';
+  const border = isSelected ? '#E8C547' : '#232B28';
   const accuracy = Math.round(Number(item.log.gps_accuracy_meters) || 8);
 
   return (
@@ -332,8 +332,18 @@ const GoogleMapsInnerController: React.FC<GoogleMapsWorksiteCanvasProps> = ({
 
   useEffect(() => {
     if (loadingStatus === APILoadingStatus.AUTH_FAILURE || loadingStatus === APILoadingStatus.FAILED) {
-      onAuthFailure('Google Maps JavaScript SDK failed to authenticate or load.');
+      onAuthFailure('Google Maps JavaScript SDK failed to authenticate or load. Switched to interactive GIS map.');
+      return;
     }
+    if (loadingStatus === APILoadingStatus.LOADED) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      onAuthFailure('Google Maps JavaScript SDK timed out while loading. Switched to interactive GIS map.');
+    }, 8000);
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [loadingStatus, onAuthFailure]);
 
   // Fit bounds on initial data load or worker switch or manual Fit All trigger
@@ -385,10 +395,10 @@ const GoogleMapsInnerController: React.FC<GoogleMapsWorksiteCanvasProps> = ({
         map,
         center: { lat: hub.lat, lng: hub.lng },
         radius: hub.radiusM,
-        strokeColor: '#1e7587',
-        strokeOpacity: 0.75,
+        strokeColor: '#1E7587',
+        strokeOpacity: 0.8,
         strokeWeight: 1.5,
-        fillColor: '#1e7587',
+        fillColor: '#1E7587',
         fillOpacity: 0.06,
         clickable: dropPinMode,
       });
@@ -416,7 +426,7 @@ const GoogleMapsInnerController: React.FC<GoogleMapsWorksiteCanvasProps> = ({
     const circles: google.maps.Circle[] = positionedLogs.map((item) => {
       const cat = getCategory(item.log);
       const isActive = activeSite?.id === item.log.id || hoveredLogId === item.log.id;
-      const color = cat === 'disputed' ? '#ef4444' : cat === 'verified' ? '#10b981' : '#d97706';
+      const color = cat === 'disputed' ? '#E84A36' : cat === 'verified' ? '#10B981' : '#E8C547';
       return new google.maps.Circle({
         map,
         center: { lat: item.rawLat, lng: item.rawLng },
@@ -734,16 +744,41 @@ const GoogleMapsInnerController: React.FC<GoogleMapsWorksiteCanvasProps> = ({
   );
 };
 
+class GoogleMapsErrorBoundary extends React.Component<
+  { onAuthFailure: (reason?: string) => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { onAuthFailure: (reason?: string) => void; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(): void {
+    this.props.onAuthFailure('Google Maps component threw an initialization error. Switched to interactive GIS map.');
+  }
+
+  render(): React.ReactNode {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
 export const GoogleMapsWorksiteCanvas: React.FC<GoogleMapsWorksiteCanvasProps> = (props) => {
   return (
-    <APIProvider
-      apiKey={props.apiKey}
-      libraries={['marker', 'places', 'routes', 'geometry']}
-      language="en"
-      region="IN"
-    >
-      <GoogleMapsInnerController {...props} />
-    </APIProvider>
+    <GoogleMapsErrorBoundary onAuthFailure={props.onAuthFailure}>
+      <APIProvider
+        apiKey={props.apiKey}
+        libraries={['marker', 'places', 'routes', 'geometry']}
+        language="en"
+        region="IN"
+      >
+        <GoogleMapsInnerController {...props} />
+      </APIProvider>
+    </GoogleMapsErrorBoundary>
   );
 };
 
