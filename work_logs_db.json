@@ -1,5 +1,116 @@
 [
   {
+    "id": "demo_rec_76b4c12d",
+    "phone_number": "+919811234567",
+    "worker_id": 2,
+    "latitude": 19.0402,
+    "longitude": 72.8508,
+    "message_type": "location",
+    "raw_message": "Location Pin: Dharavi Redevelopment Sector 5 [DEMO]",
+    "estimated_wage": 600,
+    "agreed_wage": 600,
+    "actual_wage_earned": 600,
+    "amount_paid": 0,
+    "outstanding_amount": 600,
+    "hours_worked": 5,
+    "created_at": "2026-12-01T09:26:53.114Z",
+    "date": "2026-12-01",
+    "check_in_time": "2026-12-01T09:26:53.114Z",
+    "shift_status": "active_in_progress",
+    "gps_accuracy_meters": 8.4,
+    "telemetry_source": "hardware_gps",
+    "employer_notified_at": "2026-12-01T09:26:53.114Z",
+    "dispute_window_expires_at": "2026-12-01T11:26:53.114Z",
+    "estoppel_active": true,
+    "peer_quorum_count": 2,
+    "custodian_cert_id": "BSA63-MH-2026-4402",
+    "statutory_rule": "Sec 63 BSA & Rule 26 Central MW Rules (Form V)",
+    "worker_name": "Bablu Kumar",
+    "location_name": "Dharavi Transit Camp Site, Mumbai",
+    "location_method": "manual_preset",
+    "status": "pending",
+    "verification_status": "location_submitted",
+    "verification_token": "SHP-76B4-C12D",
+    "token_hash": "f4b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b866",
+    "is_demo": true
+  },
+  {
+    "id": "demo_rec_89f1a23e",
+    "phone_number": "+919876543210",
+    "worker_id": 1,
+    "latitude": 28.7159,
+    "longitude": 77.1691,
+    "message_type": "location",
+    "raw_message": "Location Pin: Azadpur Mandi Yard 4, Delhi [DEMO]",
+    "estimated_wage": 600,
+    "agreed_wage": 600,
+    "actual_wage_earned": 600,
+    "amount_paid": 600,
+    "outstanding_amount": 0,
+    "hours_worked": 8.5,
+    "created_at": "2026-12-01T05:26:53.114Z",
+    "date": "2026-12-01",
+    "check_in_time": "2026-12-01T05:26:53.114Z",
+    "check_out_time": "2026-12-01T13:56:53.114Z",
+    "shift_status": "completed",
+    "gps_accuracy_meters": 5.2,
+    "telemetry_source": "hardware_gps",
+    "employer_notified_at": "2026-12-01T05:26:53.114Z",
+    "dispute_window_expires_at": "2026-12-01T07:26:53.114Z",
+    "estoppel_active": true,
+    "peer_quorum_count": 4,
+    "work_photo_url": "https://images.unsplash.com/photo-1541888946425-d0fbb1861593?auto=format&fit=crop&w=400&q=80",
+    "work_photo_hash": "8f43b355e1c0d4a97f26e2e4fbc8731ad892c2a9332219bfe9d056345672abef",
+    "custodian_cert_id": "BSA63-DL-2026-9921",
+    "statutory_rule": "Sec 63 BSA & Rule 26 Central MW Rules (Form V)",
+    "worker_name": "Rameshwar Yadav",
+    "location_name": "Azadpur Mandi Wholesale Hub, North Delhi",
+    "location_method": "gps_device",
+    "status": "verified",
+    "verification_status": "location_submitted",
+    "verification_token": "SHP-89F1-A23E",
+    "token_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "is_demo": true
+  },
+  {
+    "id": "demo_rec_54d9e87f",
+    "phone_number": "+919822012345",
+    "worker_id": 3,
+    "latitude": 13.0285,
+    "longitude": 77.5197,
+    "message_type": "location",
+    "raw_message": "Location Pin: Peenya Industrial Estate Phase 2 [DEMO]",
+    "estimated_wage": 600,
+    "agreed_wage": 600,
+    "actual_wage_earned": 600,
+    "amount_paid": 600,
+    "outstanding_amount": 0,
+    "hours_worked": 8,
+    "created_at": "2026-11-30T14:26:53.114Z",
+    "date": "2026-11-30",
+    "check_in_time": "2026-11-30T14:26:53.114Z",
+    "check_out_time": "2026-11-30T22:26:53.114Z",
+    "shift_status": "completed",
+    "gps_accuracy_meters": 6.1,
+    "telemetry_source": "hardware_gps",
+    "employer_notified_at": "2026-11-30T14:26:53.114Z",
+    "dispute_window_expires_at": "2026-11-30T16:26:53.114Z",
+    "estoppel_active": true,
+    "peer_quorum_count": 3,
+    "work_photo_url": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=400&q=80",
+    "work_photo_hash": "d28a39e9f1a2083bc70e1719c2356b78d2b70f07421e4284b32115982855beef",
+    "custodian_cert_id": "BSA63-KA-2026-1184",
+    "statutory_rule": "Sec 63 BSA & Rule 26 Central MW Rules (Form V)",
+    "worker_name": "Suresh Paswan",
+    "location_name": "Peenya Fabrication Hub, Bengaluru",
+    "location_method": "gps_device",
+    "status": "verified",
+    "verification_status": "location_submitted",
+    "verification_token": "SHP-54D9-E87F",
+    "token_hash": "a1b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b877",
+    "is_demo": true
+  },
+  {
     "id": "1a7e86c3-dda2-4c7d-8ec9-0bc4de7ab55d",
     "phone_number": "+919999888877",
     "worker_id": 10,
@@ -33,35 +144,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:15:39.852Z"
+    "created_at": "2026-11-30T14:15:39.852Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1796048139847",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:15:39.847Z"
+    "created_at": "2026-11-30T14:15:39.847Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1796048139845",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:15:39.845Z"
+    "created_at": "2026-11-30T14:15:39.845Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1796048139843",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:15:39.843Z"
+    "created_at": "2026-11-30T14:15:39.843Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1796048139822",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:15:39.822Z"
+    "created_at": "2026-11-30T14:15:39.822Z",
+    "estoppel_active": false
   },
   {
     "id": "83761559-bdb5-4533-861a-4a02cb07e01a",
@@ -97,35 +213,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:14:56.236Z"
+    "created_at": "2026-11-30T14:14:56.236Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1796048096234",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:14:56.234Z"
+    "created_at": "2026-11-30T14:14:56.234Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1796048096232",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:14:56.232Z"
+    "created_at": "2026-11-30T14:14:56.232Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1796048096226",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:14:56.226Z"
+    "created_at": "2026-11-30T14:14:56.226Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1796048096210",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T14:14:56.210Z"
+    "created_at": "2026-11-30T14:14:56.210Z",
+    "estoppel_active": false
   },
   {
     "id": "34f62f66-35a4-4664-8b68-f60acdd3df84",
@@ -161,35 +282,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:56:30.904Z"
+    "created_at": "2026-11-30T13:56:30.904Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1796046990903",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:56:30.903Z"
+    "created_at": "2026-11-30T13:56:30.903Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1796046990900",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:56:30.900Z"
+    "created_at": "2026-11-30T13:56:30.900Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1796046990898",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:56:30.898Z"
+    "created_at": "2026-11-30T13:56:30.898Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1796046990876",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:56:30.876Z"
+    "created_at": "2026-11-30T13:56:30.876Z",
+    "estoppel_active": false
   },
   {
     "id": "ff553eec-3a13-4867-b240-282fae244995",
@@ -225,35 +351,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:52:13.001Z"
+    "created_at": "2026-11-30T13:52:13.001Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1796046732999",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:52:12.999Z"
+    "created_at": "2026-11-30T13:52:12.999Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1796046732998",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:52:12.998Z"
+    "created_at": "2026-11-30T13:52:12.998Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1796046732990",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:52:12.990Z"
+    "created_at": "2026-11-30T13:52:12.990Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1796046732952",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:52:12.952Z"
+    "created_at": "2026-11-30T13:52:12.952Z",
+    "estoppel_active": false
   },
   {
     "id": "49ddcd0f-30dc-4e55-b264-49736ff77c4e",
@@ -289,35 +420,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:58.342Z"
+    "created_at": "2026-11-30T13:38:58.342Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1796045938340",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:58.340Z"
+    "created_at": "2026-11-30T13:38:58.340Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1796045938338",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:58.338Z"
+    "created_at": "2026-11-30T13:38:58.338Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1796045938337",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:58.337Z"
+    "created_at": "2026-11-30T13:38:58.337Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1796045938318",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:58.318Z"
+    "created_at": "2026-11-30T13:38:58.318Z",
+    "estoppel_active": false
   },
   {
     "id": "217f2a00-f064-4182-8d6f-420d395a9561",
@@ -353,35 +489,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:21.308Z"
+    "created_at": "2026-11-30T13:38:21.308Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1796045901306",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:21.306Z"
+    "created_at": "2026-11-30T13:38:21.306Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1796045901295",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:21.295Z"
+    "created_at": "2026-11-30T13:38:21.295Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1796045901293",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:21.293Z"
+    "created_at": "2026-11-30T13:38:21.293Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1796045901268",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:38:21.269Z"
+    "created_at": "2026-11-30T13:38:21.269Z",
+    "estoppel_active": false
   },
   {
     "id": "a64eb413-9882-4df8-9534-806497af554a",
@@ -417,35 +558,76 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:17:16.863Z"
+    "created_at": "2026-11-30T13:17:16.863Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1796044636862",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:17:16.862Z"
+    "created_at": "2026-11-30T13:17:16.862Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1796044636860",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:17:16.860Z"
+    "created_at": "2026-11-30T13:17:16.860Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1796044636858",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:17:16.858Z"
+    "created_at": "2026-11-30T13:17:16.858Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1796044636842",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-30T13:17:16.842Z"
+    "created_at": "2026-11-30T13:17:16.842Z",
+    "estoppel_active": false
+  },
+  {
+    "id": "demo_rec_43a8b76c",
+    "phone_number": "+919433187654",
+    "worker_id": 4,
+    "latitude": 26.8467,
+    "longitude": 80.9462,
+    "message_type": "location",
+    "raw_message": "Location Pin: Shaheed Path Flyover Expansion [DEMO]",
+    "estimated_wage": 600,
+    "agreed_wage": 600,
+    "actual_wage_earned": 600,
+    "amount_paid": 0,
+    "outstanding_amount": 600,
+    "hours_worked": 8,
+    "created_at": "2026-11-29T14:26:53.114Z",
+    "date": "2026-11-29",
+    "check_in_time": "2026-11-29T14:26:53.114Z",
+    "check_out_time": "2026-11-29T22:26:53.114Z",
+    "shift_status": "completed",
+    "gps_accuracy_meters": 9.2,
+    "telemetry_source": "hardware_gps",
+    "employer_notified_at": "2026-11-29T14:26:53.114Z",
+    "dispute_window_expires_at": "2026-11-29T16:26:53.114Z",
+    "estoppel_active": true,
+    "peer_quorum_count": 5,
+    "custodian_cert_id": "BSA63-UP-2026-7820",
+    "statutory_rule": "Sec 63 BSA & Rule 26 Central MW Rules (Form V)",
+    "worker_name": "Dharmendra Bind",
+    "location_name": "Gomti Nagar Extension, Lucknow",
+    "location_method": "manual_preset",
+    "status": "pending",
+    "verification_status": "location_submitted",
+    "verification_token": "SHP-43A8-B76C",
+    "token_hash": "c2b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b888",
+    "is_demo": true
   },
   {
     "id": "bf06ecf8-5a0d-4627-8cf6-af4cabcb4aaa",
@@ -481,35 +663,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T14:33:18.148Z"
+    "created_at": "2026-11-16T14:33:18.148Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794839598147",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T14:33:18.147Z"
+    "created_at": "2026-11-16T14:33:18.147Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794839598146",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T14:33:18.146Z"
+    "created_at": "2026-11-16T14:33:18.146Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794839598140",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T14:33:18.140Z"
+    "created_at": "2026-11-16T14:33:18.140Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794839598133",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T14:33:18.133Z"
+    "created_at": "2026-11-16T14:33:18.133Z",
+    "estoppel_active": false
   },
   {
     "id": "0782d5e5-d667-44bc-be18-f11be349f863",
@@ -545,35 +732,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T13:04:47.481Z"
+    "created_at": "2026-11-16T13:04:47.481Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794834287480",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T13:04:47.480Z"
+    "created_at": "2026-11-16T13:04:47.480Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794834287478",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T13:04:47.478Z"
+    "created_at": "2026-11-16T13:04:47.478Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794834287471",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T13:04:47.471Z"
+    "created_at": "2026-11-16T13:04:47.471Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794834287464",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T13:04:47.464Z"
+    "created_at": "2026-11-16T13:04:47.464Z",
+    "estoppel_active": false
   },
   {
     "id": "ebce14c9-7dba-47ae-831c-c142354f4144",
@@ -609,35 +801,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:55:17.606Z"
+    "created_at": "2026-11-16T12:55:17.606Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794833717605",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:55:17.605Z"
+    "created_at": "2026-11-16T12:55:17.605Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794833717603",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:55:17.603Z"
+    "created_at": "2026-11-16T12:55:17.603Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794833717601",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:55:17.601Z"
+    "created_at": "2026-11-16T12:55:17.601Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794833717585",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:55:17.585Z"
+    "created_at": "2026-11-16T12:55:17.585Z",
+    "estoppel_active": false
   },
   {
     "id": "2db33344-43f8-4c8b-b1dc-3ec467a9fb30",
@@ -673,35 +870,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:39:47.548Z"
+    "created_at": "2026-11-16T12:39:47.548Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794832787547",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:39:47.547Z"
+    "created_at": "2026-11-16T12:39:47.547Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794832787546",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:39:47.546Z"
+    "created_at": "2026-11-16T12:39:47.546Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794832787545",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:39:47.545Z"
+    "created_at": "2026-11-16T12:39:47.545Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794832787530",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:39:47.530Z"
+    "created_at": "2026-11-16T12:39:47.530Z",
+    "estoppel_active": false
   },
   {
     "id": "b2e6dcab-0f1b-4d4e-a29a-35369f9343b7",
@@ -737,35 +939,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:01:40.359Z"
+    "created_at": "2026-11-16T12:01:40.359Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794830500357",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:01:40.357Z"
+    "created_at": "2026-11-16T12:01:40.357Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794830500356",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:01:40.356Z"
+    "created_at": "2026-11-16T12:01:40.356Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794830500355",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:01:40.355Z"
+    "created_at": "2026-11-16T12:01:40.355Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794830500337",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-16T12:01:40.337Z"
+    "created_at": "2026-11-16T12:01:40.337Z",
+    "estoppel_active": false
   },
   {
     "id": "f24dc7aa-8981-492c-bcb4-6c427e3a11e7",
@@ -801,35 +1008,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T16:06:06.268Z"
+    "created_at": "2026-11-14T16:06:06.268Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794672366267",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T16:06:06.267Z"
+    "created_at": "2026-11-14T16:06:06.267Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794672366266",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T16:06:06.266Z"
+    "created_at": "2026-11-14T16:06:06.266Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794672366265",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T16:06:06.265Z"
+    "created_at": "2026-11-14T16:06:06.265Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794672366253",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T16:06:06.253Z"
+    "created_at": "2026-11-14T16:06:06.253Z",
+    "estoppel_active": false
   },
   {
     "id": "ed32afc0-2643-4ec6-a85c-35ef72add195",
@@ -865,35 +1077,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:57:28.686Z"
+    "created_at": "2026-11-14T15:57:28.686Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794671848684",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:57:28.684Z"
+    "created_at": "2026-11-14T15:57:28.684Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794671848683",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:57:28.683Z"
+    "created_at": "2026-11-14T15:57:28.683Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794671848682",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:57:28.682Z"
+    "created_at": "2026-11-14T15:57:28.682Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794671848667",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:57:28.667Z"
+    "created_at": "2026-11-14T15:57:28.667Z",
+    "estoppel_active": false
   },
   {
     "id": "b5e5c04c-e241-4bce-8e58-d552de7963c6",
@@ -929,35 +1146,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:26:52.493Z"
+    "created_at": "2026-11-14T15:26:52.493Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794670012491",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:26:52.491Z"
+    "created_at": "2026-11-14T15:26:52.491Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794670012490",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:26:52.490Z"
+    "created_at": "2026-11-14T15:26:52.490Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794670012488",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:26:52.488Z"
+    "created_at": "2026-11-14T15:26:52.488Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794670012472",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T15:26:52.472Z"
+    "created_at": "2026-11-14T15:26:52.472Z",
+    "estoppel_active": false
   },
   {
     "id": "f02f6b68-0a22-47b2-b8ea-7db73c578d5c",
@@ -993,35 +1215,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:25.076Z"
+    "created_at": "2026-11-14T13:58:25.076Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794664705075",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:25.075Z"
+    "created_at": "2026-11-14T13:58:25.075Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794664705074",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:25.074Z"
+    "created_at": "2026-11-14T13:58:25.074Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794664705068",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:25.068Z"
+    "created_at": "2026-11-14T13:58:25.068Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794664705060",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:25.060Z"
+    "created_at": "2026-11-14T13:58:25.060Z",
+    "estoppel_active": false
   },
   {
     "id": "3c80db0d-66de-4f4a-889f-dcc4e4fe2094",
@@ -1057,35 +1284,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:03.060Z"
+    "created_at": "2026-11-14T13:58:03.060Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794664683059",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:03.059Z"
+    "created_at": "2026-11-14T13:58:03.059Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794664683058",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:03.058Z"
+    "created_at": "2026-11-14T13:58:03.058Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794664683052",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:03.052Z"
+    "created_at": "2026-11-14T13:58:03.052Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794664683043",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:58:03.043Z"
+    "created_at": "2026-11-14T13:58:03.043Z",
+    "estoppel_active": false
   },
   {
     "id": "b6e64938-0e44-4897-ac5d-634e65a6e5c3",
@@ -1121,35 +1353,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:55:22.835Z"
+    "created_at": "2026-11-14T13:55:22.835Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794664522834",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:55:22.834Z"
+    "created_at": "2026-11-14T13:55:22.834Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794664522832",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:55:22.832Z"
+    "created_at": "2026-11-14T13:55:22.832Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794664522830",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:55:22.830Z"
+    "created_at": "2026-11-14T13:55:22.830Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794664522804",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:55:22.804Z"
+    "created_at": "2026-11-14T13:55:22.804Z",
+    "estoppel_active": false
   },
   {
     "id": "d390c5fb-e1a3-4521-8d93-884c5af38f96",
@@ -1185,35 +1422,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:51:23.894Z"
+    "created_at": "2026-11-14T13:51:23.894Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794664283893",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:51:23.893Z"
+    "created_at": "2026-11-14T13:51:23.893Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794664283892",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:51:23.892Z"
+    "created_at": "2026-11-14T13:51:23.892Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794664283887",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:51:23.887Z"
+    "created_at": "2026-11-14T13:51:23.887Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794664283879",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:51:23.879Z"
+    "created_at": "2026-11-14T13:51:23.879Z",
+    "estoppel_active": false
   },
   {
     "id": "a7fc7cdc-a45b-4062-ab78-0ac05bc5d2e4",
@@ -1249,35 +1491,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:50:41.431Z"
+    "created_at": "2026-11-14T13:50:41.431Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794664241430",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:50:41.430Z"
+    "created_at": "2026-11-14T13:50:41.430Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794664241428",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:50:41.428Z"
+    "created_at": "2026-11-14T13:50:41.428Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794664241427",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:50:41.427Z"
+    "created_at": "2026-11-14T13:50:41.427Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794664241411",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T13:50:41.411Z"
+    "created_at": "2026-11-14T13:50:41.411Z",
+    "estoppel_active": false
   },
   {
     "id": "1b69f030-3944-4239-88e7-44738e0bed10",
@@ -1313,35 +1560,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T10:45:46.309Z"
+    "created_at": "2026-11-14T10:45:46.309Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794653146308",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T10:45:46.308Z"
+    "created_at": "2026-11-14T10:45:46.308Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794653146307",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T10:45:46.307Z"
+    "created_at": "2026-11-14T10:45:46.307Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794653146305",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T10:45:46.305Z"
+    "created_at": "2026-11-14T10:45:46.305Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794653146283",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-14T10:45:46.283Z"
+    "created_at": "2026-11-14T10:45:46.283Z",
+    "estoppel_active": false
   },
   {
     "id": "925e0040-2bb6-4b56-b659-8cbdf0b01f7b",
@@ -1377,35 +1629,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-13T16:23:41.492Z"
+    "created_at": "2026-11-13T16:23:41.492Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794587021491",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-13T16:23:41.491Z"
+    "created_at": "2026-11-13T16:23:41.491Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794587021490",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-13T16:23:41.490Z"
+    "created_at": "2026-11-13T16:23:41.490Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794587021488",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-13T16:23:41.488Z"
+    "created_at": "2026-11-13T16:23:41.488Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794587021471",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-13T16:23:41.471Z"
+    "created_at": "2026-11-13T16:23:41.471Z",
+    "estoppel_active": false
   },
   {
     "id": "18ff516a-64d2-46fc-a039-bf9cf7327c82",
@@ -1441,35 +1698,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:11:29.489Z"
+    "created_at": "2026-11-10T09:11:29.489Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794301889488",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:11:29.488Z"
+    "created_at": "2026-11-10T09:11:29.488Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794301889487",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:11:29.487Z"
+    "created_at": "2026-11-10T09:11:29.487Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794301889482",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:11:29.482Z"
+    "created_at": "2026-11-10T09:11:29.482Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794301889471",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:11:29.471Z"
+    "created_at": "2026-11-10T09:11:29.471Z",
+    "estoppel_active": false
   },
   {
     "id": "e9b9b4f3-ea04-4776-ba1f-95dd12f15a26",
@@ -1505,35 +1767,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:10:53.854Z"
+    "created_at": "2026-11-10T09:10:53.854Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794301853854",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:10:53.854Z"
+    "created_at": "2026-11-10T09:10:53.854Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794301853852",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:10:53.852Z"
+    "created_at": "2026-11-10T09:10:53.852Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794301853847",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:10:53.847Z"
+    "created_at": "2026-11-10T09:10:53.847Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794301853830",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T09:10:53.830Z"
+    "created_at": "2026-11-10T09:10:53.830Z",
+    "estoppel_active": false
   },
   {
     "id": "21538d75-8c76-452f-923d-43ed5765eae8",
@@ -1569,35 +1836,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:12:29.957Z"
+    "created_at": "2026-11-10T08:12:29.957Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794298349956",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:12:29.956Z"
+    "created_at": "2026-11-10T08:12:29.956Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794298349955",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:12:29.955Z"
+    "created_at": "2026-11-10T08:12:29.955Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794298349954",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:12:29.954Z"
+    "created_at": "2026-11-10T08:12:29.954Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794298349941",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:12:29.941Z"
+    "created_at": "2026-11-10T08:12:29.941Z",
+    "estoppel_active": false
   },
   {
     "id": "d72d9daa-68d4-4790-86e1-ac7b7a5c2181",
@@ -1633,35 +1905,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:10:13.348Z"
+    "created_at": "2026-11-10T08:10:13.348Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794298213346",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:10:13.346Z"
+    "created_at": "2026-11-10T08:10:13.346Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794298213345",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:10:13.345Z"
+    "created_at": "2026-11-10T08:10:13.345Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794298213343",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:10:13.343Z"
+    "created_at": "2026-11-10T08:10:13.343Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794298213330",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T08:10:13.330Z"
+    "created_at": "2026-11-10T08:10:13.330Z",
+    "estoppel_active": false
   },
   {
     "id": "a99fba00-cef7-4f72-891e-3c163721debb",
@@ -1697,35 +1974,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T06:14:27.361Z"
+    "created_at": "2026-11-10T06:14:27.361Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794291267360",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T06:14:27.360Z"
+    "created_at": "2026-11-10T06:14:27.360Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794291267359",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T06:14:27.359Z"
+    "created_at": "2026-11-10T06:14:27.359Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794291267358",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T06:14:27.358Z"
+    "created_at": "2026-11-10T06:14:27.358Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794291267343",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-10T06:14:27.343Z"
+    "created_at": "2026-11-10T06:14:27.343Z",
+    "estoppel_active": false
   },
   {
     "id": "c742215c-5266-4982-87b7-0dd9c9ce44af",
@@ -1761,35 +2043,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:14:46.419Z"
+    "created_at": "2026-11-09T11:14:46.419Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794222886419",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:14:46.419Z"
+    "created_at": "2026-11-09T11:14:46.419Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794222886418",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:14:46.418Z"
+    "created_at": "2026-11-09T11:14:46.418Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794222886417",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:14:46.417Z"
+    "created_at": "2026-11-09T11:14:46.417Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794222886406",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:14:46.406Z"
+    "created_at": "2026-11-09T11:14:46.406Z",
+    "estoppel_active": false
   },
   {
     "id": "1479e1db-fd53-4e88-94c7-c188c923091c",
@@ -1825,35 +2112,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:58.350Z"
+    "created_at": "2026-11-09T11:13:58.350Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794222838350",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:58.350Z"
+    "created_at": "2026-11-09T11:13:58.350Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794222838348",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:58.348Z"
+    "created_at": "2026-11-09T11:13:58.348Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794222838347",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:58.347Z"
+    "created_at": "2026-11-09T11:13:58.347Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794222838332",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:58.332Z"
+    "created_at": "2026-11-09T11:13:58.332Z",
+    "estoppel_active": false
   },
   {
     "id": "1ae940ca-24d6-4012-bab9-d4e9e3744f9f",
@@ -1889,35 +2181,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:21.904Z"
+    "created_at": "2026-11-09T11:13:21.904Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794222801903",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:21.903Z"
+    "created_at": "2026-11-09T11:13:21.903Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794222801902",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:21.902Z"
+    "created_at": "2026-11-09T11:13:21.902Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794222801895",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:21.895Z"
+    "created_at": "2026-11-09T11:13:21.895Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794222801887",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T11:13:21.887Z"
+    "created_at": "2026-11-09T11:13:21.887Z",
+    "estoppel_active": false
   },
   {
     "id": "0f2e7a19-072c-4ad3-9c38-15945551db15",
@@ -1953,35 +2250,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T10:59:39.723Z"
+    "created_at": "2026-11-09T10:59:39.723Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794221979722",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T10:59:39.722Z"
+    "created_at": "2026-11-09T10:59:39.722Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794221979722",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T10:59:39.722Z"
+    "created_at": "2026-11-09T10:59:39.722Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794221979718",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T10:59:39.718Z"
+    "created_at": "2026-11-09T10:59:39.718Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794221979711",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T10:59:39.711Z"
+    "created_at": "2026-11-09T10:59:39.711Z",
+    "estoppel_active": false
   },
   {
     "id": "1bea18ba-ec76-42a8-b72c-ac7344f042bd",
@@ -2015,35 +2317,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:44:59.530Z"
+    "created_at": "2026-11-09T04:44:59.530Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794199499530",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:44:59.530Z"
+    "created_at": "2026-11-09T04:44:59.530Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794199499528",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:44:59.528Z"
+    "created_at": "2026-11-09T04:44:59.528Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794199499527",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:44:59.527Z"
+    "created_at": "2026-11-09T04:44:59.527Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794199499514",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:44:59.514Z"
+    "created_at": "2026-11-09T04:44:59.514Z",
+    "estoppel_active": false
   },
   {
     "id": "ad9208ff-5d12-48ec-881c-1f1519ba07a2",
@@ -2077,35 +2384,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:43:39.244Z"
+    "created_at": "2026-11-09T04:43:39.244Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794199419242",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:43:39.242Z"
+    "created_at": "2026-11-09T04:43:39.242Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794199419242",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:43:39.242Z"
+    "created_at": "2026-11-09T04:43:39.242Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794199419238",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:43:39.238Z"
+    "created_at": "2026-11-09T04:43:39.238Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794199419219",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-09T04:43:39.219Z"
+    "created_at": "2026-11-09T04:43:39.219Z",
+    "estoppel_active": false
   },
   {
     "id": "f748f435-b9cb-4ccf-85fa-21a14ac9538f",
@@ -2139,35 +2451,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:33:54.695Z"
+    "created_at": "2026-11-08T11:33:54.695Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794137634694",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:33:54.694Z"
+    "created_at": "2026-11-08T11:33:54.694Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794137634689",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:33:54.689Z"
+    "created_at": "2026-11-08T11:33:54.689Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794137634687",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:33:54.687Z"
+    "created_at": "2026-11-08T11:33:54.687Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794137634675",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:33:54.675Z"
+    "created_at": "2026-11-08T11:33:54.675Z",
+    "estoppel_active": false
   },
   {
     "id": "56b9c1bc-b29a-4fa3-b77c-a14649f75bee",
@@ -2201,35 +2518,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:02:25.215Z"
+    "created_at": "2026-11-08T11:02:25.215Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794135745214",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:02:25.214Z"
+    "created_at": "2026-11-08T11:02:25.214Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794135745214",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:02:25.214Z"
+    "created_at": "2026-11-08T11:02:25.214Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794135745209",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:02:25.209Z"
+    "created_at": "2026-11-08T11:02:25.209Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794135745201",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T11:02:25.201Z"
+    "created_at": "2026-11-08T11:02:25.201Z",
+    "estoppel_active": false
   },
   {
     "id": "4ce7a912-b56f-4197-9aa8-bcf3fb68be2a",
@@ -2263,60 +2585,40 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T10:47:19.653Z"
+    "created_at": "2026-11-08T10:47:19.653Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794134839653",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T10:47:19.653Z"
+    "created_at": "2026-11-08T10:47:19.653Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794134839652",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T10:47:19.652Z"
+    "created_at": "2026-11-08T10:47:19.652Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794134839651",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T10:47:19.651Z"
+    "created_at": "2026-11-08T10:47:19.651Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794134839636",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T10:47:19.636Z"
-  },
-  {
-    "id": "wal_test_crdt_1",
-    "phone_number": "+919876543210",
-    "worker_name": "Laborer",
-    "latitude": null,
-    "longitude": null,
-    "message_type": "text",
-    "raw_message": "Offline WAL Punch at Delta Test Vault",
-    "estimated_wage": 600,
-    "agreed_wage": 600,
-    "actual_wage_earned": 600,
-    "hours_worked": 8,
-    "created_at": "2026-11-08T04:50:00.000Z",
-    "check_in_time": "2026-11-08T04:50:00.000Z",
-    "date": "2026-11-08",
-    "location_name": "Delta Test Vault",
-    "status": "pending",
-    "verification_status": "location_submitted",
-    "verification_token": "SHP-5984-D26F",
-    "token_hash": "fcd7f3b92c72e5229448325008b2aa2b1c0b9d67f2ade5f6a15daa23166d1662",
-    "dispute_window_expires_at": "2026-11-08T06:50:00.000Z",
-    "estoppel_active": false,
-    "gps_accuracy_meters": 5.4,
-    "is_demo": false
+    "created_at": "2026-11-08T10:47:19.636Z",
+    "estoppel_active": false
   },
   {
     "id": "55f3c88d-f3cf-48df-9106-9a1c12a0fc8e",
@@ -2377,140 +2679,185 @@
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:56:59.042Z"
+    "created_at": "2026-11-08T04:56:59.042Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794113819041",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:56:59.041Z"
+    "created_at": "2026-11-08T04:56:59.041Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794113819041",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:56:59.041Z"
+    "created_at": "2026-11-08T04:56:59.041Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794113819039",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:56:59.039Z"
+    "created_at": "2026-11-08T04:56:59.039Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794113819013",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:56:59.013Z"
+    "created_at": "2026-11-08T04:56:59.013Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_4_1794113742287",
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:55:42.287Z"
+    "created_at": "2026-11-08T04:55:42.287Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794113742287",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:55:42.287Z"
+    "created_at": "2026-11-08T04:55:42.287Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794113742286",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:55:42.286Z"
+    "created_at": "2026-11-08T04:55:42.286Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794113742284",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:55:42.284Z"
+    "created_at": "2026-11-08T04:55:42.284Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794113742265",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-08T04:55:42.265Z"
+    "created_at": "2026-11-08T04:55:42.265Z",
+    "estoppel_active": false
+  },
+  {
+    "id": "wal_test_crdt_1",
+    "phone_number": "+919876543210",
+    "worker_name": "Laborer",
+    "latitude": null,
+    "longitude": null,
+    "message_type": "text",
+    "raw_message": "Offline WAL Punch at Delta Test Vault",
+    "estimated_wage": 600,
+    "agreed_wage": 600,
+    "actual_wage_earned": 600,
+    "hours_worked": 8,
+    "created_at": "2026-11-08T04:50:00.000Z",
+    "check_in_time": "2026-11-08T04:50:00.000Z",
+    "date": "2026-11-08",
+    "location_name": "Delta Test Vault",
+    "status": "pending",
+    "verification_status": "location_submitted",
+    "verification_token": "SHP-5984-D26F",
+    "token_hash": "fcd7f3b92c72e5229448325008b2aa2b1c0b9d67f2ade5f6a15daa23166d1662",
+    "dispute_window_expires_at": "2026-11-08T06:50:00.000Z",
+    "estoppel_active": false,
+    "gps_accuracy_meters": 5.4,
+    "is_demo": false
   },
   {
     "id": "concur_test_4_1794064011583",
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T15:06:51.583Z"
+    "created_at": "2026-11-07T15:06:51.583Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794064011583",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T15:06:51.583Z"
+    "created_at": "2026-11-07T15:06:51.583Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794064011582",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T15:06:51.582Z"
+    "created_at": "2026-11-07T15:06:51.582Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794064011580",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T15:06:51.580Z"
+    "created_at": "2026-11-07T15:06:51.580Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794064011566",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T15:06:51.566Z"
+    "created_at": "2026-11-07T15:06:51.566Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_4_1794062181642",
     "phone_number": "+91987654324",
     "verification_token": "SHP-TEST-4",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T14:36:21.642Z"
+    "created_at": "2026-11-07T14:36:21.642Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_3_1794062181641",
     "phone_number": "+91987654323",
     "verification_token": "SHP-TEST-3",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T14:36:21.641Z"
+    "created_at": "2026-11-07T14:36:21.641Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_2_1794062181641",
     "phone_number": "+91987654322",
     "verification_token": "SHP-TEST-2",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T14:36:21.641Z"
+    "created_at": "2026-11-07T14:36:21.641Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_1_1794062181638",
     "phone_number": "+91987654321",
     "verification_token": "SHP-TEST-1",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T14:36:21.638Z"
+    "created_at": "2026-11-07T14:36:21.638Z",
+    "estoppel_active": false
   },
   {
     "id": "concur_test_0_1794062181613",
     "phone_number": "+91987654320",
     "verification_token": "SHP-TEST-0",
     "estimated_wage": 600,
-    "created_at": "2026-11-07T14:36:21.613Z"
+    "created_at": "2026-11-07T14:36:21.613Z",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793882290549_hd71",
@@ -2523,7 +2870,8 @@
     "created_at": "2026-11-05T12:38:10.549Z",
     "location_name": "Azadpur Mandi Yard Gate 3, Delhi",
     "status": "verified",
-    "verification_token": "SS-TEL-2026-3210-4EA9"
+    "verification_token": "SS-TEL-2026-3210-4EA9",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793805956118_5z03",
@@ -2536,7 +2884,8 @@
     "created_at": "2026-11-04T15:25:56.118Z",
     "location_name": "Peenya Industrial Area, Bengaluru",
     "status": "verified",
-    "verification_token": "SS-TEL-2026-3210-43D3"
+    "verification_token": "SS-TEL-2026-3210-43D3",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793805015537_c9aj",
@@ -2549,7 +2898,8 @@
     "created_at": "2026-11-04T15:10:15.537Z",
     "location_name": "Azadpur Mandi Wholesale Hub",
     "status": "verified",
-    "verification_token": "SS-TEL-2026-3210-25BA"
+    "verification_token": "SS-TEL-2026-3210-25BA",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793804607690_uv0s",
@@ -2562,7 +2912,8 @@
     "created_at": "2026-11-04T15:03:27.691Z",
     "location_name": "Peenya Industrial Area Line 12, Bengaluru (ಕರ್ನಾಟಕ)",
     "status": "verified",
-    "verification_token": "SS-TEL-2026-7654-A6BD"
+    "verification_token": "SS-TEL-2026-7654-A6BD",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793804522480_0a77",
@@ -2575,7 +2926,8 @@
     "created_at": "2026-11-04T15:02:02.480Z",
     "location_name": "Peenya Industrial Area Line 12, Bengaluru (ಕರ್ನಾಟಕ)",
     "status": "verified",
-    "verification_token": "SS-TEL-2026-3210-F19F"
+    "verification_token": "SS-TEL-2026-3210-F19F",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793804496925_wxxk",
@@ -2588,7 +2940,8 @@
     "created_at": "2026-11-04T15:01:36.925Z",
     "location_name": "Peenya Industrial Line 12, Bengaluru (Bengaluru/ಕನ್ನಡ)",
     "status": "verified",
-    "verification_token": "SS-TEL-2026-3210-8A89"
+    "verification_token": "SS-TEL-2026-3210-8A89",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793804303040_7oqf",
@@ -2601,7 +2954,8 @@
     "created_at": "2026-11-04T14:58:23.040Z",
     "location_name": "Peenya Industrial Line 12, Bengaluru",
     "status": "verified",
-    "verification_token": "SS-TEL-2026-3210-CFE7"
+    "verification_token": "SS-TEL-2026-3210-CFE7",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793720001535_cqve",
@@ -2614,7 +2968,8 @@
     "created_at": "2026-11-03T15:33:21.535Z",
     "location_name": "Dispute Filed vs Sharma Construction",
     "status": "disputed",
-    "verification_token": "DISP-2026-9925"
+    "verification_token": "DISP-2026-9925",
+    "estoppel_active": false
   },
   {
     "id": "rec_1793718080602_65ag",
@@ -2627,7 +2982,8 @@
     "created_at": "2026-11-03T15:01:20.602Z",
     "location_name": "WhatsApp GPS Site (28.7159, 77.1691)",
     "status": "verified",
-    "verification_token": "SS-WA-2026-6655-381A"
+    "verification_token": "SS-WA-2026-6655-381A",
+    "estoppel_active": false
   },
   {
     "id": "rec_89f1a23e",
@@ -2641,7 +2997,8 @@
     "worker_name": "Rameshwar Yadav",
     "location_name": "Azadpur Mandi Wholesale Hub, North Delhi",
     "status": "verified",
-    "verification_token": "SS-DEL-2026-0891A"
+    "verification_token": "SS-DEL-2026-0891A",
+    "estoppel_active": false
   },
   {
     "id": "rec_76b4c12d",
@@ -2655,7 +3012,8 @@
     "worker_name": "Bablu Kumar",
     "location_name": "Dharavi Transit Camp Site, Mumbai",
     "status": "verified",
-    "verification_token": "SS-MUM-2026-7641B"
+    "verification_token": "SS-MUM-2026-7641B",
+    "estoppel_active": false
   },
   {
     "id": "rec_54d9e87f",
@@ -2669,7 +3027,8 @@
     "worker_name": "Suresh Paswan",
     "location_name": "Peenya Fabrication Hub, Bengaluru",
     "status": "verified",
-    "verification_token": "SS-BLR-2026-5498E"
+    "verification_token": "SS-BLR-2026-5498E",
+    "estoppel_active": false
   },
   {
     "id": "rec_43a8b76c",
@@ -2683,7 +3042,8 @@
     "worker_name": "Dharmendra Bind",
     "location_name": "Gomti Nagar Extension, Lucknow",
     "status": "verified",
-    "verification_token": "SS-LKO-2026-4387B"
+    "verification_token": "SS-LKO-2026-4387B",
+    "estoppel_active": false
   },
   {
     "id": "rec_32c7a65b",
@@ -2697,6 +3057,7 @@
     "worker_name": "Rameshwar Yadav",
     "location_name": "Azadpur Mandi Gate 2, Delhi",
     "status": "verified",
-    "verification_token": "SS-DEL-2026-0890A"
+    "verification_token": "SS-DEL-2026-0890A",
+    "estoppel_active": false
   }
 ]

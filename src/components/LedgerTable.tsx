@@ -141,7 +141,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
 
       {/* Header */}
       <div
-        className={`flex flex-col md:flex-row md:items-center md:justify-between gap-3 ${
+        className={`flex flex-wrap items-center justify-between gap-3 ${
           isMinimized ? 'mb-0 pb-0' : 'mb-5 border-b border-[#D8CCB9] pb-4'
         }`}
       >
@@ -187,7 +187,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
+        <div className="flex items-center gap-2 flex-wrap">
           {!isMinimized && (
             <>
               {/* Search Input */}
@@ -253,13 +253,13 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
         <table className="w-full text-left text-xs sm:text-sm border-collapse">
           <thead>
             <tr className="bg-[#1E7587] text-[#FFFFFF] font-bold border-b-2 border-[#232B28] micro-label">
-              <th className="py-3.5 px-3.5 whitespace-nowrap">Slip No.</th>
-              <th className="py-3.5 px-3.5 whitespace-nowrap">Date &amp; Time</th>
-              <th className="py-3.5 px-3.5 whitespace-nowrap">Worker Phone</th>
-              <th className="py-3.5 px-3.5 whitespace-nowrap">Work Place</th>
-              <th className="py-3.5 px-3.5 text-right whitespace-nowrap">Daily Wage</th>
-              <th className="py-3.5 px-3.5 text-center whitespace-nowrap">Status (स्थिति)</th>
-              <th className="py-3.5 px-3.5 text-center whitespace-nowrap">Open Slip</th>
+              <th className="py-3.5 px-2 whitespace-nowrap">Slip No.</th>
+              <th className="py-3.5 px-2 whitespace-nowrap">Date &amp; Time</th>
+              <th className="py-3.5 px-2 whitespace-nowrap">Worker Phone</th>
+              <th className="py-3.5 px-2 whitespace-nowrap">Work Place</th>
+              <th className="py-3.5 px-2 text-right whitespace-nowrap">Daily Wage</th>
+              <th className="py-3.5 px-2 text-center whitespace-nowrap">Status (स्थिति)</th>
+              <th className="py-3.5 px-2 text-center whitespace-nowrap">Open Slip</th>
             </tr>
           </thead>
           <tbody className="text-[#19231F]">
@@ -281,7 +281,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
                         <button
                           type="button"
                           onClick={() => setSearchTerm('')}
-                          className="civic-btn-secondary px-3.5 py-2 text-xs font-bold cursor-pointer"
+                          className="civic-btn-secondary px-2.5 py-2 text-xs font-bold cursor-pointer"
                         >
                           Clear Filter
                         </button>
@@ -310,23 +310,23 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
                     key={log.id}
                     className="odd:bg-[#FFFDF8] even:bg-[#F4EDE0] border-b border-[#D8CCB9] last:border-b-0 hover:bg-[#E9DFCF]/60 transition-colors duration-150 font-medium group"
                   >
-                    <td className="py-3.5 px-3.5 doc-ref-num font-bold text-[#1E7587] whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
+                    <td className="py-3 px-2 doc-ref-num font-bold text-[#1E7587] whitespace-nowrap">
+                      <div className="flex items-center gap-1">
                         <span>#{log.verification_token}</span>
                         {log.is_demo && (
-                          <span className="text-[9px] bg-[#E8C547] text-[#19231F] border border-[#232B28] px-1.5 py-0.5 rounded font-black">
+                          <span className="text-[9px] bg-[#E8C547] text-[#19231F] border border-[#232B28] px-1 py-0.5 rounded font-black">
                             SAMPLE
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-3.5 px-3.5 whitespace-nowrap doc-ref-num text-[#526057]">
+                    <td className="py-3 px-2 whitespace-nowrap text-xs font-mono text-[#526057]">
                       {formatISTDateTime(log.created_at)}
                     </td>
-                    <td className="py-3.5 px-3.5 font-bold font-mono whitespace-nowrap text-[#19231F]">
+                    <td className="py-3 px-2 text-xs font-bold font-mono whitespace-nowrap text-[#19231F]">
                       {log.phone_number}
                     </td>
-                    <td className="py-3.5 px-3.5 min-w-[170px] max-w-xs text-[#19231F] leading-snug">
+                    <td className="py-3 px-2 min-w-[130px] max-w-[210px] text-[#19231F] leading-snug">
                       <div className="flex items-start gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-[#CB382D] shrink-0 mt-0.5" />
                         <div className="min-w-0">
@@ -334,8 +334,8 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
                             {log.location_name || log.raw_message}
                           </span>
                           {log.latitude !== null && log.longitude !== null && !isNaN(Number(log.latitude)) && (
-                            <div className="text-[10px] font-mono font-bold text-[#1B4332] flex items-center gap-1.5 mt-0.5 flex-wrap">
-                              <span>{Number(log.latitude).toFixed(6)}°, {Number(log.longitude).toFixed(6)}°</span>
+                            <div className="text-[10px] font-mono font-bold text-[#1B4332] flex items-center gap-1 mt-0.5 flex-wrap">
+                              <span>{Number(log.latitude).toFixed(5)}°, {Number(log.longitude).toFixed(5)}°</span>
                               <span className="bg-[#E5EAF5] text-[#172B63] px-1 rounded text-[9px] border border-[#172B63]/30">
                                 ±{log.gps_accuracy_meters ? `${log.gps_accuracy_meters.toFixed(1)}m` : '4.5m'}
                               </span>
@@ -347,10 +347,10 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-3.5 text-right font-black text-[#1B4332] font-mono text-sm sm:text-base whitespace-nowrap tabular-nums">
+                    <td className="py-3 px-2 text-right font-black text-[#1B4332] font-mono text-xs sm:text-sm whitespace-nowrap tabular-nums">
                       ₹{(log.actual_wage_earned ?? log.estimated_wage ?? 600).toFixed(2)}
                     </td>
-                    <td className="py-3.5 px-3.5 text-center whitespace-nowrap">
+                    <td className="py-3 px-2 text-center whitespace-nowrap">
                       {status === 'attendance_acknowledged' && (
                         <span className={`stamp-acknowledged ${animateStamp ? 'stamp-animate' : ''}`}>
                           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -380,7 +380,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-3.5 text-center whitespace-nowrap">
+                    <td className="py-3 px-2 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center gap-1.5 flex-wrap">
                         {/* Employer Acknowledgement / Dispute buttons */}
                         {(userRole === 'employer' || userRole === 'administrator') && isPending && onAttendanceAction && (
