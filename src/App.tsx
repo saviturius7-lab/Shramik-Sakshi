@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   WorkLog,
   UserRole,
@@ -41,6 +41,13 @@ import { TutorialModal } from './components/TutorialModal';
 import { AndroidInstallModal } from './components/AndroidInstallModal';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { FirebaseProvider, useFirebase } from './context/FirebaseContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import {
+  pushReplicaSnapshotToFirestore,
+  scheduleCloudPush,
+  startFirestoreCloudSync,
+} from './services/cloudFirestoreSync';
 import { fetchWithAuth, obtainAuthSession, clearAuthSession } from './services/auth';
 import { CheckSquare, ListFilter, UserCheck, Map, LayoutGrid, Building2, Award, HardHat, ClipboardCheck, Smartphone } from 'lucide-react';
 
@@ -52,6 +59,8 @@ type ActiveViewTab = 'all' | 'attendance' | 'register' | 'worker' | 'map' | 'com
 
 const AppContent: React.FC = () => {
   const { language, t } = useLanguage();
+  const { firebaseUser, isAuthReady, setCloudStats } = useFirebase();
+  const lastMeshBridgeAtRef = useRef<number>(0);
   const [logs, setLogs] = useState<WorkLog[]>([]);
   const [workersRegistry, setWorkersRegistry] = useState<RegisteredLabour[]>(() => getStoredLabourers());
   const [retentionHolds, setRetentionHolds] = useState<RetentionHoldRecord[]>(() => getStoredRetentionHolds());
@@ -187,6 +196,52 @@ const AppContent: React.FC = () => {
     };
   }, [userRole]);
 
+  // Real-Time Cloud Firestore Convergence (bridges Web browser, PWA, and Native Android APK)
+  useEffect(() => {
+    if (!isAuthReady || !firebaseUser) return;
+    let active = true;
+
+    const stopCloudSync = startFirestoreCloudSync(
+      firebaseUser,
+      userRole,
+      (snap) => {
+        if (!active) return;
+        applyConvergedSnapshot(snap);
+      },
+      (partialStats) => {
+        if (!active) return;
+        setCloudStats((prev) => ({ ...prev, ...partialStats }));
+      },
+      () => {
+        if (!active) return;
+        const now = Date.now();
+        if (now - lastMeshBridgeAtRef.current > 3500) {
+          lastMeshBridgeAtRef.current = now;
+          convergeWithMesh(userRole).catch(() => {});
+        }
+      }
+    );
+
+    return () => {
+      active = false;
+      stopCloudSync();
+    };
+  }, [isAuthReady, firebaseUser, userRole, setCloudStats]);
+
+  // Push local changes to Cloud Firestore automatically when signed in
+  useEffect(() => {
+    if (!isAuthReady || !firebaseUser) return;
+    if (logs.length === 0 && workersRegistry.length === 0 && siteOffers.length === 0 && retentionHolds.length === 0) {
+      return;
+    }
+    scheduleCloudPush(firebaseUser, {
+      logs,
+      workers: workersRegistry,
+      offers: siteOffers,
+      holds: retentionHolds,
+    });
+  }, [isAuthReady, firebaseUser, logs, workersRegistry, siteOffers, retentionHolds]);
+
   const handleRequestRoleSwitch = (targetRole: UserRole) => {
     if (targetRole === 'administrator' && !isAdminUnlocked) {
       setIsAdminLockOpen(true);
@@ -208,8 +263,26 @@ const AppContent: React.FC = () => {
   };
 
   const handleRefresh = async () => {
-    await Promise.all([fetchLogs(), fetchEnterpriseState(), convergeWithMesh(userRole).then((s) => s && applyConvergedSnapshot(s))]);
-    triggerToast('✓ Register converged across connected peer devices.');
+    const tasks: Array<Promise<unknown>> = [
+      fetchLogs(),
+      fetchEnterpriseState(),
+      convergeWithMesh(userRole).then((s) => s && applyConvergedSnapshot(s)),
+    ];
+    if (firebaseUser) {
+      tasks.push(
+        pushReplicaSnapshotToFirestore(
+          firebaseUser,
+          { logs, workers: workersRegistry, offers: siteOffers, holds: retentionHolds },
+          (partial) => setCloudStats((prev) => ({ ...prev, ...partial }))
+        )
+      );
+    }
+    await Promise.all(tasks);
+    triggerToast(
+      firebaseUser
+        ? '✓ Register converged across Cloud Firestore & peer devices.'
+        : '✓ Register converged across connected peer devices.'
+    );
   };
 
   const handleResetData = async () => {
@@ -912,9 +985,13 @@ const AppContent: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <LanguageProvider>
-      <AppContent />
-    </LanguageProvider>
+    <ErrorBoundary>
+      <LanguageProvider>
+        <FirebaseProvider>
+          <AppContent />
+        </FirebaseProvider>
+      </LanguageProvider>
+    </ErrorBoundary>
   );
 };
 

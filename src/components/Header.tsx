@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { RefreshCw, Globe, ShieldCheck, Printer, Volume2, VolumeX, CheckCircle2, Smartphone, UserPlus, LogIn, Lock, Unlock } from 'lucide-react';
+import { RefreshCw, Globe, ShieldCheck, Printer, Volume2, VolumeX, CheckCircle2, Smartphone, UserPlus, LogIn, Lock, Unlock, Cloud } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useFirebaseOptional } from '../context/FirebaseContext';
 import { SupportedLanguage, UserRole, SignedInAccount } from '../types';
 import { speakText, stopSpeaking } from '../utils/speech';
 
@@ -47,6 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
 
   const { language, setLanguage, t } = useLanguage();
+  const firebase = useFirebaseOptional();
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   const handlePrint = () => {
@@ -133,6 +135,40 @@ export const Header: React.FC<HeaderProps> = ({
               </>
             )}
           </button>
+
+          {/* Shared Cloud Firestore Connection Button (Web + Android App Sync) */}
+          {firebase && (
+            <button
+              type="button"
+              disabled={firebase.isSigningIn}
+              onClick={() => {
+                if (firebase.firebaseUser) {
+                  onOpenSignIn?.();
+                } else {
+                  firebase.signInWithGoogle(userRole);
+                }
+              }}
+              className={`min-h-[44px] px-3 py-2 rounded-xl border-2 border-[#232B28] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_#232B28] transition-all ${
+                firebase.firebaseUser
+                  ? 'bg-[#E8F5E9] hover:bg-[#D9E6A5] text-[#1B4332]'
+                  : 'bg-[#1E7587] hover:bg-[#172B63] text-[#FFFFFF]'
+              }`}
+              title={
+                firebase.firebaseUser
+                  ? `Connected to shared Cloud Firestore (${firebase.firebaseUser.email || 'Google Account'})`
+                  : 'Connect Google Account to sync records across Web & Android App via Cloud Firestore'
+              }
+            >
+              <Cloud className={`w-4 h-4 ${firebase.firebaseUser ? 'text-[#1B4332]' : 'text-[#E8C547]'}`} />
+              <span>
+                {firebase.isSigningIn
+                  ? 'Connecting...'
+                  : firebase.firebaseUser
+                  ? `Cloud Live: ${(firebase.firebaseUser.displayName || firebase.firebaseUser.email || 'Synced').split(' ')[0]}`
+                  : 'Connect Cloud Sync'}
+              </span>
+            </button>
+          )}
 
           {/* Sign In / Active Account Button */}
           {onOpenSignIn && (

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { WifiOff, RefreshCw, Server } from 'lucide-react';
+import { WifiOff, RefreshCw, Server, Cloud } from 'lucide-react';
 import { subscribeToSyncState, drainOfflineSyncQueue, SyncState, getPendingOfflineRegistrations } from '../services/storage';
 import { syncWalDeltaBatch, getPendingWalRecords } from '../services/offlineWal';
-import { fetchWithAuth } from '../services/auth';
 import { convergeWithMesh, MeshConnectionState, subscribeToMeshState } from '../services/replicaSyncClient';
+import { useFirebaseOptional } from '../context/FirebaseContext';
 import { UserRole } from '../types';
 import { Illustration } from './illustrations/Illustration';
 
@@ -18,6 +18,7 @@ export const NetworkSyncRibbon: React.FC<NetworkSyncRibbonProps> = ({
   onSyncCompleted,
   onOpenMeshModal,
 }) => {
+  const firebase = useFirebaseOptional();
   const [syncState, setSyncState] = useState<SyncState>({
     status: typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'online',
     pendingCount: 0,
@@ -67,10 +68,11 @@ export const NetworkSyncRibbon: React.FC<NetworkSyncRibbonProps> = ({
     const walResult = await syncWalDeltaBatch();
     const queueResult = await drainOfflineSyncQueue(userRole);
     const meshSnap = await convergeWithMesh((userRole as UserRole) || 'worker');
+    const cloudWrites = firebase?.firebaseUser ? await firebase.pushCloudNow() : 0;
     await refreshWalCount();
     setIsDraining(false);
 
-    if ((walResult.synced > 0 || queueResult.syncedCount > 0 || meshSnap) && onSyncCompleted) {
+    if ((walResult.synced > 0 || queueResult.syncedCount > 0 || meshSnap || cloudWrites > 0) && onSyncCompleted) {
       onSyncCompleted();
     }
   };
@@ -149,22 +151,45 @@ export const NetworkSyncRibbon: React.FC<NetworkSyncRibbonProps> = ({
       {(status === 'synced' || status === 'online') && (
         <div className="bg-[#FFFDF8] border-2 border-[#232B28] rounded-xl px-4 py-2 shadow-[2px_2px_0px_#232B28] flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#19231F]">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`w-2.5 h-2.5 rounded-full border border-[#232B28] shrink-0 ${meshState?.wsConnected ? 'bg-[#1B4332] animate-pulse' : 'bg-[#1E7587]'}`} />
+            <span className={`w-2.5 h-2.5 rounded-full border border-[#232B28] shrink-0 ${meshState?.wsConnected || firebase?.firebaseUser ? 'bg-[#1B4332] animate-pulse' : 'bg-[#1E7587]'}`} />
             <span className="font-bold text-[#19231F] tracking-wide flex items-center gap-2 flex-wrap">
-              <span>{meshState?.wsConnected ? 'Real-Time Mesh Connected' : 'Registry Connected'}</span>
+              <span>
+                {firebase?.firebaseUser
+                  ? 'Cloud Firestore + Mesh Connected'
+                  : meshState?.wsConnected
+                  ? 'Real-Time Mesh Connected'
+                  : 'Registry Connected'}
+              </span>
               <span className="bg-[#1B4332] text-[#FFFFFF] micro-label px-2 py-0.5 rounded">
                 ALL APPS IN SYNC &bull; {meshState?.totalEvents || 0} TRUE-LOG EVENTS
               </span>
+              {firebase?.firebaseUser && (
+                <span className="bg-[#172B63] text-[#FFFDF8] micro-label px-2 py-0.5 rounded">
+                  CLOUD DB: {firebase.cloudStats.cloudDocsSynced} DOCS
+                </span>
+              )}
             </span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            {firebase && !firebase.firebaseUser && (
+              <button
+                type="button"
+                disabled={firebase.isSigningIn}
+                onClick={() => firebase.signInWithGoogle((userRole as UserRole) || 'worker')}
+                className="min-h-[36px] bg-[#172B63] hover:bg-[#1B4332] text-[#FFFFFF] border-2 border-[#232B28] px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                title="Connect Google Account for shared Cloud Firestore Web + Android APK sync"
+              >
+                <Cloud className="w-3.5 h-3.5 text-[#E8C547]" />
+                <span>{firebase.isSigningIn ? 'Connecting...' : 'Connect Cloud DB'}</span>
+              </button>
+            )}
             {onOpenMeshModal && (
               <button
                 type="button"
                 onClick={onOpenMeshModal}
                 className="min-h-[36px] bg-[#F4EDE0] hover:bg-[#D9E6A5] text-[#19231F] border-2 border-[#232B28] px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                title="Inspect this device's decentralized replica node and true event log"
+                title="Inspect Cloud Firestore & peer replica true event log"
               >
                 <Server className="w-3.5 h-3.5 text-[#1E7587]" />
                 <span>

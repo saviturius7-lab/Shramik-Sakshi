@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { X, LogIn, LogOut, UserCheck, KeyRound, WifiOff, UserPlus, Lock, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { X, LogIn, LogOut, UserCheck, KeyRound, WifiOff, UserPlus, Lock, AlertCircle, CheckCircle2, Cloud } from 'lucide-react';
 import { RegisteredLabour, SignedInAccount } from '../types';
+import { useFirebaseOptional } from '../context/FirebaseContext';
 import {
   authenticateWorkerLocally,
   saveActiveSignedInAccount,
@@ -30,6 +31,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
   onOpenRegisterLabour,
   onRequestAdminLock,
 }) => {
+  const firebase = useFirebaseOptional();
   const [phoneNumber, setPhoneNumber] = useState(activeAccount?.phoneNumber || '+91');
   const [pinOrAadhaar, setPinOrAadhaar] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -169,6 +171,60 @@ export const SignInModal: React.FC<SignInModalProps> = ({
         </div>
 
         <div className="p-5 bg-[#FFFDF8] space-y-4">
+          {firebase && (
+            <div className="p-3.5 bg-[#F4EDE0] border-2 border-[#232B28] rounded-xl shadow-[2px_2px_0px_#232B28] space-y-2.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <Cloud className="w-4 h-4 text-[#1E7587] shrink-0" />
+                  <span className="micro-label text-[#172B63]">
+                    SHARED CLOUD LEDGER (WEB + ANDROID APP)
+                  </span>
+                </div>
+                {firebase.firebaseUser && (
+                  <span className="px-2 py-0.5 rounded bg-[#E8F5E9] border border-[#1B4332] text-[10px] font-bold text-[#1B4332]">
+                    CONNECTED • {firebase.cloudStats.cloudDocsSynced} DOCS
+                  </span>
+                )}
+              </div>
+
+              {firebase.firebaseUser ? (
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="text-xs font-bold text-[#19231F] min-w-0 truncate">
+                    {firebase.firebaseUser.displayName || 'Google Cloud User'} &bull;{' '}
+                    <span className="font-mono text-[#1E7587]">{firebase.firebaseUser.email}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => firebase.signOutGoogle()}
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg border-2 border-[#232B28] bg-[#FFFDF8] hover:bg-[#FCE5DF] text-xs font-bold text-[#CB382D] cursor-pointer"
+                  >
+                    Disconnect Cloud
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <p className="text-xs text-[#526057] font-medium leading-snug">
+                    Sign in with Google once to bridge Web browsers and native Android APK users via real-time Cloud Firestore.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={firebase.isSigningIn || isOffline}
+                    onClick={() => firebase.signInWithGoogle('worker')}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border-2 border-[#232B28] bg-[#172B63] hover:bg-[#1B4332] text-[#FFFFFF] text-xs font-extrabold shrink-0 cursor-pointer shadow-[2px_2px_0px_#232B28] disabled:opacity-50"
+                  >
+                    {firebase.isSigningIn ? 'Connecting...' : 'Sign in with Google'}
+                  </button>
+                </div>
+              )}
+
+              {firebase.cloudAuthError && (
+                <div className="text-[11px] font-bold text-[#CB382D]">
+                  {firebase.cloudAuthError}
+                </div>
+              )}
+            </div>
+          )}
+
           {isOffline && (
             <div className="telegram-card p-3 flex items-center gap-2.5 text-xs font-bold text-[#19231F]">
               <WifiOff className="w-4 h-4 text-[#826020] shrink-0" />

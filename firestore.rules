@@ -1,51 +1,454 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default-deny catch-all
     match /{document=**} {
       allow read, write: if false;
     }
 
+    // -------------------------------------------------------------------------
+    // Phase 3: Hardened Primitives
+    // -------------------------------------------------------------------------
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\+]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\+]+$');
     }
-    function incoming() { return request.resource.data; }
-    function existing() { return resource.data; }
-    function isSignedIn() { return request.auth != null; }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
     function isAdmin() {
-      return isSignedIn() && (
+      return isVerifiedUser() && (
         request.auth.token.email == 'saviturius@gmail.com' ||
         request.auth.token.email == 'saviturius7@gmail.com' ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptNumber(data, key) {
+      return !(key in data) || data[key] is number;
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 4: Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'name', 'role', 'phoneNumber', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.role in ['worker', 'employer', 'administrator']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && isOptString(data, 'name', 120)
+        && isOptString(data, 'phoneNumber', 24)
+        && isOptString(data, 'updatedAt', 64);
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedAt'])
+        && data.uid is string && data.uid.size() <= 128
+        && data.email is string && data.email.size() <= 200
+        && data.grantedAt is string && data.grantedAt.size() <= 64;
+    }
+
+    function isValidWorker(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'phoneNumber', 'trade', 'dailyWage',
+          'worksite', 'registeredAt', 'createdByUid', 'ledgerScope'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'phoneNumber', 'trade', 'dailyWage',
+          'worksite', 'registeredAt', 'updatedAt', 'originNodeId',
+          'notes', 'createdByUid', 'ledgerScope'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-\\+]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.phoneNumber is string && data.phoneNumber.size() >= 6 && data.phoneNumber.size() <= 24
+        && data.trade is string && data.trade.size() >= 1 && data.trade.size() <= 120
+        && data.dailyWage is number && data.dailyWage >= 0 && data.dailyWage <= 100000
+        && data.worksite is string && data.worksite.size() >= 1 && data.worksite.size() <= 200
+        && data.registeredAt is string && data.registeredAt.size() <= 64
+        && data.createdByUid is string && data.createdByUid.size() <= 128
+        && data.ledgerScope == 'civic_muster_v1'
+        && isOptString(data, 'updatedAt', 64)
+        && isOptString(data, 'originNodeId', 128)
+        && isOptString(data, 'notes', 400);
+    }
+
+    function isValidAttendanceRecord(data) {
+      return data.keys().hasAll([
+          'id', 'phone_number', 'raw_message', 'status',
+          'verification_status', 'verification_token', 'created_at',
+          'createdByUid', 'ledgerScope'
+        ])
+        && data.keys().hasOnly([
+          'id', 'phone_number', 'worker_name', 'date', 'latitude', 'longitude',
+          'location_name', 'raw_message', 'estimated_wage', 'actual_wage_earned',
+          'amount_paid', 'hours_worked', 'status', 'verification_status',
+          'verification_token', 'check_in_time', 'check_out_time', 'shift_status',
+          'gps_accuracy_meters', 'telemetry_source', 'evidence_grade',
+          'evidence_confidence_score', 'telemetry_sha256', 'estoppel_active',
+          'dispute_case_id', 'verified_at', 'created_at', 'updatedAt',
+          'createdByUid', 'ledgerScope'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-\\+]+$')
+        && data.phone_number is string && data.phone_number.size() >= 6 && data.phone_number.size() <= 24
+        && data.raw_message is string && data.raw_message.size() <= 400
+        && data.status is string && data.status.size() <= 48
+        && data.verification_status is string && data.verification_status.size() <= 48
+        && data.verification_token is string && data.verification_token.size() <= 64
+        && data.created_at is string && data.created_at.size() <= 64
+        && data.createdByUid is string && data.createdByUid.size() <= 128
+        && data.ledgerScope == 'civic_muster_v1'
+        && isOptString(data, 'worker_name', 120)
+        && isOptString(data, 'date', 32)
+        && isOptNumber(data, 'latitude')
+        && isOptNumber(data, 'longitude')
+        && isOptString(data, 'location_name', 240)
+        && isOptNumber(data, 'estimated_wage')
+        && isOptNumber(data, 'actual_wage_earned')
+        && isOptNumber(data, 'amount_paid')
+        && isOptNumber(data, 'hours_worked')
+        && isOptString(data, 'check_in_time', 64)
+        && isOptString(data, 'check_out_time', 64)
+        && isOptString(data, 'shift_status', 48)
+        && isOptNumber(data, 'gps_accuracy_meters')
+        && isOptString(data, 'telemetry_source', 48)
+        && isOptString(data, 'evidence_grade', 48)
+        && isOptNumber(data, 'evidence_confidence_score')
+        && isOptString(data, 'telemetry_sha256', 128)
+        && isOptBool(data, 'estoppel_active')
+        && isOptString(data, 'dispute_case_id', 64)
+        && isOptString(data, 'verified_at', 64)
+        && isOptString(data, 'updatedAt', 64);
+    }
+
+    function isValidSiteOffer(data) {
+      return data.keys().hasAll([
+          'id', 'workerPhone', 'workerName', 'employerName',
+          'projectSite', 'offeredDailyWage', 'durationDays',
+          'status', 'createdAt', 'createdByUid', 'ledgerScope'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workerPhone', 'workerName', 'trade', 'employerName',
+          'projectSite', 'offeredDailyWage', 'durationDays', 'startDate',
+          'status', 'createdAt', 'updatedAt', 'createdByUid', 'ledgerScope'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-\\+]+$')
+        && data.workerPhone is string && data.workerPhone.size() <= 24
+        && data.workerName is string && data.workerName.size() <= 120
+        && data.employerName is string && data.employerName.size() <= 160
+        && data.projectSite is string && data.projectSite.size() <= 200
+        && data.offeredDailyWage is number && data.offeredDailyWage >= 0 && data.offeredDailyWage <= 100000
+        && data.durationDays is number && data.durationDays >= 1 && data.durationDays <= 3650
+        && data.status in ['pending', 'accepted', 'declined']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.createdByUid is string && data.createdByUid.size() <= 128
+        && data.ledgerScope == 'civic_muster_v1'
+        && isOptString(data, 'trade', 120)
+        && isOptString(data, 'startDate', 32)
+        && isOptString(data, 'updatedAt', 64);
+    }
+
+    function isValidRetentionHold(data) {
+      return data.keys().hasAll([
+          'siteKey', 'contractorName', 'held', 'updatedAt',
+          'updatedByRole', 'createdByUid', 'ledgerScope'
+        ])
+        && data.keys().hasOnly([
+          'siteKey', 'contractorName', 'held', 'reason',
+          'updatedAt', 'updatedByRole', 'createdByUid', 'ledgerScope'
+        ])
+        && data.siteKey is string && data.siteKey.size() >= 1 && data.siteKey.size() <= 180
+        && data.contractorName is string && data.contractorName.size() <= 160
+        && data.held is bool
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && data.updatedByRole in ['worker', 'employer', 'administrator']
+        && data.createdByUid is string && data.createdByUid.size() <= 128
+        && data.ledgerScope == 'civic_muster_v1'
+        && isOptString(data, 'reason', 300);
+    }
+
+    function isValidDispute(data) {
+      return data.keys().hasAll([
+          'id', 'workerPhone', 'contractorName', 'claimedAmount',
+          'status', 'createdAt', 'createdByUid', 'ledgerScope'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workerPhone', 'contractorName', 'claimedAmount',
+          'workLocation', 'status', 'assignedTo', 'createdAt',
+          'updatedAt', 'createdByUid', 'ledgerScope'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-\\+]+$')
+        && data.workerPhone is string && data.workerPhone.size() <= 24
+        && data.contractorName is string && data.contractorName.size() <= 160
+        && data.claimedAmount is number && data.claimedAmount >= 0 && data.claimedAmount <= 10000000
+        && data.status in ['registered', 'under_review', 'assigned_to_ngo', 'resolved']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.createdByUid is string && data.createdByUid.size() <= 128
+        && data.ledgerScope == 'civic_muster_v1'
+        && isOptString(data, 'workLocation', 240)
+        && isOptString(data, 'assignedTo', 120)
+        && isOptString(data, 'updatedAt', 64);
+    }
+
+    function isValidReplicaEvent(data) {
+      return data.keys().hasAll([
+          'eventId', 'type', 'originNodeId', 'hlcTimestamp',
+          'lamportClock', 'actorRole', 'eventHash', 'createdByUid', 'ledgerScope'
+        ])
+        && data.keys().hasOnly([
+          'eventId', 'type', 'originNodeId', 'hlcTimestamp',
+          'lamportClock', 'actorPhone', 'actorRole', 'eventHash',
+          'createdByUid', 'ledgerScope'
+        ])
+        && data.eventId is string && data.eventId.size() >= 1 && data.eventId.size() <= 128 && data.eventId.matches('^[a-zA-Z0-9_\\-\\+]+$')
+        && data.type is string && data.type.size() <= 48
+        && data.originNodeId is string && data.originNodeId.size() <= 128
+        && data.hlcTimestamp is string && data.hlcTimestamp.size() <= 80
+        && data.lamportClock is number && data.lamportClock >= 0
+        && data.actorRole in ['worker', 'employer', 'administrator']
+        && data.eventHash is string && data.eventHash.size() <= 128
+        && data.createdByUid is string && data.createdByUid.size() <= 128
+        && data.ledgerScope == 'civic_muster_v1'
+        && isOptString(data, 'actorPhone', 24);
+    }
+
+    function isValidWorkerSummary(data) {
+      return data.keys().hasAll(['phoneNumber', 'totalDays', 'totalEarnings', 'outstandingAmount'])
+        && data.keys().hasOnly([
+          'phoneNumber', 'totalDays', 'totalEarnings', 'totalPaid',
+          'outstandingAmount', 'lastActive', 'lastUpdated',
+          'workerId', 'name', 'trade', 'dailyWage', 'worksite',
+          'registeredAt', 'originNodeId', 'createdByUid', 'ledgerScope'
+        ])
+        && data.phoneNumber is string && data.phoneNumber.size() >= 6 && data.phoneNumber.size() <= 24
+        && data.totalDays is number && data.totalDays >= 0
+        && data.totalEarnings is number && data.totalEarnings >= 0
+        && isOptNumber(data, 'totalPaid')
+        && data.outstandingAmount is number && data.outstandingAmount >= 0
+        && isOptString(data, 'lastActive', 64)
+        && isOptString(data, 'lastUpdated', 64)
+        && isOptString(data, 'workerId', 128)
+        && isOptString(data, 'name', 120)
+        && isOptString(data, 'trade', 120)
+        && isOptNumber(data, 'dailyWage')
+        && isOptString(data, 'worksite', 200)
+        && isOptString(data, 'registeredAt', 64)
+        && isOptString(data, 'originNodeId', 128)
+        && isOptString(data, 'createdByUid', 128)
+        && isOptString(data, 'ledgerScope', 32);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Blocks
+    // -------------------------------------------------------------------------
+    match /test/{docId} {
+      allow get: if isValidId(docId) && isSignedIn();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(adminId) && isAdmin() && isValidAdminRecord(incoming());
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
     match /users/{userId} {
-      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedUser() && (existing().uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && (incoming().role in ['worker', 'employer'] || isAdmin());
+      allow update: if isValidId(userId)
+        && isValidUser(incoming())
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().uid == existing().uid
+            && incoming().email == existing().email
+            && incoming().role == existing().role
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phoneNumber', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /workers/{workerId} {
+      allow get: if isValidId(workerId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && (existing().ledgerScope == 'civic_muster_v1' || isAdmin());
+      allow create: if isValidId(workerId)
+        && isVerifiedUser()
+        && isValidWorker(incoming())
+        && incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(workerId)
+        && isVerifiedUser()
+        && isValidWorker(incoming())
+        && (
+          isAdmin()
+          || (
+            incoming().createdByUid == existing().createdByUid
+            && incoming().id == existing().id
+            && incoming().phoneNumber == existing().phoneNumber
+            && incoming().registeredAt == existing().registeredAt
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'trade', 'dailyWage', 'worksite', 'notes', 'updatedAt', 'originNodeId'])
+          )
+        );
+      allow delete: if isValidId(workerId) && isAdmin();
     }
 
     match /attendance_records/{recordId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isAdmin();
+      allow get: if isValidId(recordId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && (existing().ledgerScope == 'civic_muster_v1' || isAdmin());
+      allow create: if isValidId(recordId)
+        && isVerifiedUser()
+        && isValidAttendanceRecord(incoming())
+        && incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(recordId)
+        && isVerifiedUser()
+        && isValidAttendanceRecord(incoming())
+        && (
+          isAdmin()
+          || (
+            existing().verification_status != 'attendance_acknowledged'
+            && incoming().createdByUid == existing().createdByUid
+            && incoming().id == existing().id
+            && incoming().phone_number == existing().phone_number
+            && incoming().created_at == existing().created_at
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'check_out_time', 'shift_status', 'hours_worked',
+              'actual_wage_earned', 'verification_status', 'status',
+              'verified_at', 'estoppel_active', 'dispute_case_id', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(recordId) && isAdmin();
     }
 
-    match /worker_summaries/{workerPhone} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+    match /site_offers/{offerId} {
+      allow get: if isValidId(offerId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && (existing().ledgerScope == 'civic_muster_v1' || isAdmin());
+      allow create: if isValidId(offerId)
+        && isVerifiedUser()
+        && isValidSiteOffer(incoming())
+        && incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(offerId)
+        && isVerifiedUser()
+        && isValidSiteOffer(incoming())
+        && (
+          isAdmin()
+          || (
+            existing().status == 'pending'
+            && incoming().createdByUid == existing().createdByUid
+            && incoming().id == existing().id
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(offerId) && isAdmin();
     }
 
-    match /ingress_jobs/{jobId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+    match /retention_holds/{siteDocId} {
+      allow get: if isValidId(siteDocId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && (existing().ledgerScope == 'civic_muster_v1' || isAdmin());
+      allow create: if isValidId(siteDocId)
+        && isVerifiedUser()
+        && isValidRetentionHold(incoming())
+        && incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(siteDocId)
+        && isVerifiedUser()
+        && isValidRetentionHold(incoming())
+        && (
+          isAdmin()
+          || (
+            incoming().createdByUid == existing().createdByUid
+            && incoming().siteKey == existing().siteKey
+            && incoming().diff(existing()).affectedKeys().hasOnly(['held', 'reason', 'updatedAt', 'updatedByRole'])
+          )
+        );
+      allow delete: if isValidId(siteDocId) && isAdmin();
     }
 
     match /disputes/{disputeId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isAdmin();
+      allow get: if isValidId(disputeId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && (existing().ledgerScope == 'civic_muster_v1' || isAdmin());
+      allow create: if isValidId(disputeId)
+        && isVerifiedUser()
+        && isValidDispute(incoming())
+        && incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(disputeId)
+        && isVerifiedUser()
+        && isValidDispute(incoming())
+        && (
+          isAdmin()
+          || (
+            existing().status != 'resolved'
+            && incoming().createdByUid == existing().createdByUid
+            && incoming().id == existing().id
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedTo', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(disputeId) && isAdmin();
+    }
+
+    match /replica_events/{eventId} {
+      allow get: if isValidId(eventId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && (existing().ledgerScope == 'civic_muster_v1' || isAdmin());
+      allow create: if isValidId(eventId)
+        && isVerifiedUser()
+        && isValidReplicaEvent(incoming())
+        && incoming().createdByUid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /worker_summaries/{workerPhone} {
+      allow get: if isValidId(workerPhone) && isVerifiedUser();
+      allow list: if isVerifiedUser() && (existing().phoneNumber is string || isAdmin());
+      allow create: if isValidId(workerPhone)
+        && isVerifiedUser()
+        && isValidWorkerSummary(incoming());
+      allow update: if isValidId(workerPhone)
+        && isVerifiedUser()
+        && isValidWorkerSummary(incoming())
+        && incoming().phoneNumber == existing().phoneNumber;
+      allow delete: if isValidId(workerPhone) && isAdmin();
+    }
+
+    match /ingress_jobs/{jobId} {
+      allow get: if isValidId(jobId) && isVerifiedUser();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(jobId) && isAdmin();
+      allow delete: if isValidId(jobId) && isAdmin();
     }
   }
 }

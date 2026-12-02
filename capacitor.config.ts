@@ -10,6 +10,9 @@ const config: CapacitorConfig = {
       'ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app',
       'ais-dev-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app',
       'nominatim.openstreetmap.org',
+      'gen-lang-client-0502150102.firebaseapp.com',
+      'accounts.google.com',
+      'firestore.googleapis.com',
     ],
   },
   android: {

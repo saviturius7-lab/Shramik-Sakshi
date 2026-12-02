@@ -2,52 +2,173 @@
   "entities": {
     "User": {
       "title": "User",
-      "description": "User profile for worker, employer, or administrator",
+      "description": "Cloud-linked user profile for worker, contractor, or administrator",
       "type": "object",
       "properties": {
-        "uid": { "type": "string" },
-        "email": { "type": "string" },
-        "name": { "type": "string" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 120 },
         "role": { "type": "string", "enum": ["worker", "employer", "administrator"] },
-        "phoneNumber": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "phoneNumber": { "type": "string", "maxLength": 24 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
       },
-      "required": ["uid", "email", "role"]
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Worker": {
+      "title": "Worker",
+      "description": "Publicly synced worker muster directory entry shared across connected web and Android nodes (PII credentials stripped)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-\\+]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "phoneNumber": { "type": "string", "maxLength": 24 },
+        "trade": { "type": "string", "maxLength": 120 },
+        "dailyWage": { "type": "number" },
+        "worksite": { "type": "string", "maxLength": 200 },
+        "registeredAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "originNodeId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "ledgerScope": { "type": "string", "enum": ["civic_muster_v1"] }
+      },
+      "required": ["id", "name", "phoneNumber", "trade", "dailyWage", "worksite", "registeredAt", "createdByUid", "ledgerScope"]
     },
     "AttendanceRecord": {
       "title": "AttendanceRecord",
-      "description": "Daily muster attendance record",
+      "description": "Daily muster attendance punch and Section 63 BSA evidentiary slip synced across web and app devices",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "workerId": { "type": "string" },
-        "workerPhone": { "type": "string" },
-        "workerName": { "type": "string" },
-        "date": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-\\+]+$" },
+        "phone_number": { "type": "string", "maxLength": 24 },
+        "worker_name": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 32 },
         "latitude": { "type": "number" },
         "longitude": { "type": "number" },
-        "locationName": { "type": "string" },
-        "hoursWorked": { "type": "number" },
-        "agreedWage": { "type": "number" },
-        "verificationStatus": { "type": "string" },
-        "verificationToken": { "type": "string" },
-        "tokenHash": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "location_name": { "type": "string", "maxLength": 240 },
+        "raw_message": { "type": "string", "maxLength": 400 },
+        "estimated_wage": { "type": "number" },
+        "actual_wage_earned": { "type": "number" },
+        "amount_paid": { "type": "number" },
+        "hours_worked": { "type": "number" },
+        "status": { "type": "string", "maxLength": 48 },
+        "verification_status": { "type": "string", "maxLength": 48 },
+        "verification_token": { "type": "string", "maxLength": 64 },
+        "check_in_time": { "type": "string", "maxLength": 64 },
+        "check_out_time": { "type": "string", "maxLength": 64 },
+        "shift_status": { "type": "string", "maxLength": 48 },
+        "gps_accuracy_meters": { "type": "number" },
+        "telemetry_source": { "type": "string", "maxLength": 48 },
+        "evidence_grade": { "type": "string", "maxLength": 48 },
+        "evidence_confidence_score": { "type": "number" },
+        "telemetry_sha256": { "type": "string", "maxLength": 128 },
+        "estoppel_active": { "type": "boolean" },
+        "dispute_case_id": { "type": "string", "maxLength": 64 },
+        "verified_at": { "type": "string", "maxLength": 64 },
+        "created_at": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "ledgerScope": { "type": "string", "enum": ["civic_muster_v1"] }
       },
-      "required": ["id", "workerPhone", "date", "verificationStatus"]
+      "required": ["id", "phone_number", "raw_message", "status", "verification_status", "verification_token", "created_at", "createdByUid", "ledgerScope"]
+    },
+    "SiteOffer": {
+      "title": "SiteOffer",
+      "description": "Direct contractor deployment job offer synced to worker passbook across web and app",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-\\+]+$" },
+        "workerPhone": { "type": "string", "maxLength": 24 },
+        "workerName": { "type": "string", "maxLength": 120 },
+        "trade": { "type": "string", "maxLength": 120 },
+        "employerName": { "type": "string", "maxLength": 160 },
+        "projectSite": { "type": "string", "maxLength": 200 },
+        "offeredDailyWage": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "ledgerScope": { "type": "string", "enum": ["civic_muster_v1"] }
+      },
+      "required": ["id", "workerPhone", "workerName", "employerName", "projectSite", "offeredDailyWage", "durationDays", "status", "createdAt", "createdByUid", "ledgerScope"]
+    },
+    "RetentionHold": {
+      "title": "RetentionHold",
+      "description": "BOCW Act EPC retention payout hold toggle per worksite",
+      "type": "object",
+      "properties": {
+        "siteKey": { "type": "string", "maxLength": 180 },
+        "contractorName": { "type": "string", "maxLength": 160 },
+        "held": { "type": "boolean" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "updatedByRole": { "type": "string", "enum": ["worker", "employer", "administrator"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "ledgerScope": { "type": "string", "enum": ["civic_muster_v1"] }
+      },
+      "required": ["siteKey", "contractorName", "held", "updatedAt", "updatedByRole", "createdByUid", "ledgerScope"]
+    },
+    "Dispute": {
+      "title": "Dispute",
+      "description": "Wage dispute claim registered on behalf of worker",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-\\+]+$" },
+        "workerPhone": { "type": "string", "maxLength": 24 },
+        "contractorName": { "type": "string", "maxLength": 160 },
+        "claimedAmount": { "type": "number" },
+        "workLocation": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["registered", "under_review", "assigned_to_ngo", "resolved"] },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "ledgerScope": { "type": "string", "enum": ["civic_muster_v1"] }
+      },
+      "required": ["id", "workerPhone", "contractorName", "claimedAmount", "status", "createdAt", "createdByUid", "ledgerScope"]
+    },
+    "ReplicaEvent": {
+      "title": "ReplicaEvent",
+      "description": "Immutable HLC-ordered peer mesh audit event replicated across web and Android devices",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-\\+]+$" },
+        "type": { "type": "string", "maxLength": 48 },
+        "originNodeId": { "type": "string", "maxLength": 128 },
+        "hlcTimestamp": { "type": "string", "maxLength": 80 },
+        "lamportClock": { "type": "number" },
+        "actorPhone": { "type": "string", "maxLength": 24 },
+        "actorRole": { "type": "string", "enum": ["worker", "employer", "administrator"] },
+        "eventHash": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "ledgerScope": { "type": "string", "enum": ["civic_muster_v1"] }
+      },
+      "required": ["eventId", "type", "originNodeId", "hlcTimestamp", "lamportClock", "actorRole", "eventHash", "createdByUid", "ledgerScope"]
     },
     "WorkerSummary": {
       "title": "WorkerSummary",
       "description": "Pre-aggregated CQRS passbook projection for O(1) worker wage balance queries",
       "type": "object",
       "properties": {
-        "phoneNumber": { "type": "string" },
+        "phoneNumber": { "type": "string", "maxLength": 24 },
         "totalDays": { "type": "number" },
         "totalEarnings": { "type": "number" },
         "totalPaid": { "type": "number" },
         "outstandingAmount": { "type": "number" },
-        "lastActive": { "type": "string" },
-        "lastUpdated": { "type": "string" }
+        "lastActive": { "type": "string", "maxLength": 64 },
+        "lastUpdated": { "type": "string", "maxLength": 64 },
+        "workerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "trade": { "type": "string", "maxLength": 120 },
+        "dailyWage": { "type": "number" },
+        "worksite": { "type": "string", "maxLength": 200 },
+        "registeredAt": { "type": "string", "maxLength": 64 },
+        "originNodeId": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "ledgerScope": { "type": "string", "enum": ["civic_muster_v1"] }
       },
       "required": ["phoneNumber", "totalDays", "totalEarnings", "outstandingAmount"]
     },
@@ -56,52 +177,67 @@
       "description": "Asynchronous ingress stream job with provisional token",
       "type": "object",
       "properties": {
-        "jobId": { "type": "string" },
-        "phoneNumber": { "type": "string" },
+        "jobId": { "type": "string", "maxLength": 128 },
+        "phoneNumber": { "type": "string", "maxLength": 24 },
         "status": { "type": "string", "enum": ["queued", "processing", "completed", "dead_letter"] },
-        "provisionalToken": { "type": "string" },
-        "enqueuedAt": { "type": "string" },
-        "processedAt": { "type": "string" }
+        "provisionalToken": { "type": "string", "maxLength": 64 },
+        "enqueuedAt": { "type": "string", "maxLength": 64 },
+        "processedAt": { "type": "string", "maxLength": 64 }
       },
       "required": ["jobId", "phoneNumber", "status", "provisionalToken", "enqueuedAt"]
     },
-    "Dispute": {
-      "title": "Dispute",
-      "description": "Wage dispute claim registered on behalf of worker",
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator grant record",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "workerPhone": { "type": "string" },
-        "contractorName": { "type": "string" },
-        "claimedAmount": { "type": "number" },
-        "workLocation": { "type": "string" },
-        "status": { "type": "string" },
-        "assignedTo": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "grantedAt": { "type": "string", "maxLength": 64 }
       },
-      "required": ["id", "workerPhone", "contractorName", "claimedAmount", "status"]
+      "required": ["uid", "email", "grantedAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": "User",
-      "description": "Individual user accounts"
+      "description": "Individual cloud-linked user profiles (strictly owner or admin accessible)"
+    },
+    "/admins/{adminId}": {
+      "schema": "AdminRecord",
+      "description": "Trusted admin allowlist records"
+    },
+    "/workers/{workerId}": {
+      "schema": "Worker",
+      "description": "Synced worker muster directory shared across all connected web and Android apps"
     },
     "/attendance_records/{recordId}": {
       "schema": "AttendanceRecord",
-      "description": "Muster attendance logs"
+      "description": "Shared daily attendance slips and Section 63 BSA records across web and app"
+    },
+    "/site_offers/{offerId}": {
+      "schema": "SiteOffer",
+      "description": "Direct contractor job deployment offers synced across web and app"
+    },
+    "/retention_holds/{siteKey}": {
+      "schema": "RetentionHold",
+      "description": "BOCW EPC compliance retention holds synced across web and app"
+    },
+    "/disputes/{disputeId}": {
+      "schema": "Dispute",
+      "description": "Labor wage dispute claims synced across web and app"
+    },
+    "/replica_events/{eventId}": {
+      "schema": "ReplicaEvent",
+      "description": "Append-only cross-device mesh audit log synced across web and app"
     },
     "/worker_summaries/{workerPhone}": {
       "schema": "WorkerSummary",
-      "description": "Materialized passbook summaries for instant O(1) reads"
+      "description": "Materialized passbook summaries"
     },
     "/ingress_jobs/{jobId}": {
       "schema": "IngressJob",
       "description": "Asynchronous ingress stream job tracking"
-    },
-    "/disputes/{disputeId}": {
-      "schema": "Dispute",
-      "description": "Labor wage disputes"
     }
   }
 }

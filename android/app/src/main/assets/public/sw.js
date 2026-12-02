@@ -93,16 +93,43 @@ define(['./workbox-970124e6'], (function (workbox) { 'use strict';
     "revision": "3728aa2135480acdc1450303e08bef93"
   }, {
     "url": "index.html",
-    "revision": "a74c0defcda8a2a8eaca1e7cc81bb28f"
+    "revision": "660441127233aeae35e9051e7681943c"
   }, {
     "url": "icon.svg",
     "revision": "85646134a9de7258e716047d3bdc1f94"
   }, {
     "url": "favicon.ico",
-    "revision": "25cc5a2b69e4f54f329ed51a5cefbbdc"
+    "revision": "854c11bf559ad4b5f03a77fd530b7dc6"
   }, {
     "url": "apple-touch-icon.png",
     "revision": "25f4a0a67fb34eca797ad20daa2834fb"
+  }, {
+    "url": "presentation-assets/diagram-3-sequence.png",
+    "revision": "374f92b146a1bfd6dce3fb63df7a5608"
+  }, {
+    "url": "presentation-assets/diagram-2-data-flow.png",
+    "revision": "c9d44806fa78a39dc3de9760c06b5ef2"
+  }, {
+    "url": "presentation-assets/diagram-1-architecture.png",
+    "revision": "ffedefc62057bac5d50c32de93916368"
+  }, {
+    "url": "presentation-assets/06-compliance-console.png",
+    "revision": "445281ec5daa33f6be6e97754b1eaf12"
+  }, {
+    "url": "presentation-assets/05-worksite-map.png",
+    "revision": "7c8cfa91a3fbed9393bca2434f33a13d"
+  }, {
+    "url": "presentation-assets/04-digital-receipt-qr.png",
+    "revision": "348b1dd56290dba84a016e2d2bcb32ce"
+  }, {
+    "url": "presentation-assets/03-attendance-register.png",
+    "revision": "81573f3fecce52690f8c2c7175f37272"
+  }, {
+    "url": "presentation-assets/02-worker-passbook.png",
+    "revision": "43cd4c6ba37124b67438e7502f34af03"
+  }, {
+    "url": "presentation-assets/01-attendance-dashboard.png",
+    "revision": "c7e8d61841a0c39b2e783908f800e718"
   }, {
     "url": "assets/vendor-D29fYMGx.js",
     "revision": null
@@ -113,17 +140,26 @@ define(['./workbox-970124e6'], (function (workbox) { 'use strict';
     "url": "assets/leaflet-BdvXphaM.js",
     "revision": null
   }, {
-    "url": "assets/index-CdNIIirm.js",
+    "url": "assets/index-VBxx3dho.css",
     "revision": null
   }, {
-    "url": "assets/index-C2QSn5GI.css",
+    "url": "assets/index-BIRxIXv8.js",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/image_b3ee8191.png",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/image_65d9a9be.png",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/image_243d9e86.png",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",
     "revision": "25f4a0a67fb34eca797ad20daa2834fb"
   }, {
     "url": "favicon.ico",
-    "revision": "25cc5a2b69e4f54f329ed51a5cefbbdc"
+    "revision": "854c11bf559ad4b5f03a77fd530b7dc6"
   }, {
     "url": "icon.svg",
     "revision": "85646134a9de7258e716047d3bdc1f94"

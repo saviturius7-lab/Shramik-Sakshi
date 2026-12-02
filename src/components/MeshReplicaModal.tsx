@@ -10,8 +10,10 @@ import {
   Clock,
   AlertCircle,
   Users,
+  Cloud,
 } from 'lucide-react';
 import { ReplicaSnapshot, UserRole } from '../types';
+import { useFirebaseOptional } from '../context/FirebaseContext';
 import {
   exportReplicaBundleJson,
   importAndMergeReplicaBundle,
@@ -32,6 +34,7 @@ export const MeshReplicaModal: React.FC<MeshReplicaModalProps> = ({
   userRole,
   onConverged,
 }) => {
+  const firebase = useFirebaseOptional();
   const [snapshot, setSnapshot] = useState<ReplicaSnapshot | null>(null);
   const [meshState, setMeshState] = useState<MeshConnectionState | null>(null);
   const [isConverging, setIsConverging] = useState(false);
@@ -56,10 +59,17 @@ export const MeshReplicaModal: React.FC<MeshReplicaModalProps> = ({
     setIsConverging(true);
     try {
       const merged = await convergeWithMesh(userRole);
+      const cloudWrites = firebase?.firebaseUser ? await firebase.pushCloudNow(merged || undefined) : 0;
       if (merged) {
         setSnapshot(merged);
         onConverged(merged);
-        setStatusNote(`✓ Converged ${merged.events.length} true-log events across mesh peers.`);
+        setStatusNote(
+          firebase?.firebaseUser
+            ? `✓ Converged ${merged.events.length} true-log events across Mesh & Cloud Firestore (+${cloudWrites} cloud sync updates).`
+            : `✓ Converged ${merged.events.length} true-log events across mesh peers.`
+        );
+      } else if (cloudWrites > 0) {
+        setStatusNote(`✓ Pushed ${cloudWrites} updated records directly to Cloud Firestore.`);
       } else {
         setStatusNote('Device is currently offline. Full canonical log remains stored safely in IndexedDB.');
       }
@@ -185,6 +195,64 @@ export const MeshReplicaModal: React.FC<MeshReplicaModalProps> = ({
               </span>
             </div>
           </div>
+
+          {/* Shared Cloud Firestore Bridge (Web + Android App Sync) */}
+          {firebase && (
+            <div className="p-3.5 bg-[#F4EDE0] border-2 border-[#232B28] rounded-xl space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Cloud className="w-4 h-4 text-[#172B63]" />
+                  <span className="micro-label text-[#172B63]">
+                    CLOUD FIRESTORE BRIDGE &bull; PROJECT {firebase.projectId}
+                  </span>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded border text-[10px] font-bold ${
+                    firebase.firebaseUser
+                      ? 'bg-[#E8F5E9] border-[#1B4332] text-[#1B4332]'
+                      : 'bg-[#FFF9C4] border-[#826020] text-[#826020]'
+                  }`}
+                >
+                  {firebase.firebaseUser
+                    ? `LIVE • ${firebase.cloudStats.activeListeners} LISTENERS • ${firebase.cloudStats.cloudDocsSynced} DOCS`
+                    : firebase.cloudReachable
+                    ? 'SIGN IN REQUIRED FOR CLOUD SYNC'
+                    : 'OFFLINE / LOCAL CACHE'}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="font-mono text-[11px] text-[#526057] break-all">
+                  DB: {firebase.databaseId}
+                  {firebase.firebaseUser?.email ? ` • Account: ${firebase.firebaseUser.email}` : ''}
+                </div>
+                {!firebase.firebaseUser ? (
+                  <button
+                    type="button"
+                    disabled={firebase.isSigningIn || !isOnline}
+                    onClick={() => firebase.signInWithGoogle(userRole)}
+                    className="min-h-[36px] px-3 py-1 rounded-lg border-2 border-[#232B28] bg-[#172B63] hover:bg-[#1B4332] text-[#FFFFFF] text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  >
+                    {firebase.isSigningIn ? 'Connecting...' : 'Connect Google Cloud'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => firebase.signOutGoogle()}
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[#232B28] bg-[#FFFDF8] hover:bg-[#FCE5DF] text-xs font-bold text-[#CB382D] cursor-pointer"
+                  >
+                    Disconnect Cloud
+                  </button>
+                )}
+              </div>
+
+              {firebase.cloudStats.cloudWarning && (
+                <div className="p-2 rounded-lg bg-[#FFF9C4] border border-[#826020] text-[11px] font-bold text-[#826020]">
+                  Cloud Rule Notice: {firebase.cloudStats.cloudWarning}
+                </div>
+              )}
+            </div>
+          )}
 
           {statusNote && (
             <div className="p-3 bg-[#E8F5E9] border-2 border-[#1B4332] rounded-xl text-xs font-bold text-[#1B4332] flex items-center gap-2">
