@@ -1,337 +1,346 @@
 # Shramik Sakshi (श्रमिक साक्षी)
-### Civic Wage Ledger, Principal Employer BOCW Compliance Console & Verifiable Skill Passports
 
-[![System Status](https://img.shields.io/badge/System-Production%20Hardened-emerald.svg)]()
-[![Android APK](https://img.shields.io/badge/Android%20APK-v1.1.0%20Signed%20(.apk)-3DDC84.svg)](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk)
-[![Legal Framework](https://img.shields.io/badge/Evidentiary%20Standard-Sec%2063%20BSA%202023-amber.svg)]()
-[![Statutory Rule](https://img.shields.io/badge/Muster%20Roll-BOCW%20%26%20Code%20on%20Wages%202019-blue.svg)]()
-[![Enterprise Console](https://img.shields.io/badge/Enterprise-EPC%20Compliance%20%26%20Skill%20Bench-1b4332.svg)]()
-[![Database](https://img.shields.io/badge/Database-Cloud%20SQL%20PostgreSQL%20%2B%20Atomic%20POSIX-336791.svg)]()
-[![Auth & RBAC](https://img.shields.io/badge/Auth-Firebase%20%2B%20Multi--Role%20RBAC-FFA611.svg)]()
-[![Indic Speech](https://img.shields.io/badge/Indic%20Speech-EN%20%7C%20HI%20%7C%20KN%20%7C%20TE%20%7C%20TA%20%7C%20ML-indigo.svg)]()
-[![Test Suite](https://img.shields.io/badge/Tests-19%2F19%20Integrity%20Audits%20Passing-brightgreen.svg)]()
+### Offline-First Section 63 BSA Civic Wage Ledger, Decentralized + Cloud Firestore Sync, Principal Employer BOCW Compliance Console & Verifiable Skill Passports
+
+[![System Status](https://img.shields.io/badge/System-Production%20Ready-1B4332.svg)]()
+[![Android APK](https://img.shields.io/badge/Android%20APK-v1.1.0%20(8.89%20MB%20v2%2Fv3%20Signed)-3DDC84.svg)](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk)
+[![Cloud Sync](https://img.shields.io/badge/Cloud%20Sync-Firestore%20%2B%20P2P%20Mesh%20Replica-1E7587.svg)]()
+[![Legal Framework](https://img.shields.io/badge/Evidentiary%20Standard-Sec%2063%20BSA%202023-E8C547.svg)]()
+[![Statutory Rule](https://img.shields.io/badge/Muster%20Roll-BOCW%20%26%20Code%20on%20Wages%202019-172B63.svg)]()
+[![Indic Speech](https://img.shields.io/badge/Indic%20Languages-EN%20%7C%20HI%20%7C%20KN%20%7C%20TE%20%7C%20TA%20%7C%20ML-E8638B.svg)]()
+[![Test Suite](https://img.shields.io/badge/Tests-2%20Grouped%20Suites%20Passing-brightgreen.svg)]()
 
 ---
 
-## 📲 Download Native Android App (1-Click Signed `.apk`)
+## 📲 Live App & Native Android Download
 
-### 👉 [**DOWNLOAD SHRAMIK SAKSHI ANDROID APK (4.4 MB)**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk)
-
-*Package ID: `in.shramiksakshi.app` · Version: `1.1.0` · Android 7.0 – 16 (`API 24–36`) · Signed v2 + v3 Native Android APK (not a web shortcut)*
-
-1. Tap the download link above on your Android phone — `shramik-sakshi.apk` downloads immediately in **1 click**.
-2. Open the downloaded `.apk` from your browser notification or Downloads folder (tap **Allow from this source** if prompted).
-3. Tap **Install** — the standalone native **Shramik Sakshi** Android app installs with hardware GNSS anti-spoof protection and offline storage.
-
-| Access & Download Links | URL | Notes |
+| Platform / Surface | Access Link | Details |
 | :--- | :--- | :--- |
-| **1-Click Android `.apk` Download** | [**Download `shramik-sakshi.apk`**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk) | Direct signed native Android APK (4.4 MB, `v2+v3` signed) |
-| **Local APK Artifact in Repo** | [`releases/shramik-sakshi.apk`](releases/shramik-sakshi.apk) | Compiled release binary (`in.shramiksakshi.app`) |
-| **In-App APK Downloader / QR** | [**Open APK Download Page**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/install) | QR code & direct `.apk` download modal |
-| **Live Web Console** | [**Open Shramik Sakshi**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app) | Cloud Run Production (`PORT=8080`) |
-| **Development Preview** | [**Open Dev Server**](https://ais-dev-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app) | Vite Dev Proxy (`PORT=3000`) |
-| **Health / Readiness** | [`/healthz`](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/healthz) · [`/readyz`](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/readyz) | Liveness & storage probes |
+| **Shared Production Web App** | [**Open Shramik Sakshi Web**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app) | Full-stack Express + React PWA bridged with Cloud Firestore |
+| **Development Preview** | [**Open Dev Environment**](https://ais-dev-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app) | Live Vite + Express preview (`PORT=3000`) |
+| **1-Click Android `.apk` Download** | [**Download `shramik-sakshi.apk` (8.89 MB)**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk) | Signed Capacitor 8 native Android APK (`v2 + v3` signature, Android 7–16 / API 24–36) |
+| **QR / Sideload Install Page** | [**Open APK Install Modal**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/install) | Scannable phone QR + 3-step install guide |
+| **Local Repo Binary** | [`releases/shramik-sakshi.apk`](releases/shramik-sakshi.apk) | Prebuilt release binary matching current web UI (`in.shramiksakshi.app`) |
+| **Liveness / Readiness Probes** | `/healthz` · `/readyz` · `/api/android/info` | Runtime uptime, storage mode & APK metadata endpoints |
 
 ---
 
 ## 1. Problem Statement
 
-Across India's informal construction and transit labor economy, over **450 million daily-wage workers** operate without formal contracts—exposing workers to arbitrary deductions and exposing **Principal Employers / Tier-1 EPCs** to severe statutory **joint liability** under the **BOCW Act, 1996** and **Code on Wages, 2019** when sub-contractors fail to maintain authentic Form V muster rolls or disburse wages.
+Across India's informal construction, infrastructure, and transit labor economy, over **450 million daily-wage workers** operate without formal digital employment contracts or tamper-evident attendance records. This systemic gap harms both workers and compliant principal employers:
 
-### Systemic Gaps Solved:
-1. **Wage Theft & Arbitrary Deductions**: Workers lack contemporaneous morning-in and evening-out proof, enabling weekend settlement disputes (*"You left early"*).
-2. **Principal Employer Joint-Liability Blind Spots**: Builders and EPCs disburse contractor bills without verifying whether sub-contractors actually paid field workers or inflated rosters with ghost entries.
-3. **Lack of Portable Worker Credit & Skill Proof**: Skilled masons, carpenters, and electricians work for years without an auditable track record usable for micro-credit, BOCW 90-day welfare eligibility, or direct employer hiring.
-4. **Low-Precision GPS & Literacy Barriers**: Single-shot IP/cell geolocation drifts by 50–500m, while English-only HR tools fail low-literacy workers on low-connectivity sites.
-
----
-
-## 2. Core Architecture
-
-```
-═══════════════════════════════════════════════════════════════════════════════
-                      SHRAMIK SAKSHI PLATFORM ARCHITECTURE
-═══════════════════════════════════════════════════════════════════════════════
-
-   [Field Worker]             [Principal Employer / EPC]      [Labor Inspector]
-          │                               │                            │
-   Offline Mobile PWA         EPC Compliance & Talent Bench     Civic Audit Desk
-          │                               │                            │
-          ▼                               ▼                            ▼
- ┌─────────────────────────────────────────────────────────────────────────────┐
- │                       HIGH-THROUGHPUT INGRESS LAYER                         │
- │  • Sub-5ms Ingress Buffer with Immediate Provisional Token (PROV-SHP-XXXX)  │
- │  • Edge Offline Write-Ahead Log (WAL) with Vector Clocks & SHA-256 Digest   │
- │  • Idempotency Cache, Sliding-Window Rate Limiter & Signed Session RBAC     │
- └──────────────────────────────────────┬──────────────────────────────────────┘
-                                        │
- ┌──────────────────────────────────────▼──────────────────────────────────────┐
- │            STATUTORY EVIDENCE, EPC COMPLIANCE & SKILL ENGINE                │
- │  • Dual-Punch Shift Engine (Check-In / Check-Out + 2x Overtime / 50% Half)  │
- │  • Section 63 BSA Telemetry (6-Decimal GNSS, Clock Parity, Anti-Spoofing)   │
- │  • Pivot 1: EPC Joint-Liability Audit, Ghost-GPS Flags & Retention Holds    │
- │  • Pivot 3: Verified Skill & Micro-Credit Passports + Direct Site Offers    │
- └──────────────────────────────────────┬──────────────────────────────────────┘
-                                        │
- ┌──────────────────────────────────────▼──────────────────────────────────────┐
- │                      STORAGE & SCALABILITY TIER                             │
- │  • Cloud SQL PostgreSQL (Drizzle ORM) + POSIX Atomic JSON Persistence       │
- │  • CQRS Materialized Passbook Projections (O(1) Fetch)                      │
- │  • Fluid Leaflet GIS Map (Anti-Collision Pins, FlyTo, 3 Tile Layers)        │
- └─────────────────────────────────────────────────────────────────────────────┘
-```
+1. **Arbitrary Wage Theft & Settlement Disputes**: Workers lack contemporaneous, tamper-evident morning check-in and evening check-out proof. At weekly/monthly settlement, sub-contractors frequently dispute hours worked or claim workers left early.
+2. **Principal Employer Joint-Liability Exposure**: Under the **Building and Other Construction Workers (BOCW) Act, 1996** and **Code on Wages, 2019**, builders and Tier-1 EPC companies carry statutory **joint liability** if sub-contractors fail to disburse wages or falsify **Rule 26 Form V** muster rolls with ghost entries.
+3. **Electronic Evidence & GPS Spoofing Challenges**: Under **Section 63 of the Bharatiya Sakshya Adhiniyam, 2023 (BSA)** (replacing Section 65B of the Indian Evidence Act), digital records require custodian certification, hash integrity, clock parity, and hardware-verifiable location telemetry—which coarse single-shot IP/cell GPS lookups and mock-location apps easily break.
+4. **Zero-Connectivity Worksite Lockout & Literacy Barriers**: Basements, rural highway corridors, and active excavation sites frequently lose cellular connectivity. Traditional SaaS HR portals fail completely offline, lock workers out of signing in without internet, and present English-only interfaces unusable by low-literacy workers.
+5. **Non-Portable Skill & Credit Identity**: Experienced masons, bar-benders, carpenters, and electricians accumulate years of labor without portable proof of verified workdays needed for **90-day BOCW welfare eligibility**, formal micro-credit, or direct EPC deployment.
 
 ---
 
-## 3. Feature Matrix & Capabilities
+## 2. Proposed Solution
 
-### 3.1. Forensic Statutory Shift & Wage Engine
-- **Dual-Punch Shift Protocol**: Tracks morning ingress and evening egress (`check_in_time`, `check_out_time`) with live shift duration ticking.
-- **Central Minimum Wages Rules (Rule 26 Form V)**:
-  - **Half-Day (< 4.0 hrs)**: Automatically prorated to `half_day` (50% of agreed daily wage).
-  - **Standard Day (4.0 – 8.5 hrs)**: Recorded as `completed` at 100% agreed daily wage (supports custom trade wages such as ₹600, ₹700, ₹800, ₹1000+).
-  - **Statutory Overtime (> 8.5 hrs)**: Calculates double-rate overtime automatically:
-    $$\text{Earned Wage} = \text{Base Wage} + \left((\text{Hours} - 8) \times \frac{\text{Base Wage}}{8} \times 2\right)$$
-- **Section 63 BSA Evidentiary Slips & Court Exhibits**: Generates cryptographically signed verification slips (`SHP-XXXX-XXXX`), SHA-256 telemetry digests, custodian certificate IDs (`BSA63-XX-XXXXXX`), and printable Section 63(4) BSA court evidence certificates (`CourtEvidenceCertificateModal.tsx`).
-- **2-Hour Estoppel Window (Sec 121 BSA) & Peer Quorum**: Tracks the 2-hour employer dispute window (`dispute_window_expires_at`) and on-site co-worker quorum (`peer_quorum_count`).
+**Shramik Sakshi** bridges field workers, contractors, principal employers (EPCs), and labor inspectors inside a unified **offline-first, cryptographically verifiable, and real-time synchronized civic ledger** available seamlessly on **Web, PWA, and Native Android APK**:
 
-### 3.2. Enterprise EPC & Principal Employer Compliance Console (`src/components/EnterpriseComplianceConsole.tsx`)
-Designed for builders, EPCs, and principal employers liable under the **BOCW Act, 1996** and **Code on Wages, 2019**:
-- **Site & Sub-Contractor Joint-Liability Matrix**: Aggregates gross wages, disbursed wages, unpaid exposure (₹), Form V readiness percentage, and Section 121 estoppel lock counts per worksite.
-- **Automated Ghost-Worker & Telemetry Anomaly Flags**: Highlights coarse or missing GPS (`>25m`), singleton peer quorum (`1` worker), mock-location flags, unclosed shifts (`>14h`), and unresolved disputes.
-- **Retention Hold & Bulk Audit Controls**:
-  - **Hold / Release Contractor Retention**: Toggle retention payout holds per worksite (`POST /api/compliance/holds`) with persistent audit metadata.
-  - **Bulk Confirm Clean Slips**: Approve clean geotagged pending shifts in one action (`POST /api/compliance/bulk-acknowledge`).
-  - **Inline Muster Inspection & Form V CSV Export**: Expand any worksite row to inspect individual slips, approve/dispute entries, open Court Exhibits, or export a statutory BOCW audit CSV.
-
-### 3.3. Verified Workforce Bench, Skill Credentials & Micro-Credit Passports (`src/components/WorkforceTalentBench.tsx`)
-Turns verified attendance logs and the trade registry into portable economic credentials:
-- **Deterministic Skill & Credit Passports**: Computes each worker's tier (`Master Artisan`, `Verified Skilled`, `Certified Active`, `Provisional`), verified workdays, logged hours, verified ratio percentage, average GNSS accuracy, BOCW 90-day welfare progress, and pre-qualified micro-credit limit (₹) with a QR-verifiable credential hash (`SHRAMIK_SKILL_PASSPORT_V1`).
-- **Pre-Verified Recruitment Bench**: Filter skilled workers by trade (Mason, Carpenter, Electrician, Helper, etc.), minimum verified days, and worksite hub.
-- **Direct Site Deployment Offers**: Employers can dispatch structured job offers (project site, daily wage, duration, start date via `POST /api/recruitment/offers`), and workers can **Accept** or **Decline** offers directly inside their **Worker Passbook** (`WorkerProfile.tsx`) or the Talent Bench (`PATCH /api/recruitment/offers/:id`).
-
-### 3.4. Fluid Live GIS Map & Sub-Meter GNSS Convergence (`src/components/LiveMap.tsx`, `src/utils/geolocation.ts`)
-- **Smooth Map Physics & Viewport Sync**: Configured with fractional zoom (`zoomSnap: 0.25`, `zoomDelta: 0.5`), wheel smoothing, inertial drag (`inertia: true`), canvas vector rendering (`preferCanvas: true`), and `ResizeObserver` invalidation.
-- **Anti-Collision Pin Spreading**: Deterministic spiral offset with tether lines back to raw WGS-84 coordinates ensures workers punching from the exact same gate or tower remain individually clickable.
-- **Multi-Layer Cartography & Geofences**: Switch between **Clean GIS (Carto Voyager)**, **Street (OpenStreetMap)**, and **Satellite HD (Esri World Imagery)**, with toggleable authorized hub geofence boundaries (`KNOWN_HUBS`).
-- **Interactive Fly-To Directory**: Search and filter pins (`All`, `Verified`, `Pending`, `Disputed`), hover to highlight confidence rings, click to smoothly `flyTo` the pin and open its popup, **Fit All** pins, toggle fullscreen expansion, or open **View Slip** and **Court Exhibit** directly from the map footer.
-- **Multi-Sample Hardware GNSS Lock**: Uses `navigator.geolocation.watchPosition` over a convergence window with 6-decimal coordinates (~0.11m ground resolution), clock-skew checks, anti-spoofing heuristics, and Nominatim reverse geocoding.
-
-### 3.5. Extreme Scalability Architecture (3-Pillar Engine)
-1. **Asynchronous Ingress Buffer (`src/services/ingressBuffer.ts`)**: Non-blocking `POST /api/ingress/enqueue` returning HTTP 202 in `<5ms` with provisional tokens (`PROV-SHP-XXXX`), drained by background workers with Dead-Letter Queue isolation.
-2. **CQRS Materialized Passbook Projections (`src/services/cqrsMaterializer.ts`)**: Maintains pre-aggregated `WorkerSummary` projections for `O(1)` lookup (`GET /api/worker/:phone/summary`) plus monthly Merkle-rooted archive exports (`GET /api/archive/export`).
-3. **Edge Write-Ahead Log & Delta Sync (`src/services/offlineWal.ts`)**: Browser IndexedDB WAL with vector clocks and client SHA-256 digests reconciled via `POST /api/sync/delta`.
-
-### 3.6. Accessible Indic UI & Multilingual Voice Read-Aloud
-- **6 Indic Languages (`src/i18n/translations.ts`)**: Full UI + Web Speech API voice narration (`src/utils/speech.ts`) across **English (`en-IN`)**, **Hindi (`hi-IN`)**, **Kannada (`kn-IN`)**, **Telugu (`te-IN`)**, **Tamil (`ta-IN`)**, and **Malayalam (`ml-IN`)**.
-- **6 Workspace Views**: `1. Mark Attendance`, `2. Worker Passbook`, `3. Attendance Register`, `4. Work Map`, `5. EPC Compliance`, `6. Talent & Credentials`, plus `All-in-One`.
-- **₹2 CSC Single-Page Passbook Printout**: Formatted A4 printable **Shramik Pramaan-Patra** with verification QR code.
-
-### 3.7. Ambient Background Landscape & Dual-Tier Resilient Persistence
-- **Flying Bird Flock Boids (`src/components/BoidsCanvas.tsx`)**: 38-agent 60 FPS ambient background canvas implementing Separation, Alignment, Cohesion, dynamic roll banking, and 2.5D parallax depth.
-- **Dual-Tier Storage**: Cloud SQL PostgreSQL (Drizzle ORM in `src/db/`) with automatic zero-downtime POSIX atomic file fallback (`work_logs_db.json`, `workers_db.json`, `disputes_db.json`, `compliance_holds_db.json`, `site_offers_db.json`).
+1. **Dual-Punch Statutory Attendance & Wage Engine**: Workers mark morning check-in and evening check-out (`check_in_time`, `check_out_time`) with multi-sample 6-decimal WGS-84 GNSS locks. The system automatically computes half-day (`<4h` @ 50%), standard day (`4–8.5h` @ 100%), and statutory double-rate overtime (`>8.5h` @ 2x) under **Minimum Wages Rule 26 Form V**, issuing printable QR wage slips (`SHP-XXXX-XXXX`) and **Section 63(4) BSA Court Exhibits**.
+2. **Hybrid Cloud Firestore + Zero-SPOF Peer Mesh Convergence**: Every browser tab, PWA, and native Android device operates as an equal offline-capable replica backed by **IndexedDB Write-Ahead Logs (WAL)** and **Hybrid Logical Clocks (HLC)**. Whenever connected, devices converge simultaneously via **Cloud Firestore (`onSnapshot` + persistent local cache)** and the **WebSocket Peer Mesh (`/ws/replica`)**, ensuring web users and Android app users share identical real-time state.
+3. **True Offline Authentication & Role Escalation**: Workers can **register offline** (issuing local `SHR-2026-XXXX` cards) and **sign in offline** using PBKDF2-SHA256 PIN verification. Administrative escalation is guarded by a dedicated password-locked Admin console (`AdminLockModal`) verifiable both offline and via server HMAC sessions.
+4. **Enterprise EPC Compliance & Retention Hold Console**: Principal employers audit joint-liability wage exposure per worksite, inspect automated ghost-worker/telemetry anomaly flags (coarse GPS `>25m`, singleton quorum, mock-GPS flags, unclosed shifts `>14h`), bulk-approve clean slips, export statutory Form V CSVs, and place/release contractor retention payout holds.
+5. **Verifiable Workforce Bench & Skill Passports**: Converts verified attendance history into deterministic skill tiers (`Master Artisan`, `Verified Skilled`, `Certified Active`, `Provisional`), 90-day BOCW welfare progress trackers, pre-qualified micro-credit estimates, and direct EPC-to-worker site deployment offers.
+6. **Accessible Voice-Guided Storybook Ledger**: Pairs a tactile **Whimsical Bureaucratic Storybook + Neobrutalist Civic Ledger** interface with Web Speech API voice guidance across **6 Indic languages** (`en`, `hi`, `kn`, `te`, `ta`, `ml`) and ₹2 CSC-printable A4 passbooks.
 
 ---
 
-## 4. System Architecture & File Map
+## 3. Novelties That Make This Project Unique
+
+| Novelty | Implementation | Why It Matters |
+| :--- | :--- | :--- |
+| **Dual-Fabric Real-Time Convergence (Cloud Firestore + Peer Mesh)** | `cloudFirestoreSync.ts` + `replicaEngine.ts` + `replicaSyncClient.ts` + `replicaMerge.ts` | Bridges Google-authenticated Web/PWA/Android clients through Cloud Firestore `onSnapshot` listeners while simultaneously maintaining an IndexedDB CRDT-like event log (`Lamport` + `HLC` + SHA-256 hash) and WebSocket `/ws/replica` peer convergence. |
+| **Cryptographic Offline Registration, PIN Auth & Admin Lock** | `offlineAuth.ts`, `LabourRegistrationModal.tsx`, `SignInModal.tsx`, `AdminLockModal.tsx` | Zero internet required to enroll a worker or verify a PIN. Uses WebCrypto PBKDF2-SHA256 with a pure-JS SHA-256/PBKDF2 fallback for insecure HTTP LAN contexts, ensuring offline continuity everywhere. |
+| **OS-Level Anti-Spoof Mock-GPS Bridge (`ShramikNative`)** | `MainActivity.java` + `geolocation.ts` | Native Android `JavascriptInterface` inspects `Location.isMock()` / `isFromMockProvider()` and Android 12+ Precise vs. Approximate location grants, feeding tamper diagnostics directly into Section 63 BSA evidence scores. |
+| **Section 63 BSA Court Admissibility & 2-Hour Estoppel Engine** | `CourtEvidenceCertificateModal.tsx`, `DigitalReceiptModal.tsx`, `preAiBot.ts` | Generates custodian certificates (`BSA63-XX-XXXXXX`), telemetry SHA-256 digests, clock-skew parity checks, and enforces a 2-hour **Section 121 BSA estoppel window** after which unchallenged slips lock. |
+| **Deterministic Multilingual DFSA Engine (`preAiBot.ts`)** | `src/services/preAiBot.ts` | Zero-latency deterministic parser for worker check-ins, site lookups, and wage dispute commands across English and 5 Indic languages without external LLM API dependency or inference cost. |
+| **Tri-Engine GIS Worksite Cartography** | `LiveMap.tsx`, `VectorGisWorksiteCanvas.tsx`, `GoogleMapsWorksiteCanvas.tsx` | Supports 3D WebGL vector maps (MapLibre GL), Google Maps Platform, and multi-layer Leaflet (Carto Voyager / OSM / Esri Satellite) with spiral anti-collision pin spreading so workers at the same gate remain clickable. |
+| **Whimsical Bureaucratic Storybook + Neobrutalist UI** | `index.css`, `BoidsCanvas.tsx`, `DocumentHeaderMeta.tsx`, `LedgerTable.tsx` | Archival vellum `#F4EDE0` surfaces, `2.5px` carbon-ink borders, offset hard shadows, telegram dispatch toasts, minimizable Form V register, animated status stamps on real state transitions, and a 60 FPS animated bird-flock + countryside landscape canvas. |
+
+---
+
+## 4. Tech Stack
+
+### Frontend & UI System
+- **Framework**: React `18.3.1` + TypeScript `5.6.3` + Vite `5.4.11`
+- **Styling**: Tailwind CSS `3.4.15` + custom **Whimsical Bureaucratic Storybook / Neobrutalist Civic Ledger** tokens (`Fredoka`, `Inter`, `Quicksand`, monospace dockets, + Indic Noto Sans fallbacks)
+- **Icons & QR**: `lucide-react` `^1.16.0`, `qrcode.react` `^4.2.0`
+- **PWA Offline Shell**: `vite-plugin-pwa` `^2.0.0` (Workbox `NetworkFirst` API caching + precached offline bundle)
+- **Accessibility & Speech**: Web Speech API (`src/utils/speech.ts`) across `en`, `hi`, `kn`, `te`, `ta`, `ml`
+
+### Geospatial & Cartography
+- **3D Vector GIS**: `maplibre-gl` `^6.18.0` (with local `/maplibre-gl-worker.js`)
+- **2D Multi-Layer Mapping**: `leaflet` `^1.9.4` (Carto Voyager, OpenStreetMap, Esri World Imagery + Geofences + Anti-Collision Pin Spreading)
+- **Google Maps Integration**: `@vis.gl/react-google-maps` `^1.10.2` + server-side Places/Routes/Geocoding proxy routes in `server.ts`
+
+### Cloud Sync, Backend & Persistence
+- **Cloud Real-Time Database & Auth**: Firebase Client SDK `^13.2.0` (`Firestore` with `persistentLocalCache` + `persistentMultipleTabManager`, Firebase Google Auth) & `firebase-admin` `^14.5.0`
+- **Server Runtime**: Node.js + Express `^5.3.0` + `tsx` `^4.23.15` + `ws` `^8.23.1` (WebSocket Peer Mesh) + `cors` `^2.8.6`
+- **Schema & Validation**: `zod` `^4.6.7` + hardened `firestore.rules` (validated via `@firebase/eslint-plugin-security-rules`) + `firebase-blueprint.json`
+- **Optional Relational DB**: PostgreSQL / Cloud SQL via `pg` `^8.23.1` & `drizzle-orm` `^0.45.4` (`drizzle-kit` `^0.31.11`)
+- **Local Zero-Downtime Fallback Storage**: Mutex-guarded POSIX atomic JSON stores (`atomicStorage.ts`) + Browser IndexedDB WAL & Replica stores (`ShramikSakshiWalDB_v2`, `ShramikSakshiReplicaDB_v3`, `ShramikSakshiOfflineDB`)
+
+### Native Android Packaging
+- **Mobile Bridge**: Capacitor `^8.6.2` (`@capacitor/core`, `@capacitor/cli`, `@capacitor/android`)
+- **Native Code**: Java (`MainActivity.java`) targeting Android SDK `36` (minSdk `24`, Android 7.0 – 16) with edge-to-edge inset handling, predictive back navigation, and `ShramikNative` JS bridge
+
+### Testing & Verification
+- **Test Runner**: `tsx tests/app.test.ts`
+- **Type Checking**: `tsc --noEmit`
+- **Firestore Security Linter**: ESLint `^10.16.0` + `@firebase/eslint-plugin-security-rules`
+
+---
+
+## 5. Architecture, Data Flow & Visual Walkthrough
+
+### Platform Architecture
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                 CLIENT SURFACES (WEB • PWA • CAPACITOR ANDROID APK)          │
+│  Field Telegraph │ Passbook │ Minimizable Ledger │ 3D/2D GIS Map │ EPC Audit │
+│  Offline Auth (PBKDF2-SHA256) • Voice Guide (6 Indic) • IndexedDB Replica    │
+└───────────────┬─────────────────────────────────────────┬────────────────────┘
+                │ Real-Time Cloud Sync                    │ Mesh / REST / WS
+                ▼                                         ▼
+┌───────────────────────────────┐       ┌──────────────────────────────────────┐
+│    FIREBASE CLOUD FIRESTORE   │       │     EXPRESS 5 + WEBSOCKET RELAY      │
+│ • persistentLocalCache (IDB)  │◄─────►│ • /ws/replica Peer Convergence Hub   │
+│ • onSnapshot Live Listeners   │       │ • Sub-5ms Ingress Buffer + CQRS      │
+│ • Hardened firestore.rules    │       │ • HMAC + Firebase Admin ID Token Auth│
+│ • Google Auth Bridge          │       │ • Maps Proxy + APK Binary Delivery   │
+└───────────────────────────────┘       └──────────────────┬───────────────────┘
+                                                           │
+                                        ┌──────────────────▼───────────────────┐
+                                        │   ATOMIC STORAGE / CLOUD SQL (PG)    │
+                                        │ • Drizzle ORM + POSIX Atomic JSON    │
+                                        └──────────────────────────────────────┘
+```
+
+### Architecture & Flow Diagrams
+Generated technical diagrams are stored in [`public/presentation-assets/`](public/presentation-assets/):
+- **System Architecture**: [`public/presentation-assets/diagram-1-architecture.png`](public/presentation-assets/diagram-1-architecture.png)
+- **End-to-End Data Flow**: [`public/presentation-assets/diagram-2-data-flow.png`](public/presentation-assets/diagram-2-data-flow.png)
+- **Offline-to-Cloud Convergence Sequence**: [`public/presentation-assets/diagram-3-sequence.png`](public/presentation-assets/diagram-3-sequence.png)
+
+### Live UI Screenshots
+- [`01-attendance-dashboard.png`](public/presentation-assets/01-attendance-dashboard.png) — Attendance Marking Desk & KPI Overview
+- [`02-worker-passbook.png`](public/presentation-assets/02-worker-passbook.png) — Worker Passbook, Skill Passport & Site Offers
+- [`03-attendance-register.png`](public/presentation-assets/03-attendance-register.png) — Minimizable Form V Daily Attendance Register
+- [`04-digital-receipt-qr.png`](public/presentation-assets/04-digital-receipt-qr.png) — Section 63 BSA Evidentiary Receipt with QR
+- [`05-worksite-map.png`](public/presentation-assets/05-worksite-map.png) — Multi-Layer GIS Map & Geofence Telemetry
+- [`06-compliance-console.png`](public/presentation-assets/06-compliance-console.png) — Enterprise EPC Joint-Liability Compliance Console
+
+---
+
+## 6. Repository Structure
 
 ```
-├── server.ts                          # Express 5 API server, APK delivery, RBAC & Vite middleware
-├── index.html                         # HTML entry point, SEO/OG metadata, Indic fonts & Leaflet CSS
-├── vite.config.ts                     # Vite bundler configuration
-├── package.json                       # Dependencies, build hooks (gcp-build) & scripts
-├── capacitor.config.ts                # Capacitor 8 Android native build configuration
-├── releases/shramik-sakshi.apk        # Signed native Android APK binary (in.shramiksakshi.app)
-├── android/                           # Native Android Gradle project (MainActivity.java, AndroidManifest)
-├── work_logs_db.json                  # Atomic local work logs store (POSIX fallback)
-├── workers_db.json                    # Registered labourers & trade directory store
-├── compliance_holds_db.json           # Persisted Principal Employer retention holds (Pivot 1)
-├── site_offers_db.json                # Persisted direct site deployment offers (Pivot 3)
+├── server.ts                         # Express 5 API server, WebSocket mesh relay, APK serving & Vite middleware
+├── capacitor.config.ts               # Capacitor 8 configuration (in.shramiksakshi.app + Firebase/Maps allowlist)
+├── firebase-applet-config.json       # Firebase Web & Firestore database configuration
+├── firebase-blueprint.json           # Canonical Firestore JSON schema blueprints
+├── firestore.rules                   # Hardened RBAC & field-validated Firestore security rules
+├── eslint.config.js                  # Security rules ESLint flat config
+├── releases/shramik-sakshi.apk       # Signed v2+v3 release Android APK (8.89 MB)
+├── android/                          # Native Android Gradle project (MainActivity.java, AndroidManifest.xml)
+├── public/presentation-assets/       # Architecture/flow/sequence diagrams & UI screenshots
 │
 ├── src/
-│   ├── App.tsx                        # Main orchestration, 6-tab workspace, role switching & offline sync
-│   ├── types.ts                       # Core TypeScript types (WorkLog, SiteComplianceSummary, WorkerSkillCredential, etc.)
-│   │
+│   ├── App.tsx                       # Main workspace, ErrorBoundary + FirebaseProvider + 6-tab navigation
+│   ├── main.tsx                      # React mount + Google Maps auth failure fallback listener
+│   ├── index.css                     # Storybook & Neobrutalist Civic Ledger design tokens
+│   ├── types.ts                      # WorkLog, RegisteredLabour, ReplicaSnapshot, SiteComplianceSummary, etc.
+│   ├── context/
+│   │   ├── FirebaseContext.tsx       # Google Cloud Auth, reachability checks, CloudStats & manual push triggers
+│   │   └── LanguageContext.tsx       # 6-language UI state & translation bindings
+│   ├── lib/
+│   │   ├── firebase.ts               # Firestore persistentLocalCache initialization & handleFirestoreError
+│   │   └── firebase-admin.ts         # Server-side Firebase Admin ID token & Firestore initialization
 │   ├── components/
-│   │   ├── Header.tsx                 # Masthead, role switcher, Indic language picker & voice guide
-│   │   ├── FieldTelegraphStation.tsx  # Dual-punch Sign-In / Sign-Off desk, live duty ticker & DFSA macros
-│   │   ├── EnterpriseComplianceConsole.tsx # Pivot 1: EPC joint-liability audit, retention holds & bulk approve
-│   │   ├── WorkforceTalentBench.tsx   # Pivot 3: Verified labor bench, skill passports & direct site offers
-│   │   ├── LiveMap.tsx                # Fluid Leaflet GIS map (flyTo, anti-collision pins, 3 layers, geofences)
-│   │   ├── WorkerProfile.tsx          # Passbook, Skill & Credit strip, job offer actions & CSC A4 printout
-│   │   ├── LedgerTable.tsx            # Form V muster roll table with Sec 63 BSA stamps & CSV export
-│   │   ├── CourtEvidenceCertificateModal.tsx # Printable Section 63(4) BSA court admissibility exhibit
-│   │   ├── DigitalReceiptModal.tsx    # Official wage slip modal with verification QR code
-│   │   ├── LabourRegistrationModal.tsx # BOCW Form 1 worker registration & Shramik Card generator
-│   │   ├── MetricsOverview.tsx        # Summary KPI cards with voice read-aloud
-│   │   ├── NetworkSyncRibbon.tsx      # Real-time online/offline & IndexedDB WAL sync indicator
-│   │   ├── AndroidInstallModal.tsx    # Android PWA / WebAPK QR install modal
-│   │   ├── TutorialModal.tsx          # Dual-role multilingual walkthrough (Worker vs Supervisor)
-│   │   ├── BoidsCanvas.tsx            # 38-agent Craig Reynolds flocking swallow simulation
-│   │   └── Sidebar.tsx                # Worker selector, direct phone search & quick actions
-│   │
+│   │   ├── Header.tsx                # Masthead, Connect Cloud Sync button, Sign-In, Admin Lock, Voice & APK buttons
+│   │   ├── NetworkSyncRibbon.tsx     # Live Cloud Firestore + WebSocket Peer Mesh status & manual convergence bar
+│   │   ├── FieldTelegraphStation.tsx # Dual-punch check-in/check-out station, live duty timer & DFSA parser
+│   │   ├── MetricsOverview.tsx       # Worker count, unique man-days & secured wage KPI cards
+│   │   ├── WorkerProfile.tsx         # Personnel dossier, Skill Passport, deployment offers & ₹2 CSC print view
+│   │   ├── LedgerTable.tsx           # Minimizable Form V muster roll with animated status stamps & CSV export
+│   │   ├── LiveMap.tsx               # Multi-engine GIS worksite console (MapLibre 3D, Google Maps, Leaflet)
+│   │   ├── VectorGisWorksiteCanvas.tsx # WebGL MapLibre 3D building/geofence renderer
+│   │   ├── GoogleMapsWorksiteCanvas.tsx # Google Maps Platform interactive worksite canvas
+│   │   ├── EnterpriseComplianceConsole.tsx # Joint-liability matrix, ghost-GPS flags, bulk confirm & retention holds
+│   │   ├── WorkforceTalentBench.tsx  # Verified workforce directory, skill tiers & job deployment offers
+│   │   ├── LabourRegistrationModal.tsx # Offline + online worker registration & Shramik card issuance
+│   │   ├── SignInModal.tsx           # Google Cloud Ledger Sign-In + offline Mobile+PIN authentication
+│   │   ├── AdminLockModal.tsx        # Offline/online password-locked Administrator escalation modal
+│   │   ├── MeshReplicaModal.tsx      # Cloud Firestore bridge inspector, peer list & JSON replica export/import
+│   │   ├── DigitalReceiptModal.tsx   # Official wage slip modal with Section 63 BSA QR verification
+│   │   ├── CourtEvidenceCertificateModal.tsx # Printable Section 63(4) BSA court admissibility certificate
+│   │   ├── AndroidInstallModal.tsx   # Direct .apk download + QR scanner modal
+│   │   ├── TutorialModal.tsx         # Dual-role multilingual walkthrough (Worker vs Supervisor)
+│   │   ├── BoidsCanvas.tsx           # 60 FPS animated bird-flock boids, houses & windmills background scene
+│   │   ├── ErrorBoundary.tsx         # Firestore & UI error recovery boundary preserving local IndexedDB
+│   │   └── Sidebar.tsx               # Worker filter, phone lookup & quick actions
 │   ├── services/
-│   │   ├── enterpriseCompliance.ts    # Pivot 1 compliance aggregation & Pivot 3 skill/credit math
-│   │   ├── storage.ts                 # Client ledger sync, wage accounting & offline queue manager
-│   │   ├── validators.ts              # Zod validation schemas for attendance, disputes, holds & offers
-│   │   ├── ingressBuffer.ts           # Sub-5ms asynchronous ingress queue & DLQ
-│   │   ├── cqrsMaterializer.ts        # O(1) materialized worker summaries & Merkle archive exporter
-│   │   ├── offlineWal.ts              # IndexedDB Write-Ahead Log with vector clocks
-│   │   ├── atomicStorage.ts           # POSIX mutex-guarded atomic JSON persistence
-│   │   ├── preAiBot.ts                # Deterministic DFSA multilingual rule engine
-│   │   └── auth.ts                    # Signed session token acquisition & authenticated fetch helper
-│   │
+│   │   ├── cloudFirestoreSync.ts     # Firestore onSnapshot listeners, PII-safe serialization & deduplicated pushes
+│   │   ├── replicaEngine.ts          # IndexedDB canonical replica snapshot, Lamport/HLC & BroadcastChannel
+│   │   ├── replicaMerge.ts           # Deterministic CRDT-style snapshot convergence logic
+│   │   ├── replicaSyncClient.ts      # WebSocket /ws/replica + HTTP /api/replica/sync client
+│   │   ├── replicaStore.ts           # Server-side atomic replica snapshot & event log persistence
+│   │   ├── offlineAuth.ts            # PBKDF2-SHA256 offline PIN & admin lock verification (with pure-JS fallback)
+│   │   ├── offlineWal.ts             # Browser IndexedDB Write-Ahead Log & delta batcher
+│   │   ├── ingressBuffer.ts          # Sub-5ms async ingress queue + Dead-Letter Queue
+│   │   ├── cqrsMaterializer.ts       # O(1) materialized worker summaries & Merkle archive exporter
+│   │   ├── enterpriseCompliance.ts   # Joint-liability math, skill credential scoring, holds & offers
+│   │   ├── storage.ts                # Work log storage, offline registration queue & workday accounting
+│   │   ├── atomicStorage.ts          # Mutex-protected atomic JSON file operations
+│   │   ├── preAiBot.ts               # Deterministic multilingual command & slip engine
+│   │   ├── validators.ts             # Zod request validation schemas
+│   │   └── auth.ts                   # Auth token storage & fetchWithAuth wrapper
 │   ├── middleware/
-│   │   ├── auth.ts                    # HMAC session & Firebase ID token verification + role RBAC
-│   │   ├── observability.ts           # Request IDs, latency tracking & metrics
-│   │   ├── idempotency.ts             # Idempotency key deduplication
-│   │   └── rateLimiter.ts             # Sliding-window rate limiter
-│   │
-│   ├── data/                          # Shared seed logs & initial site deployment offers
-│   ├── db/                            # Drizzle ORM schema, pg Pool & user store
-│   ├── i18n/                          # Translations & onboarding scripts across 6 Indic languages
-│   ├── hooks/                         # PWA install lifecycle hook
-│   └── utils/                         # High-accuracy GNSS telemetry, native API routing & Web Speech
+│   │   ├── auth.ts                   # HMAC session tokens, Firebase ID token verification & RBAC guards
+│   │   ├── idempotency.ts            # Request idempotency deduplication
+│   │   ├── observability.ts          # Latency & heap telemetry
+│   │   └── rateLimiter.ts            # Sliding-window rate limiting
+│   ├── db/                           # Drizzle ORM PostgreSQL schema, pool & user helpers
+│   ├── i18n/                         # Translations across 6 Indic languages
+│   └── utils/                        # High-accuracy GNSS telemetry, Web Speech & Capacitor API routing
 │
 └── tests/
-    └── app.test.ts                    # 19-point automated integrity, audit, compliance & Android guard suite
+    └── app.test.ts                   # Core verification suite (2 grouped test suites covering auth, wages & replica merge)
 ```
 
 ---
 
-## 5. Automated Verification & Audit Test Suite
+## 7. Automated Verification & Security Linting
 
-Run the full 19-point verification suite:
+`tests/app.test.ts` runs **2 grouped test suites** covering offline PIN PBKDF2 verification, admin lock rejection, HMAC session token tamper checks, E.164 attendance validation, unique workday / wage balance accounting, and multi-node replica convergence (`TOTAL TESTS: 2 | PASSED: 2 | FAILED: 0`):
+
 ```bash
-npm test
+npm test                     # Run core verification suite (tsx tests/app.test.ts)
+npm run lint                 # Run TypeScript type check (tsc --noEmit)
+npx eslint firestore.rules   # Validate Firestore security rules against security lint rules
 ```
 
-| # | Test Case | Verification Guarantee |
-| :-: | :--- | :--- |
-| **1** | **E.164 Phone & Coordinate Validation** | Validates E.164 phone formats (`+919876543210`) and rejects malformed numbers via Zod. |
-| **2** | **Role-Based Authorization Gates** | Asserts non-admin and unauthenticated roles cannot execute administrative resets. |
-| **3** | **Unique Workdays Accounting** | Proves duplicate punches on the same calendar day count as 1 unique workday. |
-| **4** | **Wage Balance Accounting** | Verifies $\text{Outstanding} = \text{Earned} - \text{Paid}$ across full, partial, and unpaid days. |
-| **5** | **Dispute Amount Validation** | Rejects zero and negative monetary claims during dispute submission. |
-| **6** | **Dispute Workflow & Case IDs** | Verifies `SS-XXXX` case ID generation and `null` coordinate preservation when GPS is absent. |
-| **7** | **Atomic Storage Mutex Concurrency** | Simulates 5 simultaneous writes at the same millisecond with zero lost updates. |
-| **8** | **Sliding Window Rate Limiter** | Verifies request bursts beyond threshold return HTTP 429 Too Many Requests. |
-| **9** | **Dual-Punch Statutory Rules** | Enforces half-day (`<4h` @ 50%) and overtime (`>8.5h` @ 2x) rules. |
-| **10** | **Asynchronous Ingress Buffer** | Verifies sub-5ms enqueue, immediate provisional token (`PROV-SHP-XXXX`), and queue tracking. |
-| **11** | **CQRS Materialized Summary** | Asserts O(1) passbook summary lookups without scanning full historical tables. |
-| **12** | **Offline Write-Ahead Log (WAL)** | Validates client signatures, vector clocks, and sync state transitions. |
-| **13** | **Strict Session Authentication** | Verifies signed token verification, tamper rejection, and HTTP 401 enforcement. |
-| **14** | **Dynamic Trade Wage Accruals** | Enforces half-day and 2x overtime math across custom daily wage rates (₹850, ₹1000). |
-| **15** | **Sub-Meter 6-Decimal GNSS Precision** | Validates 6-decimal resolution, Haversine distance, and nearest industrial hub matching. |
-| **16** | **Section 63 BSA Court Admissibility** | Validates clock skew, spoof detection flagging, geofence bounds, and SHA-256 digests. |
-| **17** | **Pivot 1 EPC Compliance Aggregation** | Verifies Form V readiness, coarse GPS flags, unpaid joint-liability ₹ exposure, and retention holds. |
-| **18** | **Pivot 3 Skill & Credit Passports** | Verifies deterministic skill tiering, micro-credit limit math, insurance eligibility, and offer schemas. |
-| **19** | **Native Android Routing & Mock-GPS Guard** | Verifies Capacitor API URL resolution (`apiBase.ts`) and OS mock-location bridge fallback safety. |
+---
+
+## 8. REST API & WebSocket Reference
+
+### System, Auth & Android Binary Endpoints
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/healthz` · `/readyz` | Public | Container liveness, uptime & PostgreSQL/storage readiness |
+| `GET` | `/api/status` | Public | Storage backend info & total log metrics |
+| `GET` | `/download/shramik-sakshi.apk` | Public | Serves signed native Android APK (`releases/shramik-sakshi.apk`) |
+| `GET` | `/api/android/info` | Public | Returns APK package ID, version, SDK range & byte size |
+| `POST` | `/api/auth/session` | Public | Exchanges role or Firebase ID token for signed HMAC session token |
+| `POST` | `/api/auth/login` | Public | Verifies worker mobile number + PIN / Aadhaar last-4 |
+| `POST` | `/api/auth/admin-unlock` | Public (Passcode) | Escalates session to `administrator` after passcode check |
+| `GET` | `/api/auth/me` | Authenticated | Returns active user profile and role |
+
+### Attendance, Ingress, Mesh & Compliance Endpoints
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/logs` | Authenticated | Lists attendance and muster logs |
+| `POST` | `/api/attendance` | Authenticated | Records shift check-in with GNSS & anti-spoof metadata |
+| `POST` | `/api/attendance/checkout` | Authenticated | Closes active shift, calculates hours & Form V wages |
+| `POST` | `/api/attendance/action` | Employer / Admin | Acknowledges (`verified`) or flags (`disputed`) attendance |
+| `POST` | `/api/dispatch` | Authenticated | Processes offline/telegraph work log & dispute submissions |
+| `GET` / `POST` | `/api/workers` · `/api/workers/register` | Authenticated | Lists registered workers or enrolls worker (`SHR-2026-XXXX`) |
+| `GET` / `POST` | `/api/replica/snapshot` · `/api/replica/sync` | Authenticated | Pulls canonical snapshot or converges peer events |
+| `WS` | `/ws/replica` | Realtime Mesh | Broadcasts live `HELLO`, `PEER_LIST`, `REPLICA_UPDATE` frames |
+| `POST` | `/api/ingress/enqueue` | Authenticated | Sub-5ms non-blocking punch enqueue (`PROV-SHP-XXXX`) |
+| `GET` | `/api/worker/:phone/summary` | Authenticated | O(1) materialized worker passbook totals |
+| `GET` | `/api/archive/export` | Authenticated | Exports monthly statutory archive with Merkle root |
+| `POST` | `/api/sync/delta` | Authenticated | Reconciles IndexedDB WAL delta batches |
+| `GET` / `POST` | `/api/compliance/holds` | Auth / Employer+Admin | Reads or toggles contractor retention payout holds |
+| `POST` | `/api/compliance/bulk-acknowledge` | Employer / Admin | Bulk-confirms clean geotagged attendance slips |
+| `GET` / `POST` / `PATCH` | `/api/recruitment/offers` | Auth / Employer+Admin | Dispatches and responds to site deployment offers |
+| `GET` / `PATCH` | `/api/disputes` · `/api/disputes/:id` | Auth / Admin | Lists or resolves wage dispute cases (`SS-XXXX`) |
+| `GET` | `/api/maps/config` · `/api/maps/search` · `/api/maps/route` · `/api/maps/reverse-geocode` | Public | Google Maps runtime config & Nominatim/OSRM geospatial proxies |
 
 ---
 
-## 6. REST API Reference
-
-### System, Auth & Core Attendance Endpoints
-| Method | Endpoint | Authorization | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/healthz` | Public | Liveness probe returning uptime, memory usage, and PID |
-| `GET` | `/readyz` | Public | Readiness probe reporting storage and PostgreSQL connectivity |
-| `GET` | `/api/status` | Public | System status, storage backend, and total muster log count |
-| `GET` | `/download/shramik-sakshi.apk` | Public | Direct 1-click download for signed native Android `.apk` (`application/vnd.android.package-archive`) |
-| `GET` | `/api/android/info` | Public | Native Android APK version, package ID, SDK range, and size metadata |
-| `POST` | `/api/auth/session` | Public | Issues signed session token aligned to requested demo/test role |
-| `GET` | `/api/auth/me` | Authenticated | Returns active authenticated user profile & role |
-| `GET` | `/api/metrics` | Authenticated | Server observability metrics and heap usage |
-| `GET` | `/api/logs` | Authenticated | Lists attendance & muster logs |
-| `GET` | `/api/workers` | Authenticated | Retrieves registered labourers with trade, wage & worksite |
-| `POST` | `/api/workers/register` | Authenticated | Registers a new labourer and issues `SHR-2026-XXXX` ID |
-| `POST` | `/api/attendance` | Authenticated | Records shift sign-in with GNSS telemetry or preset hub |
-| `POST` | `/api/attendance/checkout` | Authenticated | Records shift sign-off, sealing duration and calculating wages |
-| `POST` | `/api/attendance/action` | Employer, Admin | Acknowledges or disputes a specific attendance log |
-| `POST` | `/api/dispatch` | Authenticated | Processes Field Telegraph / DFSA command submissions |
-
-### Enterprise EPC Compliance & Workforce Bench Endpoints (Pivots 1 & 3)
-| Method | Endpoint | Authorization | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/compliance/holds` | Authenticated | Retrieves active contractor retention hold records per worksite |
-| `POST` | `/api/compliance/holds` | Employer, Admin | Places or releases a contractor retention payout hold |
-| `POST` | `/api/compliance/bulk-acknowledge` | Employer, Admin | Bulk-confirms clean geotagged attendance logs at a worksite |
-| `GET` | `/api/recruitment/offers` | Authenticated | Lists direct EPC-to-worker site deployment offers |
-| `POST` | `/api/recruitment/offers` | Employer, Admin | Dispatches a structured job deployment offer to a verified worker |
-| `PATCH` | `/api/recruitment/offers/:id` | Authenticated | Accepts or declines a pending site deployment offer |
-
-### Scalability, Disputes & Administration Endpoints
-| Method | Endpoint | Authorization | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/ingress/enqueue` | Authenticated | Sub-5ms non-blocking enqueue returning provisional token |
-| `GET` | `/api/ingress/status/:jobId` | Authenticated | Polls processing status of an enqueued ingress punch |
-| `GET` | `/api/ingress/metrics` | **Administrator** | Queue depth, processed metrics, and dead-letter statistics |
-| `GET` | `/api/worker/:phone/summary` | Authenticated | O(1) CQRS materialized passbook summary projection |
-| `GET` | `/api/archive/export` | Authenticated | Exports monthly statutory muster archive with Merkle root |
-| `POST` | `/api/sync/delta` | Authenticated | Reconciles edge offline Write-Ahead Log (WAL) batch deltas |
-| `GET` | `/api/disputes` | Authenticated | Lists registered wage disputes (`SS-XXXX`) |
-| `PATCH` | `/api/disputes/:id` | **Administrator** | Updates dispute review/resolution status |
-| `POST` | `/api/reset` | **Administrator** | Resets demonstration data with append-only audit logging |
-
----
-
-## 7. Local Development & Deployment
+## 9. How to Set Up in Your System
 
 ### Prerequisites
-- **Node.js**: v20+ or v22.x
-- **npm**: v10+
-- **PostgreSQL (Optional)**: Cloud SQL or local PostgreSQL (if omitted, runs seamlessly on POSIX atomic JSON stores)
+- **Node.js**: `v20+` or `v22.x`
+- **npm**: `v10+`
+- **Optional (Cloud SQL PostgreSQL)**: PostgreSQL 15+ instance if using relational storage instead of atomic JSON fallback
+- **Optional (Native Android `.apk` Builds)**: **OpenJDK 21** + **Android SDK Platform 36** + Build Tools `35.0.0` (or Android Studio)
 
-### Setup & Verification
+### 1. Clone & Install Dependencies
 ```bash
+git clone <your-repo-url>
+cd shramik-sakshi
 npm install
-npm test      # Runs 19-point integrity, compliance, credential & Android bridge suite
-npm run lint  # TypeScript strict check (tsc --noEmit)
-npm run dev   # Launches Express + Vite dev server on http://localhost:3000
 ```
 
-### Environment Variables (`.env.example`)
-- `PORT`: `3000` in development, `8080` in Cloud Run production.
-- `PLATFORM_SIGNING_KEY`: Secret key for HMAC session signing.
-- `SQL_HOST`, `SQL_USER`, `SQL_PASSWORD`, `SQL_DB_NAME`: Optional Cloud SQL PostgreSQL connection.
-- `TWILIO_AUTH_TOKEN`: Optional webhook signature validation key.
-- `FIREBASE_API_KEY`: Optional Firebase client/admin integration configuration.
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and fill in your credentials as needed:
+```bash
+cp .env.example .env
+```
 
-### Production Build & Native Android App (Capacitor + Gradle)
+Key configuration variables:
+- `PORT=3000` (`8080` in production containers)
+- `PLATFORM_SIGNING_KEY` / `SESSION_SECRET`: Cryptographic secrets for HMAC session signing (server generates safe runtime fallback in local dev if omitted)
+- `ADMIN_PASSCODE` or `ADMIN_PASSCODE_PBKDF2`: Passcode for online/API Admin escalation (`POST /api/auth/admin-unlock`)
+- `SQL_HOST`, `SQL_USER`, `SQL_PASSWORD`, `SQL_DB_NAME` *(optional)*: Connects Drizzle ORM (`src/db/`) to Cloud SQL / PostgreSQL; if omitted, the server automatically runs on POSIX atomic JSON stores (`work_logs_db.json`, `workers_db.json`, `site_offers_db.json`, etc.)
+- `GOOGLE_MAPS_API_KEY` / `VITE_GOOGLE_MAPS_API_KEY` *(optional)*: Enables Google Maps Platform JavaScript, Places, and Routes layers inside `LiveMap.tsx` (falls back cleanly to MapLibre 3D + Leaflet/OSM if omitted)
+- `VITE_API_BASE_URL` *(optional)*: Overrides the backend API origin used inside the compiled Android `.apk` (`src/utils/apiBase.ts`)
+
+### 3. Firebase Cloud Firestore Setup (Web + Android App Shared Sync)
+The project includes `firebase-applet-config.json`, `firebase-blueprint.json`, and `firestore.rules`:
+1. Ensure **Google Authentication** is enabled in Firebase Authentication for your project (`gen-lang-client-0502150102`) and add your deployment/dev domains to Authorized Domains.
+2. Review and publish [`firestore.rules`](firestore.rules) to your Firestore database (`ai-studio-remixshramiksaks-455c53a4-f5ea-42e0-8662-a4f35fbe1641`) via Firebase Console or Firebase CLI so all 9 collections (`users`, `workers`, `attendance_records`, `site_offers`, `retention_holds`, `disputes`, `replica_events`, `worker_summaries`, `admins`) are protected by the hardened schema and ownership rules.
+
+### 4. Run Locally & Verify
+```bash
+npm test      # Verify auth/PIN, wage accounting & replica convergence
+npm run lint  # Run TypeScript compiler checks
+npm run dev   # Start Express API + WebSocket Mesh + Vite dev server on http://localhost:3000
+```
+
+### 5. Build & Run Production Web Server
 ```bash
 npm run build
 npm start
 ```
 
-#### Native Android App (`in.shramiksakshi.app` — Android 7.0 to Android 16 / API 24–36)
-The repository includes both the compiled, signed APK (`releases/shramik-sakshi.apk`) and the complete Capacitor 8 native Android Gradle project in `/android`:
-- **Modern Android Compatibility (`API 24–36`)**: Targets Android 16 (`targetSdkVersion = 36`), handles Android 15/16 Edge-to-Edge system bar & camera cutout insets, enables Android 13–16 predictive back navigation (`OnBackPressedCallback`), and disables cleartext HTTP traffic.
-- **OS-Level Mock-GPS & Precise Location Guard (`MainActivity.java`)**: Exposes `window.ShramikNative` (`isMockLocationEnabled()`, `getLocationPermissionLevel()` for Android 12+ Approximate vs Precise location checks, and `getPlatformInfo()`) into Section 63 BSA admissibility checks.
-- **v2 / v3 Signed Release Binary (`AndroidManifest.xml`, `build.gradle`)**: Requests `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, and `ACCESS_NETWORK_STATE`, and is verified with `apksigner` (Scheme v2 + v3) for direct 1-click installation on Android devices.
-- **Automatic Backend Routing (`src/utils/apiBase.ts`)**: Routes API calls to `VITE_API_BASE_URL` (defaulting to the Cloud Run production URL) inside the native APK while keeping relative `/api/*` paths on web.
+### 6. Sync & Build the Native Android APK (`releases/shramik-sakshi.apk`)
+Whenever you modify the web UI, sync the compiled bundle into `android/` and build the signed release `.apk` (requires **JDK 21** + **Android SDK 36**):
 
-To re-sync web assets into `/android` and rebuild the signed release APK locally (Java 21 + Android SDK 36):
 ```bash
+# 1. Build web bundle and sync assets into android/app/src/main/assets/public
 npm run android:sync
-cd android && ./gradlew assembleRelease
+
+# 2. (Optional) Configure release signing keystore environment variables
+export SHRAMIK_KEYSTORE_PATH=/path/to/your-release.jks
+export SHRAMIK_KEYSTORE_PASSWORD=your-store-pass
+export SHRAMIK_KEYSTORE_ALIAS=your-key-alias
+export SHRAMIK_KEY_PASSWORD=your-key-pass
+
+# 3. Build signed release APK and replace releases/shramik-sakshi.apk
+npm run android:apk
 ```
-Or open `/android` directly in **Android Studio** (`npx cap open android`).
+> **Note**: Alternatively open the native Android project in **Android Studio** via `npx cap open android`. If replacing an APK on a phone that already had an earlier build signed with a different key, uninstall the previous app first before installing the new `.apk`.
 
 ---
 
-## 8. Statutory Reference & Legal Notice
+## 10. Statutory & Legal Notice
 
-Shramik Sakshi is designed in reference to Indian labor and electronic evidence frameworks:
-1. **Section 63 of Bharatiya Sakshya Adhiniyam, 2023 (BSA)** (formerly Section 65B, Indian Evidence Act): Admissibility, custodian certification, clock parity, and hash integrity of electronic records.
-2. **Code on Wages, 2019 & Minimum Wages Rules (Rule 26 Form V)**: Muster roll maintenance, overtime multipliers, and timely wage disbursement accountability.
-3. **Building and Other Construction Workers (BOCW) Act, 1996**: Principal Employer accountability, 90-day welfare eligibility tracking, and contractor compliance verification.
-4. **The Unorganized Workers' Social Security Act, 2008**: Social security registration readiness and portable credential tracking.
-
-*Legal Notice*: Attendance slips provide contemporaneously recorded digital evidence (timestamps, 6-decimal WGS-84 coordinates, dual-punch durations, peer quorum, and Section 121 estoppel windows). Formal enforcement requires statutory inspection or corroborating muster records.
+Shramik Sakshi models its workflows after Indian labor welfare and electronic evidence standards:
+1. **Bharatiya Sakshya Adhiniyam, 2023 (Section 63 & Section 121)**: Contemporaneous electronic records with custodian metadata, SHA-256 telemetry digests, hardware GNSS checks, and 2-hour dispute estoppel windows.
+2. **Code on Wages, 2019 & Central Minimum Wages Rules (Rule 26 Form V)**: Standardized half-day (`<4h`), full-day (`4–8.5h`), and double-overtime (`>8.5h`) wage calculations.
+3. **Building and Other Construction Workers (BOCW) Act, 1996**: Principal employer accountability, 90-day welfare eligibility tracking, and retention audit readiness.
+4. **The Unorganized Workers' Social Security Act, 2008**: Portable trade & credit credential tracking.
 
 ---
 
-## 9. License
+## 11. License
 
-Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
+Licensed under the **MIT License**. See [`LICENSE`](LICENSE) for full details.
