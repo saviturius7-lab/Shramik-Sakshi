@@ -8,7 +8,7 @@
 [![Legal Framework](https://img.shields.io/badge/Evidentiary%20Standard-Sec%2063%20BSA%202023-E8C547.svg)]()
 [![Statutory Rule](https://img.shields.io/badge/Muster%20Roll-BOCW%20%26%20Code%20on%20Wages%202019-172B63.svg)]()
 [![Indic Speech](https://img.shields.io/badge/Indic%20Languages-EN%20%7C%20HI%20%7C%20KN%20%7C%20TE%20%7C%20TA%20%7C%20ML-E8638B.svg)]()
-[![Test Suite](https://img.shields.io/badge/Tests-2%20Core%20Suites%20%7C%2024%2F24%20Cases%20Verified-brightgreen.svg)](TEST_RESULTS.md)
+[![Test Suite](https://img.shields.io/badge/Tests-2%20Core%20Suites%20%7C%2024%2F24%20Cases%20Verified-brightgreen.svg)](#7-automated-verification-test-results--security-linting)
 
 ---
 
@@ -209,28 +209,67 @@ Generated technical diagrams are stored in [`public/presentation-assets/`](publi
 │   ├── i18n/                         # Translations across 6 Indic languages
 │   └── utils/                        # High-accuracy GNSS telemetry, Web Speech & Capacitor API routing
 │
-├── TEST_RESULTS.md                   # Complete 24-case unit, API, WS, Playwright E2E & APK test report
 └── tests/
     └── app.test.ts                   # Core verification suite (2 grouped test suites covering auth, wages & replica merge)
 ```
 
 ---
 
-## 7. Automated Verification & Security Linting
-
-`npm test` (`tsx tests/app.test.ts`) executed against the repository with **both core grouped suites passing**:
-
-```text
-TOTAL TESTS: 2 | PASSED: 2 | FAILED: 0
-```
-
-In addition, all **24 end-to-end verification cases (`TC-A1` through `TC-F6`)** — covering offline PBKDF2 PIN auth, pure-JS fallback crypto, RBAC enforcement, Zod validation, Rule 26 Form V shift checkout wages, Section 63 BSA forensics, EPC compliance holds, AsyncMutex concurrency, `/api/ingress` WAL + CQRS projections, WebSocket `/ws/replica` convergence, Firestore security rules linting, headless Chromium E2E flows, and native Android APK integrity — passed (`24 / 24`). See the complete case-by-case report in [**`TEST_RESULTS.md`**](TEST_RESULTS.md).
+## 7. Automated Verification, Test Results & Security Linting
 
 ```bash
 npm test                     # Run core verification suite (tsx tests/app.test.ts)
 npm run lint                 # Run TypeScript type check (tsc --noEmit)
 npx eslint firestore.rules   # Validate Firestore security rules against security lint rules
 ```
+
+### Core Repository Test Suite (`npm test`)
+
+Executed directly via `tsx tests/app.test.ts`:
+
+```text
+======================================================
+SHRAMIK SAKSHI CORE VERIFICATION SUITE
+======================================================
+
+  ✓ 1. Offline PIN hashing, Admin lock rejection, and HMAC session verification
+  ✓ 2. Attendance validation, unique workday accounting, and decentralized replica convergence
+
+------------------------------------------------------
+TOTAL TESTS: 2 | PASSED: 2 | FAILED: 0
+------------------------------------------------------
+```
+
+### Comprehensive 24-Case Verification Results (`24 / 24` Passing)
+
+Executed across unit modules, live Express 5 API (`http://localhost:3000`), WebSocket mesh (`/ws/replica`), ESLint security rules, headless Chromium Playwright E2E, and signed native Android APK inspection (`2026-12-08`):
+
+| Test Case | Result |
+| :--- | :--- |
+| **TC-A1: Offline PIN Hashing & Worker Local Authentication** | **PASS** — `hashUserPin()` produced salted `pbkdf2_sha256$...` digest (191 ms); `authenticateWorkerLocally()` accepted valid PIN, rejected wrong PIN, and rejected unregistered phone number. |
+| **TC-A2: Pure-JS PBKDF2 / SHA-256 Non-Secure Fallback** | **PASS** — With `crypto.subtle` disabled, pure-JS `computeSha256Hex()` (`22ff998d598a...`) and 5,000-iteration `derivePbkdf2Hex()` (`2ba57fd40af6...`) matched native WebCrypto digests byte-for-byte; `verifyAdminPasswordOffline()` rejected invalid passcodes. |
+| **TC-A3: Admin Access Lock & Session Escalation** | **PASS** — Live `POST /api/auth/admin-unlock` returned HTTP `403` on wrong and empty passcodes; `verifyAdminPasscode()` salted PBKDF2 verification and `administrator` HMAC token issuance/decoding passed. |
+| **TC-A4: HMAC Session Verification & RBAC Enforcement** | **PASS** — Missing or signature-tampered Bearer tokens returned HTTP `401` on `/api/logs`; `worker` tokens received `403` on `POST /api/reset`, `POST /api/compliance/holds`, and `PATCH /api/disputes/SS-9925`; `employer` received `403` on `POST /api/reset`. |
+| **TC-B1: Zod Schema Input & Boundary Validation** | **PASS** — Rejected non-E.164 phones, `latitude > 90`, `longitude < -180`, `agreedWage < 100`, negative dispute amounts, and invalid deployment offers; live `POST /api/attendance` returned HTTP `400`. |
+| **TC-B2: Rule 26 Form V Shift Checkout Wage Engine** | **PASS** — Live `POST /api/attendance/checkout` computed 2.5 h as `half_day` (INR 300), 7.5 h as `completed` (INR 600), and 10.0 h as `overtime` (INR 900) on an INR 600 daily rate. |
+| **TC-B3: Unique-Day Deduplication & Wage Accounting** | **PASS** — Across 3 logs spanning 2 calendar dates (`+919900001111`), `calculateWorkerSummary()` returned `totalDays=2`, `totalEarnings=INR 1900`, `totalPaid=INR 500`, and `outstandingAmount=INR 1400`. |
+| **TC-B4: Section 63 BSA Geolocation Forensic Grading** | **PASS** — `assessCourtAdmissibility()` graded 4.2 m / 9 samples as `JUDICIAL_GRADE` (100), 12 m as `EVIDENTIARY_GRADE` (90), 65 m as `INADMISSIBLE`, and `mockDetected=true` at 3.0 m as `INADMISSIBLE` (10); `findNearestHub()` matched Peenya at `0m`. |
+| **TC-C1: Principal Employer Site Compliance & Anomaly Detection** | **PASS** — `computeSiteComplianceSummaries()` flagged all 5 anomalies (Mock GPS, Coarse GPS >25m, Disputed Entry, Low Peer Quorum, Unclosed Shift >14h), sorted high-risk sites first (`jointLiabilityINR=800`), and scored clean sites at `100%` Form V readiness. |
+| **TC-C2: EPC Retention Payout Hold & Bulk Acknowledge** | **PASS** — `POST /api/compliance/holds` & `GET /api/compliance/holds` persisted `held=true` (`200`); `POST /api/compliance/bulk-acknowledge` updated 1 attendance entry to `attendance_acknowledged` with `estoppel_active=true`. |
+| **TC-C3: Skill Credentials, Credit Tiering & Deployment Offers** | **PASS** — `computeWorkerCredentials()` issued `Master Artisan` (`CRED-4EE212A3-3366792D`, `microCreditLimitINR=4500`, `insuranceEligible=true`) vs `Provisional` (`INR 0`); live `POST /api/recruitment/offers` (`201`) & `PATCH .../OFFER-2026-742` (`200`, `accepted`) succeeded. |
+| **TC-D1: Atomic File Storage Mutex Under Concurrency** | **PASS** — 5 parallel `mutateWorkLogsAtomically()` calls executed via `Promise.all` serialized cleanly through `AsyncMutex`, persisting 5/5 distinct records (`race-1`..`race-5`) with valid JSON on disk. |
+| **TC-D2: Async Ingress Buffer WAL & CQRS Summary Update** | **PASS** — `POST /api/ingress/enqueue` returned HTTP `202` in 99 ms (`PROV-SHP-8F6D-7E1C`), drained asynchronously to `completed` (`SHP-2F5C-F8A6`), and updated `GET /api/worker/+919999888777/summary` (`totalDays=1`, `totalEarnings=4250`). |
+| **TC-D3: Sliding-Window Rate Limiter Throttling** | **PASS** — `createRateLimiter({ windowMs: 2000, maxRequests: 3 })` returned HTTP `[200, 200, 200, 429]` with `Retry-After: 2` on the 4th burst request. |
+| **TC-E1: Deterministic CRDT Snapshot Merge & Server Convergence** | **PASS** — `mergeReplicaSnapshots()` merged 2 events cleanly (`newEvents=1`, no duplicates), preserved `check_out_time` and `attendance_acknowledged`, advanced `lamportClock=11`, and synced cleanly to `POST /api/replica/sync` (`200`). |
+| **TC-E2: Real-Time WebSocket Mesh Peer Broadcast** | **PASS** — Two clients connected to `ws://localhost:3000/ws/replica`; second peer received `PEER_LIST` and real-time `REPLICA_UPDATE` immediately on live `POST /api/attendance`. |
+| **TC-E3: Firestore Document ID Sanitization & PII Exclusion** | **PASS** — `sanitizeFirestoreDocId('user/+91 98765/43210?bad=1')` normalized to `user_+91_98765_43210_bad_1` (matching `^[a-zA-Z0-9_\-+]+$`); `toCloudWorkerDoc()` excludes `pinHash`, `aadhaarLastFour`, and `emergencyContact`. |
+| **TC-E4: Firestore Security Rules Validation & Blueprint Parity** | **PASS** — `npx eslint firestore.rules` exited `0` with zero warnings/errors, and all 10 collections in `firebase-blueprint.json` matched rules in `firestore.rules`. |
+| **TC-F1: All 7 Workspace Views & Register Minimize/Expand (Chromium)** | **PASS** — On Desktop (`1440x900`) and Mobile (`390x844`, `0px` horizontal overflow), all 7 workspace tabs rendered with 0 `pageerror` exceptions, and `LedgerTable` Minimize/Expand toggled `aria-expanded` (`true -> false -> true`) and collapsed/restored the table body. |
+| **TC-F2: Attendance Punch, QR Digital Slip & Court Exhibit Flow (Chromium)** | **PASS** — Clicking `SIGN IN / START SHIFT` generated an instant slip; `DigitalReceiptModal` rendered `OFFICIAL QR CODE` (11 modal SVGs) and closed cleanly; `CourtEvidenceCertificateModal` displayed the Section 63(4) BSA court exhibit. |
+| **TC-F3: True Offline Enrolment, Offline PIN Sign-In & Reconnect Sync (Chromium)** | **PASS** — With browser offline (`OFFLINE REPLICA NODE ACTIVE`), registered `+919876001122` with PIN, signed in offline via PBKDF2 verification, observed the queued mesh record badge, and reconnected online to `ALL APPS IN SYNC`. |
+| **TC-F4: 6-Language UI Localization & Voice Guidance (Chromium)** | **PASS** — Live-switched across `en`, `hi`, `kn`, `te`, `ta`, and `ml` with localized tab labels updated and `0` page errors; voice guidance toggle triggered cleanly. |
+| **TC-F5: Cloud Sync Bridge & Mesh Replica Inspection UI (Chromium)** | **PASS** — Verified Header `Connect Cloud Sync` control, Sign-In `SHARED CLOUD LEDGER (WEB + ANDROID APP)` panel, and `MeshReplicaModal` displaying project `gen-lang-client-0502150102`, database `ai-studio-remixshramiksaks-455c53a4-f5ea-42e0-8662-a4f35fbe1641`, and Export/Import replica JSON controls. |
+| **TC-F6: Android Native URL Resolver, APK Integrity & Asset Parity** | **PASS** — `resolveApiUrl()` prepended the Cloud Run origin only in native mode; `GET /api/android/info` (`200`, 8.89 MB) and `HEAD /download/shramik-sakshi.apk` (`200`, `application/vnd.android.package-archive`) passed; `releases/shramik-sakshi.apk` contained `APK Sig Block 42`, identical CSS (`index-VBxx3dho.css`), and embedded Firestore project/DB IDs in `index-BIRxIXv8.js` (signing verified via ZIP/`APK Sig Block 42` header inspection; `apksigner` CLI binary absent in container runtime). |
 
 ---
 
