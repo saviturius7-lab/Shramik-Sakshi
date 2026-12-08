@@ -8,7 +8,7 @@
 [![Legal Framework](https://img.shields.io/badge/Evidentiary%20Standard-Sec%2063%20BSA%202023-E8C547.svg)]()
 [![Statutory Rule](https://img.shields.io/badge/Muster%20Roll-BOCW%20%26%20Code%20on%20Wages%202019-172B63.svg)]()
 [![Indic Speech](https://img.shields.io/badge/Indic%20Languages-EN%20%7C%20HI%20%7C%20KN%20%7C%20TE%20%7C%20TA%20%7C%20ML-E8638B.svg)]()
-[![Test Suite](https://img.shields.io/badge/Tests-2%20Grouped%20Suites%20Passing-brightgreen.svg)]()
+[![Test Suite](https://img.shields.io/badge/Tests-2%20Core%20Suites%20%7C%2024%2F24%20Cases%20Verified-brightgreen.svg)](TEST_RESULTS.md)
 
 ---
 
@@ -209,6 +209,7 @@ Generated technical diagrams are stored in [`public/presentation-assets/`](publi
 │   ├── i18n/                         # Translations across 6 Indic languages
 │   └── utils/                        # High-accuracy GNSS telemetry, Web Speech & Capacitor API routing
 │
+├── TEST_RESULTS.md                   # Complete 24-case unit, API, WS, Playwright E2E & APK test report
 └── tests/
     └── app.test.ts                   # Core verification suite (2 grouped test suites covering auth, wages & replica merge)
 ```
@@ -217,7 +218,13 @@ Generated technical diagrams are stored in [`public/presentation-assets/`](publi
 
 ## 7. Automated Verification & Security Linting
 
-`tests/app.test.ts` runs **2 grouped test suites** covering offline PIN PBKDF2 verification, admin lock rejection, HMAC session token tamper checks, E.164 attendance validation, unique workday / wage balance accounting, and multi-node replica convergence (`TOTAL TESTS: 2 | PASSED: 2 | FAILED: 0`):
+`npm test` (`tsx tests/app.test.ts`) executed against the repository with **both core grouped suites passing**:
+
+```text
+TOTAL TESTS: 2 | PASSED: 2 | FAILED: 0
+```
+
+In addition, all **24 end-to-end verification cases (`TC-A1` through `TC-F6`)** — covering offline PBKDF2 PIN auth, pure-JS fallback crypto, RBAC enforcement, Zod validation, Rule 26 Form V shift checkout wages, Section 63 BSA forensics, EPC compliance holds, AsyncMutex concurrency, `/api/ingress` WAL + CQRS projections, WebSocket `/ws/replica` convergence, Firestore security rules linting, headless Chromium E2E flows, and native Android APK integrity — passed (`24 / 24`). See the complete case-by-case report in [**`TEST_RESULTS.md`**](TEST_RESULTS.md).
 
 ```bash
 npm test                     # Run core verification suite (tsx tests/app.test.ts)
