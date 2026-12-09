@@ -1,5 +1,18 @@
 [
   {
+    "id": "SHR-2026-2258",
+    "name": "Offline E2E Worker",
+    "phoneNumber": "+919876001122",
+    "trade": "Helper / General Labor (मजदूर / हेल्पर)",
+    "dailyWage": 600,
+    "worksite": "Peenya Industrial Area, Bengaluru",
+    "registeredAt": "2026-12-08T11:51:46.201Z",
+    "updatedAt": "2026-12-08T11:51:48.946Z",
+    "pinHash": "pbkdf2_sha256$70048d756e622f1cee27e8e9856db1c3$15d9f4b53316c2a67f735f137eb7253ebf2a28d9242c552fe5ec425b7532b928",
+    "originNodeId": "NODE-QDGS-2IXV",
+    "syncState": "synced"
+  },
+  {
     "id": "SHR-2026-5364",
     "name": "Ganesh Manjhi",
     "phoneNumber": "+919833445566",

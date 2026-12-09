@@ -16,12 +16,23 @@
 
 | Platform / Surface | Access Link | Details |
 | :--- | :--- | :--- |
+| **Live App URL** | [**`https://shramik-sakshi.ai.studio`**](https://shramik-sakshi.ai.studio) | Primary scannable QR destination for Shramik Sakshi |
 | **Shared Production Web App** | [**Open Shramik Sakshi Web**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app) | Full-stack Express + React PWA bridged with Cloud Firestore |
 | **Development Preview** | [**Open Dev Environment**](https://ais-dev-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app) | Live Vite + Express preview (`PORT=3000`) |
 | **1-Click Android `.apk` Download** | [**Download `shramik-sakshi.apk` (8.89 MB)**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/download/shramik-sakshi.apk) | Signed Capacitor 8 native Android APK (`v2 + v3` signature, Android 7–16 / API 24–36) |
 | **QR / Sideload Install Page** | [**Open APK Install Modal**](https://ais-pre-uoqvwycrm5u3fbnfejrbix-231442645315.asia-northeast1.run.app/install) | Scannable phone QR + 3-step install guide |
 | **Local Repo Binary** | [`releases/shramik-sakshi.apk`](releases/shramik-sakshi.apk) | Prebuilt release binary matching current web UI (`in.shramiksakshi.app`) |
 | **Liveness / Readiness Probes** | `/healthz` · `/readyz` · `/api/android/info` | Runtime uptime, storage mode & APK metadata endpoints |
+
+### Scan QR Code to Open Shramik Sakshi
+
+<p align="center">
+  <a href="https://shramik-sakshi.ai.studio">
+    <img src="public/presentation-assets/qr-shramik-sakshi-app.png" alt="Scan QR Code to open https://shramik-sakshi.ai.studio" width="260" />
+  </a>
+  <br />
+  <strong>Scan with any phone camera to open <a href="https://shramik-sakshi.ai.studio"><code>https://shramik-sakshi.ai.studio</code></a></strong>
+</p>
 
 ---
 
@@ -148,7 +159,7 @@ Generated technical diagrams are stored in [`public/presentation-assets/`](publi
 ├── eslint.config.js                  # Security rules ESLint flat config
 ├── releases/shramik-sakshi.apk       # Signed v2+v3 release Android APK (8.89 MB)
 ├── android/                          # Native Android Gradle project (MainActivity.java, AndroidManifest.xml)
-├── public/presentation-assets/       # Architecture/flow/sequence diagrams & UI screenshots
+├── public/presentation-assets/       # Architecture/flow/sequence diagrams, UI screenshots & scannable app QR (PNG/SVG)
 │
 ├── src/
 │   ├── App.tsx                       # Main workspace, ErrorBoundary + FirebaseProvider + 6-tab navigation

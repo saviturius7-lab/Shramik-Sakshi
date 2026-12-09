@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { Users, UserPlus, MapPin, RotateCcw, Search, CheckCircle, BookOpen, HardHat, ClipboardCheck, Volume2, VolumeX, Smartphone } from 'lucide-react';
+import { Users, UserPlus, MapPin, RotateCcw, Search, Volume2, VolumeX, Smartphone, QrCode, Copy, ExternalLink, Check } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useLanguage } from '../context/LanguageContext';
 import { speakText, stopSpeaking } from '../utils/speech';
+
+const APP_SHARE_URL = 'https://shramik-sakshi.ai.studio';
 
 interface SidebarProps {
   workers: string[];
@@ -37,6 +40,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const [isSpeakingSteps, setIsSpeakingSteps] = useState(false);
+  const [copiedAppUrl, setCopiedAppUrl] = useState(false);
+
+  const handleCopyAppUrl = () => {
+    navigator.clipboard?.writeText(APP_SHARE_URL).catch(() => {});
+    setCopiedAppUrl(true);
+    setTimeout(() => setCopiedAppUrl(false), 2200);
+  };
 
   const handleSpeakSteps = () => {
     if (isSpeakingSteps) {
@@ -171,6 +181,56 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
       </form>
+
+      {/* Scannable QR Code for Live App URL */}
+      <div className="bg-[#FFFDF8] border-2 border-[#232B28] rounded-xl p-3.5 shadow-[2px_2px_0px_#232B28] text-center space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="micro-label text-[#1B4332] flex items-center gap-1.5">
+            <QrCode className="w-3.5 h-3.5 text-[#1B4332]" />
+            <span>{language === 'hi' ? 'ऐप खोलने के लिए स्कैन करें' : 'Scan to Open App'}</span>
+          </span>
+          <a
+            href={APP_SHARE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-bold text-[#1E7587] hover:text-[#1B4332] inline-flex items-center gap-0.5 no-underline"
+            title="Open https://shramik-sakshi.ai.studio"
+          >
+            <span>Open</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+
+        <div className="inline-block bg-white p-1.5 rounded-lg border-2 border-[#232B28]">
+          <QRCodeSVG
+            value={APP_SHARE_URL}
+            size={128}
+            bgColor="#FFFFFF"
+            fgColor="#19231F"
+            level="M"
+            includeMargin={true}
+            title={`Scan QR Code to open ${APP_SHARE_URL}`}
+          />
+        </div>
+
+        <a
+          href={APP_SHARE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block text-[11px] font-mono font-bold text-[#1B4332] hover:underline break-all"
+        >
+          {APP_SHARE_URL}
+        </a>
+
+        <button
+          type="button"
+          onClick={handleCopyAppUrl}
+          className="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#F4EDE0] hover:bg-[#E8C547] text-[#19231F] border-2 border-[#232B28] rounded-lg text-xs font-bold cursor-pointer transition-colors"
+        >
+          {copiedAppUrl ? <Check className="w-3.5 h-3.5 text-[#1B4332]" /> : <Copy className="w-3.5 h-3.5 text-[#1B4332]" />}
+          <span>{copiedAppUrl ? 'Copied App URL' : 'Copy App Link'}</span>
+        </button>
+      </div>
 
       {/* Reset Records */}
       <div className="pt-2 border-t border-dashed border-[#D8CCB9]">

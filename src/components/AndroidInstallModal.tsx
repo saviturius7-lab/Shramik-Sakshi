@@ -12,11 +12,16 @@ import {
   Copy,
   PackageCheck,
   FileDown,
+  QrCode,
+  ExternalLink,
+  Check,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useLanguage } from '../context/LanguageContext';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { apiUrl } from '../utils/apiBase';
+
+const WEB_APP_QR_URL = 'https://shramik-sakshi.ai.studio';
 
 interface AndroidInstallModalProps {
   isOpen: boolean;
@@ -47,6 +52,7 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [downloadStarted, setDownloadStarted] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedWebUrl, setCopiedWebUrl] = useState(false);
   const [apkInfo, setApkInfo] = useState<ApkInfo>({
     available: true,
     packageId: 'in.shramiksakshi.app',
@@ -88,6 +94,12 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
     navigator.clipboard.writeText(qrDownloadUrl);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
+  };
+
+  const handleCopyWebUrl = () => {
+    navigator.clipboard.writeText(WEB_APP_QR_URL);
+    setCopiedWebUrl(true);
+    setTimeout(() => setCopiedWebUrl(false), 2500);
   };
 
   const handlePlayVoice = () => {
@@ -326,38 +338,72 @@ export const AndroidInstallModal: React.FC<AndroidInstallModalProps> = ({
             </div>
           </div>
 
-          {/* QR Code for Direct APK Download on Phone */}
-          <div className="bg-[#fff8ea] border-2 border-[#1c2421] rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
-            <div className="bg-white p-2.5 rounded-xl border-2 border-[#1c2421] shadow-[2px_2px_0px_#1c2421] shrink-0">
-              <QRCodeSVG
-                value={qrDownloadUrl}
-                size={110}
-                bgColor="#ffffff"
-                fgColor="#1b4332"
-                level="M"
-              />
-            </div>
-            <div className="space-y-1.5 text-center sm:text-left">
-              <span className="text-[11px] font-black uppercase tracking-wider bg-[#c29437] text-[#19231f] px-2 py-0.5 rounded border border-[#1c2421] inline-block">
-                Scan to Download APK (कैमरे से APK डाउनलोड करें)
+          {/* Scannable QR Codes: Live Web App & Direct APK Download */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {/* Web App QR Code (https://shramik-sakshi.ai.studio) */}
+            <div className="bg-[#f4faee] border-2 border-[#1c2421] rounded-xl p-4 flex flex-col items-center text-center gap-2.5 shadow-[2px_2px_0px_#1c2421]">
+              <span className="text-[11px] font-black uppercase tracking-wider bg-[#1b4332] text-white px-2.5 py-0.5 rounded border border-[#1c2421] inline-flex items-center gap-1">
+                <QrCode className="w-3.5 h-3.5 text-[#c29437]" />
+                <span>Open Live App</span>
               </span>
-              <h5 className="text-xs sm:text-sm font-black text-[#19231f]">
-                {language === 'hi'
-                  ? 'फ़ोन कैमरे से स्कैन करके तुरंत APK डाउनलोड करें'
-                  : 'Scan with Phone Camera to Download .apk Directly'}
-              </h5>
-              <p className="text-xs text-[#3d4a44] font-bold leading-relaxed break-all">
+              <div className="bg-white p-2 rounded-xl border-2 border-[#1c2421] shadow-[2px_2px_0px_#1c2421]">
+                <QRCodeSVG
+                  value={WEB_APP_QR_URL}
+                  size={120}
+                  bgColor="#FFFFFF"
+                  fgColor="#19231F"
+                  level="M"
+                  includeMargin={true}
+                  title={`Scan QR Code to open ${WEB_APP_QR_URL}`}
+                />
+              </div>
+              <a
+                href={WEB_APP_QR_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-mono font-black text-[#1b4332] hover:underline break-all inline-flex items-center gap-1"
+              >
+                <span>{WEB_APP_QR_URL}</span>
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyWebUrl}
+                className="min-h-[40px] w-full px-3 py-1.5 bg-white hover:bg-[#d8f1e9] text-[#19231f] border-2 border-[#1c2421] rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+              >
+                {copiedWebUrl ? <Check className="w-3.5 h-3.5 text-[#1b4332]" /> : <Copy className="w-3.5 h-3.5 text-[#1b4332]" />}
+                <span>{copiedWebUrl ? 'Copied App URL' : 'Copy App URL'}</span>
+              </button>
+            </div>
+
+            {/* Direct APK Download QR Code */}
+            <div className="bg-[#fff8ea] border-2 border-[#1c2421] rounded-xl p-4 flex flex-col items-center text-center gap-2.5 shadow-[2px_2px_0px_#1c2421]">
+              <span className="text-[11px] font-black uppercase tracking-wider bg-[#c29437] text-[#19231f] px-2.5 py-0.5 rounded border border-[#1c2421] inline-flex items-center gap-1">
+                <DownloadCloud className="w-3.5 h-3.5" />
+                <span>Direct APK Download</span>
+              </span>
+              <div className="bg-white p-2 rounded-xl border-2 border-[#1c2421] shadow-[2px_2px_0px_#1c2421]">
+                <QRCodeSVG
+                  value={qrDownloadUrl}
+                  size={120}
+                  bgColor="#FFFFFF"
+                  fgColor="#1B4332"
+                  level="M"
+                  includeMargin={true}
+                  title="Scan QR Code to download Android APK"
+                />
+              </div>
+              <p className="text-[11px] font-mono font-bold text-[#3d4a44] break-all line-clamp-2">
                 {qrDownloadUrl}
               </p>
-              <div className="pt-1 flex items-center gap-2 justify-center sm:justify-start">
-                <button
-                  onClick={handleCopyLink}
-                  className="px-3 py-1 bg-white hover:bg-[#d8f1e9] text-[#19231f] border border-[#1c2421] rounded-lg text-xs font-black flex items-center gap-1 cursor-pointer active:scale-95"
-                >
-                  <Copy className="w-3.5 h-3.5 text-[#1b4332]" />
-                  <span>{copiedLink ? '✓ Copied APK URL!' : 'Copy APK Link'}</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="min-h-[40px] w-full px-3 py-1.5 bg-white hover:bg-[#d8f1e9] text-[#19231f] border-2 border-[#1c2421] rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 mt-auto"
+              >
+                <Copy className="w-3.5 h-3.5 text-[#1b4332]" />
+                <span>{copiedLink ? '✓ Copied APK URL!' : 'Copy APK Link'}</span>
+              </button>
             </div>
           </div>
 
